@@ -1,0 +1,92 @@
+name: build-unsigned-ipa
+
+# 为什么走 CI：本机只有 Command Line Tools 时无法编 SwiftUI App
+# （SDK 的 Swift 模块与 CLT 的 Swift 编译器版本不匹配，`swiftc` 直接报
+#  "this SDK is not supported by the compiler"）。CI 的 macOS runner 带真 Xcode，
+# 因此「调用 iOS SDK 打包」落在这一条流水线上。
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: '构建配置'
+        required: true
+        default: 'Release'
+        type: choice
+        options: [Release, Debug]
+  push:
+    branches: [main, ios16-port]
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 工具链信息
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 取 VLCKit（~1GB，带缓存）
+        uses: actions/cache@v4
+        id: vlckit-cache
+        with:
+          path: Vendor/VLCKit/VLCKit-all.xcframework
+          key: vlckit-3.6.0
+
+      - name: 下载 VLCKit
+        if: steps.vlckit-cache.outputs.cache-hit != 'true'
+        run: ./scripts/fetch-vlckit.sh
+
+      - name: 生成 Xcode 工程
+        run: xcodegen generate
+
+      - name: 编译（真机架构，关闭签名）
+        env:
+          CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project DouDuo.xcodeproj \
+            -scheme DouDuo \
+            -configuration "$CONFIGURATION" \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build | tee xcodebuild.log
+
+      - name: 打包未签名 IPA
+        run: |
+          CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
+          python3 scripts/package_unsigned.py \
+            "build/Build/Products/${CONFIGURATION}-iphoneos/DouDuo.app" dist
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: DouDuo-unsigned-ipa
+          path: |
+            dist/*.ipa
+            dist/*.sha256
+          if-no-files-found: error
+
+      - name: 失败时上传编译日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore

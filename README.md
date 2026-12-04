@@ -45,6 +45,16 @@
 
 <a id="下载与签名安装国内用户"></a>
 
+## 自己编 / 测试打包
+
+一条命令出未签名 IPA（需要 Xcode）：
+
+```sh
+./scripts/build_unsigned_ipa.sh
+```
+
+没有 Xcode 的机器走 CI（GitHub Actions 的 macOS runner 自带真 Xcode）：Actions 里跑 **build-unsigned-ipa**，产物在 Artifacts 里。完整前置、工具链要求与已知坑见 [测试打包](docs/build-unsigned-ipa.md)。
+
 ## 下载安装
 
 支持 iOS / iPadOS **16.0 及以上**（iOS 26 的液态玻璃在 16~25 上退为半透明材质，滚动位置还原、触感反馈在 16 上不可用；详见 [iOS 16 降级移植](docs/ios16-port.md)）。DouDuo 未上架 App Store，安装包是**未签名 IPA**，需要签名后安装。两种方式：

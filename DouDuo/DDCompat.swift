@@ -119,6 +119,8 @@ public struct DDGlass: Equatable {
     }
 }
 
+#if compiler(>=6.2)
+// 只有 Xcode 26（Swift 6.2+ / iOS 26 SDK）才有 `Glass` 类型与 `glassEffect`。
 @available(iOS 26.0, *)
 private func ddNativeGlass(_ glass: DDGlass) -> Glass? {
     if glass.isIdentity { return nil }
@@ -127,12 +129,14 @@ private func ddNativeGlass(_ glass: DDGlass) -> Glass? {
     if glass.interactiveExplicit { native = native.interactive(glass.isInteractive) }
     return native
 }
+#endif
 
 private struct DDGlassModifier<S: Shape>: ViewModifier {
     let glass: DDGlass
     let shape: S
 
     func body(content: Content) -> some View {
+#if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             if let native = ddNativeGlass(glass) {
                 content.glassEffect(native, in: shape)
@@ -146,6 +150,15 @@ private struct DDGlassModifier<S: Shape>: ViewModifier {
                 .background(.ultraThinMaterial, in: shape)
                 .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 0.5))
         }
+#else
+        if glass.isIdentity {
+            content
+        } else {
+            content
+                .background(.ultraThinMaterial, in: shape)
+                .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 0.5))
+        }
+#endif
     }
 }
 
@@ -171,11 +184,15 @@ public extension View {
 
 private struct DDGlassProminentModifier: ViewModifier {
     func body(content: Content) -> some View {
+#if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             content.buttonStyle(.glassProminent)
         } else {
             content.buttonStyle(.borderedProminent)
         }
+#else
+        content.buttonStyle(.borderedProminent)
+#endif
     }
 }
 
@@ -520,11 +537,12 @@ public extension View {
 public extension View {
     /// 与 `scrollEdgeEffectHidden(_:for:)` 同形（iOS 26）；16~25 上 no-op。
     func ddScrollEdgeEffectHidden(_ hidden: Bool = true, for edges: Edge.Set = .all) -> some View {
+#if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             return AnyView(self.scrollEdgeEffectHidden(hidden, for: edges))
-        } else {
-            return AnyView(self)
         }
+#endif
+        return AnyView(self)
     }
 }
 
