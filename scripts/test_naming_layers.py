@@ -21,4 +21,7 @@ report["核心件 (Core/)"] = len(list((NEOX / "Core").glob("*.swift")))
 
 for k, v in report.items():
     print("  %-22s %s" % (k, v))
-print("ok naming layers (report only)")
+# 已达标的两条改成阻断（其余仍是报告）
+assert report["L0 违规 import"] == 0, "L0 模型不许 import UI 框架"
+assert "struct DYAweme" not in (ROOT / "neox" / "DouyinFeedView.swift").read_text(encoding="utf-8"), "模型不许留在视图文件"
+print("ok naming layers (L0 + 模型位置阻断，其余报告)")
