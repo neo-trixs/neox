@@ -927,10 +927,10 @@ extension View {
     @ViewBuilder func dyDisableVerticalToolbar() -> some View {
         #if NEOX_DUO_APIS
         if #available(iOS 27.1, *) { self.toolbarVerticalBehavior(.disabled) }
+        else { self }
         #else
         self
         #endif
-        else { self }
     }
     @ViewBuilder func dyPanelGlass<S: Shape>(in shape: S) -> some View {
         if #available(iOS 26.0, *) { self.ddGlassEffect(.regular, in: shape) }
