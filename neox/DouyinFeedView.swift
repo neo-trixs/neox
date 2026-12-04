@@ -3229,7 +3229,7 @@ struct DYVideoPage: View {
 
     var body: some View {
         Group {
-            #if compiler(>=6.2)
+            #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
             if #available(iOS 27.1, *), chromeModeRaw == DDChromeMode.duoClassic.rawValue {
                 DYClassicVideoPage(item: item, isCurrent: isCurrent && !searchCoversVideo && !filterPresented, insets: insets, resume: resume,
                     liked: liked, collected: collected, onLike: onLike, onCollect: onCollect,
@@ -3264,7 +3264,7 @@ struct DouyinFeedScreen: View {
     @StateObject private var shared = DYFeedShared()
     var body: some View {
         Group {
-            #if compiler(>=6.2)
+            #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
             if #available(iOS 27.1, *), chromeModeRaw == DDChromeMode.duoClassic.rawValue {
                 DYClassicFeedScreen(bridge: shared.bridge, feed: shared.feed)
             } else {
@@ -3300,7 +3300,7 @@ extension EnvironmentValues {
     @Entry var dyStandaloneBackIdentifier = "douyin.list.back"
 }
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 @available(iOS 27.1, *)
 struct DYClassicFeedScreen: DYRecommendFeedHost {
     init(bridge: DouyinBridge, feed: DYFeedModel) {
@@ -4686,7 +4686,7 @@ struct DYUpstreamVideoPage: View {
 
 }
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 @available(iOS 27.1, *)
 struct DYClassicVideoPage: View {
     @Environment(\.dyOfflineVideoPlayback) private var offlinePlayback

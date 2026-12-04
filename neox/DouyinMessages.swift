@@ -722,7 +722,7 @@ struct DYMessagesScreen: View {
                         // iOS 27.1+ 简洁/极简：返回 / 分类 / 更多 / 我的 全在自绘右侧栏（messageRail），样式和位置跟视频页右侧栏一致。
                         // 经典模式：系统竖栏本身有 我的/消息/首页 Tab，再画一根栏会叠在同一列 →
                         // 返回、分类、更多改成系统竖栏里的项，由系统跟 Tab 一起排（同视频页经典模式），「我的」用系统 Tab 那个。
-                        #if compiler(>=6.2)
+                        #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
                         if #available(iOS 27.1, *), isClassicChrome {
                             if navigation.hasDetail {
                                 ToolbarItem(placement: .primaryAction) { detailBackButton }
@@ -964,7 +964,7 @@ struct DYMessagesScreen: View {
     /// divider authoritative; ArrangementView treats layout ratios as preferences.
     @ViewBuilder
     private var messageContent: some View {
-        #if compiler(>=6.2)
+        #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
         if #available(iOS 27.1, *) {
             // 右侧栏跟视频页一样用 DYAdaptiveActionRail：读系统竖栏那一列的宽度，伸进去居中对齐，
             // 内容区只让出栏本身占的宽度（不再被安全区 + 栏宽挤两次）。
@@ -1014,7 +1014,7 @@ struct DYMessagesScreen: View {
         #endif
     }
 
-    #if compiler(>=6.2)
+    #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
     @available(iOS 27.1, *)
     private var messagePanes: some View {
         Group {
@@ -4971,7 +4971,7 @@ private extension UIView {
     }
 }
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 @available(iOS 27.1, *)
 private struct DYVerticalBarOnly<Content: View>: View {
     @Environment(\.toolbarVerticalEdge) private var edge
@@ -4982,7 +4982,7 @@ private struct DYVerticalBarOnly<Content: View>: View {
 }
 #endif
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 @available(iOS 27.1, *)
 private struct DYHorizontalBarOnly<Content: View>: View {
     @Environment(\.toolbarVerticalEdge) private var edge

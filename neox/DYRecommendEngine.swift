@@ -22,7 +22,7 @@ import SwiftUI
 
 /// 一个推荐标签：推荐页顶部标签条的一项。
 struct DYTopicTab: Identifiable, Hashable {
-    enum Origin: String, Hashable {
+    enum Origin: String, Hashable, Codable {
         case pick      // 用户在标签条上点过
         case search    // 搜索词熔炼而来
         case browse    // 浏览/看过的内容带的标签
@@ -178,7 +178,7 @@ final class DYRecommendEngine: ObservableObject {
     }
 
     /// 从一批融合条目里统计最高频标签（冷启动补位用）。
-    static func seedTags(from items: [DYMediaItem], limit: Int = 8) -> [String] {
+    nonisolated static func seedTags(from items: [DYMediaItem], limit: Int = 8) -> [String] {
         var count: [String: (name: String, n: Int)] = [:]
         for item in items {
             for t in item.tags {
@@ -223,7 +223,7 @@ final class DYRecommendEngine: ObservableObject {
     }
 
     /// 同一来源最多连排 maxRun 条，超出就往后并与最近的不同来源交换。
-    static func diversify(_ items: [DYMediaItem], maxRun: Int) -> [DYMediaItem] {
+    nonisolated static func diversify(_ items: [DYMediaItem], maxRun: Int) -> [DYMediaItem] {
         guard items.count > maxRun else { return items }
         var out: [DYMediaItem] = []
         var pending = items
@@ -240,14 +240,14 @@ final class DYRecommendEngine: ObservableObject {
 
     // MARK: - 工具
 
-    static func key(_ s: String) -> String {
+    nonisolated static func key(_ s: String) -> String {
         s.trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: "#"))
             .lowercased()
     }
 
     /// 搜索词切词：中文按 2 字滑窗 + 空格/标点切分，英文按词。
-    static func tokens(_ q: String) -> [String] {
+    nonisolated static func tokens(_ q: String) -> [String] {
         var out: [String] = []
         let parts = q.split(whereSeparator: { " \t\n,，。;；/|、".contains($0) }).map(String.init)
         for p in parts where !p.isEmpty {
@@ -260,7 +260,7 @@ final class DYRecommendEngine: ObservableObject {
         return out
     }
 
-    static func stronger(_ a: DYTopicTab.Origin?, _ b: DYTopicTab.Origin) -> DYTopicTab.Origin {
+    nonisolated static func stronger(_ a: DYTopicTab.Origin?, _ b: DYTopicTab.Origin) -> DYTopicTab.Origin {
         func rank(_ o: DYTopicTab.Origin) -> Int {
             switch o {
             case .pick: 3
@@ -274,7 +274,7 @@ final class DYRecommendEngine: ObservableObject {
     }
 
     /// 日期越近加分越多，最多 +1.2；解析不了给 0。
-    static func recencyBonus(_ date: String?, now: Date) -> Double {
+    nonisolated static func recencyBonus(_ date: String?, now: Date) -> Double {
         guard let date else { return 0 }
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
@@ -289,7 +289,7 @@ final class DYRecommendEngine: ObservableObject {
     }
 
     /// 确定性抖动：同一 id 永远同一个值，范围 ±0.25。
-    static func jitter(_ id: String) -> Double {
+    nonisolated static func jitter(_ id: String) -> Double {
         var h: UInt64 = 0xcbf2_9ce4_8422_2325
         for b in id.utf8 { h = (h ^ UInt64(b)) &* 0x0000_0100_0000_01b3 }
         return Double(h % 1000) / 1000 * 0.25
@@ -298,7 +298,7 @@ final class DYRecommendEngine: ObservableObject {
     private func evictIfNeeded() {
         guard profile.weights.count > DYRecommendEngine.tagCountCap else { return }
         let keep = profile.weights.sorted { $0.value > $1.value }.prefix(DYRecommendEngine.tagCountCap)
-        profile.weights = Dictionary(uniqueKeysWithValues: keep)
+        profile.weights = Dictionary(keep.map { ($0.key, $0.value) }, uniquingKeysWith: { a, _ in a })
         profile.display = profile.display.filter { profile.weights[$0.key] != nil }
         profile.origins = profile.origins.filter { profile.weights[$0.key] != nil }
     }

@@ -100,7 +100,7 @@ struct DYSystemTabBar: ViewModifier {
     var owner: DYMainTab? = nil
     @AppStorage(DDChromeMode.key) private var mode = DDChromeMode.classic.rawValue
     @ViewBuilder func body(content: Content) -> some View {
-        #if compiler(>=6.2)
+        #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
         if #available(iOS 27.1, *), mode == DDChromeMode.duoClassic.rawValue {
             content.toolbarVisibility(.hidden, for: .tabBar)
                 .toolbarVerticalBehavior(.disabled)
@@ -183,7 +183,7 @@ struct DYHiddenWhilePlaying: ViewModifier {
     }
 }
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 @available(iOS 27.1, *)
 struct DYClassicBottomBar<More: View>: View {
     static var height: CGFloat { DYClassicBottomBarHeight }
@@ -309,7 +309,7 @@ struct DYVideoToolbarActions {
     var boost: DYBoostControl? = nil
 }
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 @available(iOS 27.1, *)
 struct DYNativeVideoActions: View {
     @Environment(\.toolbarVerticalEdge) private var verticalEdge
@@ -545,7 +545,7 @@ struct DYAuthorFollowMark: View {
     }
 }
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 @available(iOS 27.1, *)
 struct DYClassicBottomBarHost<More: View>: View {
     let tab: DYMainTab

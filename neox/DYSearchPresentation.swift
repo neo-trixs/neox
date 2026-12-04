@@ -138,7 +138,7 @@ struct DYSearchBackToolbar: ViewModifier {
 
     func body(content: Content) -> some View {
         content.toolbar {
-            #if compiler(>=6.2)
+            #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
             if #available(iOS 27.1, *) {
                 ToolbarItem(placement: .primaryAction) { back }
             } else {

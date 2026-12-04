@@ -134,7 +134,7 @@ public struct DDGlass: Equatable {
     }
 }
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 // 只有 Xcode 26（Swift 6.2+ / iOS 26 SDK）才有 `Glass` 类型与 `glassEffect`。
 @available(iOS 26.0, *)
 private func ddNativeGlass(_ glass: DDGlass) -> Glass? {
@@ -151,7 +151,7 @@ private struct DDGlassModifier<S: Shape>: ViewModifier {
     let shape: S
 
     func body(content: Content) -> some View {
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
         if #available(iOS 26.0, *) {
             if let native = ddNativeGlass(glass) {
                 content.glassEffect(native, in: shape)
@@ -199,7 +199,7 @@ public extension View {
 
 private struct DDGlassProminentModifier: ViewModifier {
     func body(content: Content) -> some View {
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
         if #available(iOS 26.0, *) {
             content.buttonStyle(.glassProminent)
         } else {
@@ -646,7 +646,7 @@ public extension View {
 public extension View {
     /// 与 `scrollEdgeEffectHidden(_:for:)` 同形（iOS 26）；16~25 上 no-op。
     func ddScrollEdgeEffectHidden(_ hidden: Bool = true, for edges: Edge.Set = .all) -> some View {
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
         if #available(iOS 26.0, *) {
             return AnyView(self.scrollEdgeEffectHidden(hidden, for: edges))
         }

@@ -1422,7 +1422,7 @@ private let ddLiveCategories: [DYLiveCategory] = [
     .init(id: "exercise", name: "运动", kind: .partition(.init(id: "108", type: "4", name: "运动"))),
 ]
 
-#if compiler(>=6.2)
+#if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
 @available(iOS 27.1, *)
 private func dyLiveHingeStatus(_ hinge: DeviceHinge?) -> DYLiveHingeStatus {
     guard let hinge else { return .unsupported }
@@ -1436,7 +1436,7 @@ private func dyLiveHingeStatus(_ hinge: DeviceHinge?) -> DYLiveHingeStatus {
 private extension View {
     @ViewBuilder
     func onLiveHingeChange(_ apply: @escaping (DYLiveHingeStatus) -> Void) -> some View {
-        #if compiler(>=6.2)
+        #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
         if #available(iOS 27.1, *) {
             onHingeChange { _, context in apply(dyLiveHingeStatus(context.hinge)) }
         } else {
@@ -1999,7 +1999,7 @@ struct DYLiveFeed: View {
         let trailing = DYLivePreviewChrome.horizontalInset(inset(geo.safeAreaInsets.trailing, screenInsets.trailing))
         let divisions = previewDivisions(in: geo)
         var regions = divisions
-        #if compiler(>=6.2)
+        #if NEOX_DUO_APIS   // 只有 Xcode 27（iOS 27.1 SDK）能编译，CI 的 Xcode 26 编译不过
         if #available(iOS 27.1, *) {
             for region in geo.reservedRegions(kind: .occlusion) where region.isActive {
                 regions.append(region.frame)
