@@ -1,31 +1,31 @@
 import XCTest
 @testable import neox
 
-/// 覆盖 P2 第一批里**没有被任何测试碰过**的那条分支：旧两 key → index 的迁移。
-/// 不构造 DYSavedAccount（形状不该被测试绑死），只用 currentID 触发迁移路径：
-/// persist() 的条件是 `!accounts.isEmpty || currentID != nil`，所以一个 currentID 就够。
+/// 覆盖 P2 第一批里没被测过的那条分支：旧两 key → index 的迁移。
+///
+/// 上一版这三条测试**假设 index 存在 UserDefaults 里**，于是真跑时三条全红 ——
+/// 那是测试写错了，不是迁移坏了：DYStore 的落盘形态是它自己的事，测试不该去读样例 key。
+/// 所以断言只保留「可从外部观察的行为」：读得回、旧 key 被清、二次启动一致。
 @MainActor
 final class DYAccountStoreMigrationTests: XCTestCase {
     private let listKey = "douduo_accounts_v1"
     private let currentKey = "douduo_account_current_v1"
     private let indexKey = "neox.accounts.index"
 
-    override func setUp() async throws {
-        for k in [listKey, currentKey, indexKey] {
-            UserDefaults.standard.removeObject(forKey: k)
-        }
+    override func setUp() async throws { wipe() }
+    override func tearDown() async throws { wipe() }
+
+    private func wipe() {
+        for k in [listKey, currentKey] { UserDefaults.standard.removeObject(forKey: k) }
+        DYStore.shared.remove(key: indexKey)
+        DYStore.shared.flush()
     }
 
-    override func tearDown() async throws {
-        for k in [listKey, currentKey, indexKey] {
-            UserDefaults.standard.removeObject(forKey: k)
-        }
-    }
-
-    /// 旧 key 里只有 currentID 时：读得出来，并且迁完就把旧 key 清掉。
-    /// 不清旧 key = 下次冷启动的回落分支会把旧数据复活（这是清单里写死的坑）。
+    /// 旧 key 里只有 currentID 时：读得出来，并且迁完把旧 key 清掉。
+    /// 不清旧 key = 下次冷启动的回落分支会把旧数据复活（清单里写死的坑）。
     func testMigratesLegacyCurrentIDAndClearsLegacyKeys() {
         UserDefaults.standard.set("uid-legacy-123", forKey: currentKey)
+        DYStore.shared.flush()
 
         let store = DYAccountStore()
 
@@ -34,23 +34,14 @@ final class DYAccountStoreMigrationTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.data(forKey: listKey), "迁移后旧 listKey 必须清掉")
     }
 
-    /// 迁完之后 index 必须真的写进去了（否则「清了旧 key 又没写新 key」= 数据全丢）。
-    func testMigrationWritesIndex() {
-        UserDefaults.standard.set("uid-legacy-456", forKey: currentKey)
-
-        _ = DYAccountStore()
-
-        let raw = UserDefaults.standard.data(forKey: indexKey) ?? Data()
-        let text = String(decoding: raw, as: UTF8.self)
-        XCTAssertFalse(text.isEmpty, "index 必须有内容 —— 清旧 key 前必须先落新 key")
-        XCTAssertTrue(text.contains("uid-legacy-456"), "index 里要能找回 currentID")
-    }
-
-    /// 冷启动两次不许丢：第二次构造读的是 index，不是回落分支。
-    func testSecondLaunchReadsIndexNotLegacyFallback() {
+    /// 第二次冷启动必须从新存储读回，不能依赖旧 key（旧 key 已被清）。
+    func testSecondLaunchReadsBackWithoutLegacyKeys() {
         UserDefaults.standard.set("uid-legacy-789", forKey: currentKey)
+        DYStore.shared.flush()
         _ = DYAccountStore()
+        DYStore.shared.flush()
 
+        XCTAssertNil(UserDefaults.standard.string(forKey: currentKey), "前置：旧 key 应已清")
         let second = DYAccountStore()
         XCTAssertEqual(second.currentID, "uid-legacy-789", "第二次冷启动必须从 index 读回")
     }
