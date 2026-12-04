@@ -105,8 +105,16 @@ actor DYVideoCache {
     }
 
     /// 调试日志用（不要求精确）
-    private static let downloadCount = Mutex(0)
-    nonisolated static var activeDownloads: Int { downloadCount.withLock { $0 } }
+    // Mutex 是 iOS 18 的 Synchronization 类型，16 上用 NSLock（同一份计数语义）。
+    private nonisolated static let downloadLock = NSLock()
+    private nonisolated(unsafe) static var downloadCountValue = 0
+    nonisolated static var activeDownloads: Int {
+        downloadLock.lock(); defer { downloadLock.unlock() }
+        return downloadCountValue
+    }
+    private nonisolated static func bumpActiveDownloads(_ delta: Int) {
+        downloadLock.lock(); downloadCountValue += delta; downloadLock.unlock()
+    }
 
     private var entries: [Entry]
     private var job: Task<Void, Never>?
@@ -273,8 +281,8 @@ actor DYVideoCache {
     private func storeFull(_ item: DYAweme, fromHead head: URL? = nil) async {
         let fm = FileManager.default
         let t0 = Date()
-        Self.downloadCount.withLock { $0 += 1 }
-        defer { Self.downloadCount.withLock { $0 -= 1 } }
+        Self.bumpActiveDownloads(1)
+        defer { Self.bumpActiveDownloads(-1) }
 
         let urls = downloadURLs(item)
         for url in head == nil ? urls[...] : urls.prefix(1) {

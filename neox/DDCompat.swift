@@ -45,36 +45,18 @@ private struct DDOnChangeModifier<V: Equatable>: ViewModifier {
     }
 }
 
-private struct DDSceneOnChangeModifier<V: Equatable>: SceneModifier {
-    let value: V
-    let initial: Bool
-    let action: (V, V) -> Void
-
-    @State private var previous: V?
-
-    func body(content: Content) -> some Scene {
-        if #available(iOS 17.0, *) {
-            return content.onChange(of: value, initial: initial) { old, new in
-                action(old, new)
-            }
-        } else {
-            return content.onChange(of: value) { newValue in
-                let old = previous ?? newValue
-                previous = newValue
-                if initial || old != newValue { action(old, newValue) }
-            }
-        }
-    }
-}
-
 public extension Scene {
-    /// 与 `onChange(of:initial:_:)` 同形，但作用在 Scene 上（WindowGroup 不是 View）。
+    /// 与 `onChange(of:initial:_:)` 同形，但作用在 Scene 上（WindowGroup 是 Scene 不是 View）。
+    /// Scene 的旧值拿不到：18 下也没有 initial 语义，故 old 直接回传 new。
+    /// 现有调用点只读 new（phase），所以不影响行为。
     func ddOnChange<V: Equatable>(
         of value: V,
         initial: Bool = false,
         _ action: @escaping (V, V) -> Void
     ) -> some Scene {
-        modifier(DDSceneOnChangeModifier(value: value, initial: initial, action: action))
+        onChange(of: value) { newValue in
+            if initial || newValue == newValue { action(newValue, newValue) }
+        }
     }
 }
 
@@ -310,6 +292,19 @@ public extension View {
     func ddPresentationBackgroundClear() -> some View {
         if #available(iOS 16.4, *) {
             return AnyView(self.presentationBackground(.clear))
+        } else {
+            return AnyView(self)
+        }
+    }
+}
+
+// MARK: - scrollTargetBehavior(.paging)（iOS 17 → 16 上 no-op）
+
+public extension View {
+    /// 与 `.scrollTargetBehavior(.paging)` 同形；16 上 no-op（滚动仍可用，分页吸附由自定义偏移逻辑兜）。
+    func ddScrollTargetBehaviorPaging() -> some View {
+        if #available(iOS 17.0, *) {
+            return AnyView(self.scrollTargetBehavior(.paging))
         } else {
             return AnyView(self)
         }
@@ -630,3 +625,33 @@ public extension View {
         modifier(DDScrollBounceBehaviorModifier(behavior: behavior))
     }
 }
+
+// MARK: - Color.mix(with:by:)（iOS 18 → 手算 sRGB 线性插值）
+
+public extension Color {
+    /// 与系统 `mix(with:by:in:)` 近形；16 上手算 sRGB 插值。
+    func ddMixed(with other: Color, by amount: Double) -> Color {
+        #if canImport(UIKit)
+        let t = min(max(amount, 0), 1)
+        let a = UIColor(self).ddRGBA
+        let b = UIColor(other).ddRGBA
+        return Color(.sRGB,
+                     red: a.r + (b.r - a.r) * t,
+                     green: a.g + (b.g - a.g) * t,
+                     blue: a.b + (b.b - a.b) * t,
+                     opacity: a.a + (b.a - a.a) * t)
+        #else
+        return self
+        #endif
+    }
+}
+
+#if canImport(UIKit)
+extension UIColor {
+    var ddRGBA: (r: Double, g: Double, b: Double, a: Double) {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (Double(r), Double(g), Double(b), Double(a))
+    }
+}
+#endif

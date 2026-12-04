@@ -41,7 +41,7 @@ struct DYFeedPager<Page: View>: View {
                 .frame(width: geo.size.width, height: h * CGFloat(max(items.count, 1)), alignment: .top)
                 .background(DYPagingSpeedBridge(ids: items.map(\.id), currentID: $currentID, jumpToken: jumpToken))
             }
-            .onScrollPhaseChange { _, phase in
+            .ddOnScrollPhaseChange { _, phase in
                 hideTask?.cancel()
                 if phase != .idle {
                     if !scrollMoving { scrollMoving = true }
@@ -53,7 +53,7 @@ struct DYFeedPager<Page: View>: View {
                     }
                 }
             }
-            .scrollTargetBehavior(.paging)
+            .ddScrollTargetBehaviorPaging()
             .scrollIndicators(.hidden)
             .ddScrollBounceBehavior(.always)
             .ignoresSafeArea()
