@@ -53,9 +53,11 @@ jobs:
         run: which xcbeautify || brew install xcbeautify
 
       - name: 生成 Xcode 工程
+        timeout-minutes: 3
         run: xcodegen generate
 
       - name: 编译（真机架构，关闭签名）
+        timeout-minutes: 35
         env:
           CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
         run: |
@@ -74,45 +76,37 @@ jobs:
             -resultBundlePath build/BuildResults.xcresult \
             build 2>&1 | tee xcodebuild.log | xcbeautify --renderer github-actions
 
-      - name: 诊断：两种构建的编译配置差异（不阻断）
-        # 15ef2c91 的 step 9（真机）绿、step 10（模拟器 test）红，
-        # 报的是 iOS 16.4/18 版本号错误，而 NEOX_DUO_APIS 在 project.yml 里是关的。
-        # 不猜哪个配置不同 —— 把两次的 showBuildSettings 打出来对比。
-        continue-on-error: true
+      - name: 显式 boot 模拟器并锁定 UDID
+        # ⚠ 顺序有讲究：build-for-testing 与 test-without-building 必须用**同一个具体 destination
+        # （同 UDID）**。上轮 build-for-testing 用 generic/platform=iOS Simulator、test 用具体
+        # UDID ⇒ 直接 exit 65（日志只有一行 Testing started，一条用例都没跑）。
+        timeout-minutes: 8
         run: |
-          for cfg in "iphoneos|generic/platform=iOS" "iphonesimulator|platform=iOS Simulator,name=iPhone 16,OS=latest"; do
-            sdk="${cfg%%|*}"; dst="${cfg#*|}"
-            echo "===== sdk=$sdk ====="
-            xcodebuild -showBuildSettings -project neox.xcodeproj -scheme neox \
-              -sdk "$sdk" -destination "$dst" 2>/dev/null \
-              | grep -E "IPHONEOS_DEPLOYMENT_TARGET|SWIFT_ACTIVE_COMPILATION_CONDITIONS|SWIFT_VERSION|ENABLE_TESTABILITY|ONLY_ACTIVE_ARCH" \
-              | sed -E 's/^ +//' | sort -u
-          done
+          set -x
+          xcrun simctl list devices available | grep -E "iPhone 16" | head -3
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone 16" | head -1 | awk -F '[()]' '{print $2}')
+          UDID="${UDID// /}"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b || true
+          xcrun simctl list devices | grep "$UDID" || true
 
       - name: 预编译测试靶（不跑，只编）
         # 拆开第一步：先证明测试靶编得过。这步失败 = 代码问题，与模拟器无关。
+        timeout-minutes: 25
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
             -project neox.xcodeproj \
             -scheme neox \
             -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -destination "id=$UDID" \
             -derivedDataPath build-test \
+            -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee xcodebuild-tests-build.log | xcbeautify --renderer github-actions
-
-      - name: 显式 boot 模拟器（可见状态）
-        continue-on-error: true
-        timeout-minutes: 6
-        run: |
-          set -x
-          xcrun simctl list devices available | grep -E "iPhone 16" | head -3
-          UDID=$(xcrun simctl list devices available | grep -E "iPhone 16" | head -1 | awk -F '[()]' '{print $2}')
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b || true
-          xcrun simctl list devices | grep "$UDID" || true
+        env:
+          UDID: ${{ env.UDID }}
 
       - name: 跑核心单测（真执行，不阻断打包）
         continue-on-error: true
@@ -138,7 +132,23 @@ jobs:
         env:
           UDID: ${{ env.UDID }}
 
+      - name: 单测结论（失败也打印原因）
+        # continue-on-error 会吞掉退出码 —— 这里把「为什么红」写进日志：
+        # raw log 尾巴（xcbeautify 之外的真错误）+ xcresult 摘要。
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          echo '===== xcodebuild-tests.log 尾部 ====='
+          tail -60 xcodebuild-tests.log 2>/dev/null || echo '(无日志)'
+          echo '===== 用例统计 ====='
+          grep -E 'Executed [0-9]+ test|Test Case ' xcodebuild-tests.log 2>/dev/null | tail -20 || echo '(没有 Test Case 行)'
+          echo '===== xcresult 摘要 ====='
+          xcrun xcresulttool get test-results summary \
+            --path build/TestResults.xcresult 2>&1 | head -60 || echo '(无 xcresult)'
+
       - name: 打包未签名 IPA（neox）
+        timeout-minutes: 5
         env:
           CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
           IPA_NAME: neox
@@ -148,6 +158,7 @@ jobs:
             "build/Build/Products/${CONFIGURATION}-iphoneos/${APP_NAME}.app" dist
 
       - name: 上传 IPA
+        timeout-minutes: 10
         uses: actions/upload-artifact@v4
         with:
           name: neox-unsigned-ipa
