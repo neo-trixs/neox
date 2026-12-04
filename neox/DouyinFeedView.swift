@@ -3585,53 +3585,56 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
 
     private var systemTabs: some View {
         TabView(selection: Binding(get: { mainTab }, set: { mainTab = $0 })) {
-            Tab("我的", systemImage: "person.crop.circle", value: DYMainTab.mine) {
-                DYMineScreen(bridge: bridge,
-                             onLogin: { reloadAfterLogin() },
-                             onAuthor: { item in
-                                 mainTab = .home
-                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { authorTarget = item.author }
-                             },
-                             onMessages: { mainTab = .messages })
-                    .environment(\.dyMineVisible, mainTab == .mine)
-                    .tint(nil)
-            }
-            Tab("消息", systemImage: "bubble.left.and.bubble.right", value: DYMainTab.messages) {
-                DYMessagesScreen(bridge: bridge, onMine: { mainTab = .mine }, onWeb: { url in
-                    mainTab = .home
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { web = DYWebTarget(url: url) }
-                }, forwardedShare: forwardedChat)
+                        DYMineScreen(bridge: bridge,
+                         onLogin: { reloadAfterLogin() },
+                         onAuthor: { item in
+                             mainTab = .home
+                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { authorTarget = item.author }
+                         },
+                         onMessages: { mainTab = .messages })
+                .environment(\.dyMineVisible, mainTab == .mine)
                 .tint(nil)
-            }
+            
+            .tabItem { Label("我的", systemImage: "person.crop.circle") }
+            .tag(DYMainTab.mine)
+                        DYMessagesScreen(bridge: bridge, onMine: { mainTab = .mine }, onWeb: { url in
+                mainTab = .home
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { web = DYWebTarget(url: url) }
+            }, forwardedShare: forwardedChat)
+            .tint(nil)
+            
+            .tabItem { Label("消息", systemImage: "bubble.left.and.bubble.right") }
+            .tag(DYMainTab.messages)
             .badge(noticeUnread)
-            Tab("首页", systemImage: "house", value: DYMainTab.home) {
-                NavigationStack {
-                    layoutRoot
-                        .background { DYHomeReselectionGuard(onDoubleTap: { tapChannel(.recommend) }).allowsHitTesting(false) }
-                        .ignoresSafeArea(.container, edges: presentsLandscapeComments ? [.top, .horizontal]
-                                         : hidesCommentStatus ? .horizontal : [])
-                        .coordinateSpace(.named("douduo.feed"))
-                        .environment(\.duoSystemBars, true)
-                        .environment(\.duoInlineVideoNavigation, sidePanelOpen || hidesCommentStatus)
-                        .environment(\.duoVisibleVideo, $visibleVideo)
-                        .environment(\.duoCleanScreen, cleanScreen)
-                        .environment(\.dyClassicBottomBar, hidesVideoChrome || cleanScreen ? 0 : DYClassicBottomBarHeight)
-                        // Non-folding devices use the custom header. An empty native
-                        // navigation bar would intercept its taps and cover Search.
-                        .toolbarVisibility(liveRoomOpen || !DYDuoMetrics.isDuoHardware ? .hidden : .visible, for: .navigationBar)
-                        .ddHideNavigationAndBottomBarBackground()
-                        .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
-                        .toolbarMinimizationBehavior(.never, for: .navigationBar)
-                        .ddScrollEdgeEffectHidden(true, for: .all)
-                        // Hide the underlying native selector for compact
-                        // sheets too, so dismissing comments does not restore
-                        // a previously expanded tab picker over the video rail.
-                        .modifier(DYSystemTabBar(hidden: hidesVideoChrome, owner: .home))
-                        .modifier(DYCommentBarPolicy(hidesStatus: hidesCommentStatus,
-                                                     usesHorizontalStatus: horizontalCommentStatus))
-                }
-                .tint(nil)
+                        NavigationStack {
+                layoutRoot
+                    .background { DYHomeReselectionGuard(onDoubleTap: { tapChannel(.recommend) }).allowsHitTesting(false) }
+                    .ignoresSafeArea(.container, edges: presentsLandscapeComments ? [.top, .horizontal]
+                                     : hidesCommentStatus ? .horizontal : [])
+                    .coordinateSpace(.named("douduo.feed"))
+                    .environment(\.duoSystemBars, true)
+                    .environment(\.duoInlineVideoNavigation, sidePanelOpen || hidesCommentStatus)
+                    .environment(\.duoVisibleVideo, $visibleVideo)
+                    .environment(\.duoCleanScreen, cleanScreen)
+                    .environment(\.dyClassicBottomBar, hidesVideoChrome || cleanScreen ? 0 : DYClassicBottomBarHeight)
+                    // Non-folding devices use the custom header. An empty native
+                    // navigation bar would intercept its taps and cover Search.
+                    .toolbarVisibility(liveRoomOpen || !DYDuoMetrics.isDuoHardware ? .hidden : .visible, for: .navigationBar)
+                    .ddHideNavigationAndBottomBarBackground()
+                    .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
+                    .toolbarMinimizationBehavior(.never, for: .navigationBar)
+                    .ddScrollEdgeEffectHidden(true, for: .all)
+                    // Hide the underlying native selector for compact
+                    // sheets too, so dismissing comments does not restore
+                    // a previously expanded tab picker over the video rail.
+                    .modifier(DYSystemTabBar(hidden: hidesVideoChrome, owner: .home))
+                    .modifier(DYCommentBarPolicy(hidesStatus: hidesCommentStatus,
+                                                 usesHorizontalStatus: horizontalCommentStatus))
             }
+            .tint(nil)
+            
+            .tabItem { Label("首页", systemImage: "house") }
+            .tag(DYMainTab.home)
         }
         .environment(\.dyForwardOpenChat, { receipt in
             forwardedChat = receipt

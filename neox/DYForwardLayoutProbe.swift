@@ -17,11 +17,16 @@ struct DYForwardLayoutProbe: View {
         Group {
             if mode == DDChromeMode.duoClassic.rawValue {
                 TabView(selection: $tab) {
-                    Tab("我的", systemImage: "person.crop.circle", value: DYMainTab.mine) { Text("离线个人页") }
-                    Tab("消息", systemImage: "bubble.left.and.bubble.right", value: DYMainTab.messages) {
-                        DYMessagesScreen(bridge: bridge, onWeb: { _ in }, forwardedShare: forwardedChat)
-                    }
-                    Tab("首页", systemImage: "house", value: DYMainTab.home) { sharePage }
+                     Text("离线个人页") 
+                    .tabItem { Label("我的", systemImage: "person.crop.circle") }
+                    .tag(DYMainTab.mine)
+                                        DYMessagesScreen(bridge: bridge, onWeb: { _ in }, forwardedShare: forwardedChat)
+                    
+                    .tabItem { Label("消息", systemImage: "bubble.left.and.bubble.right") }
+                    .tag(DYMainTab.messages)
+                     sharePage 
+                    .tabItem { Label("首页", systemImage: "house") }
+                    .tag(DYMainTab.home)
                 }
                 .tint(theme.accent.color(for: .dark))
                 .environment(\.dyForwardOpenChat, { forwardedChat = $0; tab = .messages })
