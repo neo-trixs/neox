@@ -1942,7 +1942,11 @@ struct DYLiveFeed: View {
     }
 
     private func liveDivisions(in geo: GeometryProxy) -> [DYLiveDivision] {
+        #if NEOX_DUO_APIS
         guard #available(iOS 27.1, *) else { return [] }
+        #else
+        return []
+        #endif
         return geo.reservedRegions(kind: .division).map {
             DYLiveDivision(frame: $0.frame, isActive: $0.isActive)
         }
@@ -2015,7 +2019,11 @@ struct DYLiveFeed: View {
     }
 
     private func previewDivisions(in geo: GeometryProxy) -> [CGRect] {
+        #if NEOX_DUO_APIS
         guard #available(iOS 27.1, *) else { return [] }
+        #else
+        return []
+        #endif
         var frames: [CGRect] = []
         for region in geo.reservedRegions(kind: .division) where region.isActive {
             frames.append(region.frame)
@@ -2329,7 +2337,7 @@ struct DYLiveFeed: View {
                 }
             }.ddScrollTargetLayout()
         }
-        .scrollTargetBehavior(.paging)
+        .ddScrollTargetBehaviorPaging()
         .ddScrollPosition(id: $scrollID)
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)

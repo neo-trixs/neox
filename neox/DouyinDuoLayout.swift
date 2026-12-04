@@ -617,7 +617,7 @@ private struct DYBottomSheetPresenter<Panel: View>: ViewModifier {
     func body(content: Content) -> some View {
         content.fullScreenCover(isPresented: $isPresented) {
             DYEdgeBottomPanel(kind: kind, panel: panel)
-                .presentationBackground(.clear)
+                .ddPresentationBackgroundClear()
                 .dyCommentStatusVisibility(hidden: hidesStatusBar)
         }
     }
@@ -925,7 +925,9 @@ struct DYCommentPlayerLayout<Video: View>: View {
 
 extension View {
     @ViewBuilder func dyDisableVerticalToolbar() -> some View {
+        #if NEOX_DUO_APIS
         if #available(iOS 27.1, *) { self.toolbarVerticalBehavior(.disabled) }
+        #endif
         else { self }
     }
     @ViewBuilder func dyPanelGlass<S: Shape>(in shape: S) -> some View {

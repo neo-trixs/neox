@@ -2531,7 +2531,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 DYAuthorScreen(bridge: bridge, author: a, onWeb: { u in web = DYWebTarget(url: u) })
             }
                 .presentationDetents([.medium, .large])
-                .presentationBackground(Color.ddBackground)
+                .ddPresentationBackground(Color.ddBackground)
         }
 
     }
@@ -2653,10 +2653,14 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                     let railFrame = CGRect(x: railX, y: geometry.size.height - 92 - railHeight, width: 54, height: railHeight)
                     let cameraDrop: CGFloat = {
                         guard short, #available(iOS 27.1, *) else { return 0 }
+                        #if NEOX_DUO_APIS
                         return DYReservedNudge.mirroredBottomDrop(
                             geometry, rail: railFrame,
                             screenSpan: -safeGeometry.safeAreaInsets.top...(geometry.size.height + safeGeometry.safeAreaInsets.bottom),
                             maxDrop: 92)
+                        #else
+                        return 0
+                        #endif
                     }()
                     // 长按加速时整列淡出（入口 + 按钮 + 进度环），和默认模式一致（issue #4）
                     DDBoostFade {
@@ -2835,7 +2839,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 }
                 .padding(.vertical, 8)
                 .frame(minWidth: 170)
-                .presentationCompactAdaptation(.popover)
+                .ddPresentationCompactAdaptationPopover()
             }
             .ddOnChange(of: minimalMenuOpen) { _, open in
                 // 菜单开着时点作者，这一下会先被系统拿去关菜单；作者区不能跟着立刻消失，
@@ -4362,7 +4366,7 @@ struct DYUpstreamVideoPage: View {
                                     boost: boost)
                     .environment(\.duoCleanScreen, immersed)
             } else if usesOfflineFile {
-                ContentUnavailableView("这个离线视频已移除", systemImage: "airplane")
+                DDContentUnavailable("这个离线视频已移除", systemImage: "airplane")
             } else {
                 // 图集也要有背景音乐（原来只翻图、没声音）
                 DYImageGallery(images: item.images,
@@ -4854,7 +4858,7 @@ struct DYClassicVideoPage: View {
                     .environment(\.duoContentInsets, contentInsets)
                     .environment(\.dyUsesClassicVideoLayout, true)
             } else if usesOfflineFile {
-                ContentUnavailableView("这个离线视频已移除", systemImage: "airplane")
+                DDContentUnavailable("这个离线视频已移除", systemImage: "airplane")
             } else {
                 // 图集也要有背景音乐（原来只翻图、没声音）
                 DYImageGallery(images: item.images,

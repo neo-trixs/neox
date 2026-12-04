@@ -3418,7 +3418,7 @@ struct DYFollowFeed: View {
                     .ddScrollTargetLayout()
                     .background(DYPagingSpeedBridge(ids: m.items.map(\.id), currentID: currentID))
                 }
-                .scrollTargetBehavior(.paging)
+                .ddScrollTargetBehaviorPaging()
                 .ddScrollPosition(id: $scrollPos, anchor: .center)
                 .onAppear { scrollPos = currentID.wrappedValue }
                 .ddOnChange(of: currentID.wrappedValue) { _, new in if scrollPos != new { scrollPos = new } }
@@ -3589,7 +3589,9 @@ final class DYPagedModelHolder: ObservableObject {
 
 extension ToolbarContent {
     @ToolbarContentBuilder func dyVerticalPreferred() -> some ToolbarContent {
+        #if NEOX_DUO_APIS
         if #available(iOS 27.1, *) { self.axisBehavior(.verticalPreferred) }
+        #endif
         else { self }
     }
 }
