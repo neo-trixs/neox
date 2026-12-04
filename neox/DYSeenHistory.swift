@@ -23,12 +23,8 @@ final class DYSeenHistory: @unchecked Sendable {
 
     private init() {}
 
-    private static var dir: URL {
-        let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("seen-history", isDirectory: true)
-        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-        return d
-    }
+    /// 文件名单一来源：DYStore 的 neox-store 目录下按账号分文件（写走单写者队列）。
+    private static func storeName(_ scope: String) -> String { "seen-history-" + scope + ".txt" }
 
     private static func currentScope() -> String {
         let uid = UserDefaults.standard.string(forKey: "douduo_account_current_v1") ?? ""
@@ -41,8 +37,7 @@ final class DYSeenHistory: @unchecked Sendable {
         guard s != scope else { return }
         if dirty { writeNow() }
         scope = s
-        let f = Self.dir.appendingPathComponent(s + ".txt")
-        let ids = (try? String(contentsOf: f, encoding: .utf8))?.split(separator: "\n").map(String.init) ?? []
+        let ids = (DYStore.shared.loadText(Self.storeName(s)) ?? "").split(separator: "\n").map(String.init)
         order = Array(ids.suffix(Self.cap))
         set = Set(order)
         dirty = false
@@ -97,8 +92,7 @@ final class DYSeenHistory: @unchecked Sendable {
 
     /// 调用方持有锁
     private func writeNow() {
-        let f = Self.dir.appendingPathComponent(scope + ".txt")
-        try? order.joined(separator: "\n").write(to: f, atomically: true, encoding: .utf8)
+        DYStore.shared.saveText(order.joined(separator: "\n"), name: Self.storeName(scope))
         dirty = false
     }
 }

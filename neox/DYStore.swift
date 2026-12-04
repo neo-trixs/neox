@@ -96,6 +96,45 @@ public final class DYStore: @unchecked Sendable {
         }
     }
 
+    // MARK: - 文件型条目（5000 条浏览记录、视频缓存索引这类不适合塞 UserDefaults 的）
+
+    public enum DYStoreArea { case support, caches }
+
+    public func fileURL(_ name: String, area: DYStoreArea = .support) -> URL {
+        let base: FileManager.SearchPathDirectory = area == .support ? .applicationSupportDirectory : .cachesDirectory
+        let dir = FileManager.default.urls(for: base, in: .userDomainMask)[0].appendingPathComponent("neox-store", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent(name)
+    }
+
+    public func loadFile<T: Decodable>(_ name: String, area: DYStoreArea = .support, as type: T.Type) -> T? {
+        guard let data = try? Data(contentsOf: fileURL(name, area: area)) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+
+    public func saveFile<T: Encodable>(_ value: T, name: String, area: DYStoreArea = .support) {
+        guard let data = try? JSONEncoder().encode(value) else { return }
+        writeFile(data, name: name, area: area)
+    }
+
+    public func loadText(_ name: String, area: DYStoreArea = .support) -> String? {
+        try? String(contentsOf: fileURL(name, area: area), encoding: .utf8)
+    }
+
+    public func saveText(_ text: String, name: String, area: DYStoreArea = .support) {
+        guard let data = text.data(using: .utf8) else { return }
+        writeFile(data, name: name, area: area)
+    }
+
+    /// 文件落盘也排在同一条队列上 —— 缓存/浏览记录不再各开一条写路径。
+    private func writeFile(_ data: Data, name: String, area: DYStoreArea) {
+        queue.async { [weak self] in
+            guard let url = self?.fileURL(name, area: area) else { return }
+            try? data.write(to: url, options: .atomic)
+            NotificationCenter.default.post(name: DYStore.changedNotification(name), object: nil)
+        }
+    }
+
     /// 测试/登出用：等队列排空（事务是异步的，验证前要先 flush）。
     public func flush() {
         queue.sync {}

@@ -594,6 +594,6 @@ actor DYVideoCache {
     }
 
     private func save() {
-        if let d = try? JSONEncoder().encode(entries) { try? d.write(to: Self.indexURL, options: .atomic) }
+        DYStore.shared.saveFile(entries, name: "video-cache-index.json")
     }
 }

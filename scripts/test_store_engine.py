@@ -39,4 +39,14 @@ pending["k"] = "v3"
 assert pending == {"k": "v3"}, "同 key 多次写只留最后一次"
 assert len(pending) == 1, "事务不应产生两条落盘"
 
+# 6. 迁移收口：浏览记录与视频缓存索引也不许自己开文件写
+SEEN = (ROOT / "neox" / "DYSeenHistory.swift").read_text(encoding="utf-8")
+VCACHE = (ROOT / "neox" / "DouyinVideoCache.swift").read_text(encoding="utf-8")
+assert "DYStore.shared.saveText" in SEEN and "DYStore.shared.loadText" in SEEN, "浏览记录读写要走 DYStore"
+assert "write(to:" not in SEEN, "浏览记录不许自己写文件"
+assert "DYStore.shared.saveFile" in VCACHE, "视频缓存索引写要走 DYStore"
+assert "indexURL, options: .atomic" not in VCACHE, "视频缓存索引不许自己写盘"
+assert "fileURL(" in STORE and "DYStoreArea" in STORE, "DYStore 要有文件型条目（大状态不塞 UserDefaults）"
+assert "writeFile(" in STORE and "queue.async" in STORE, "文件落盘也要排在同一条写队列上"
+
 print("ok store engine")
