@@ -2314,6 +2314,8 @@ struct DYSearchScreen: View {
         state.suggestions = []
         state.lastRun = w
         state.keyword = w
+        // 搜索 X 熔进 neox 推荐画像：搜过的东西会比划过的更重
+        DYRecommendEngine.shared.absorbSearch(w)
         #if DEBUG
         if ProcessInfo.processInfo.environment["DOUDUO_SEARCH_FIXTURE"] == "1" {
             let items = ProcessInfo.processInfo.environment["DOUDUO_PLAYBACK_FIXTURE"] == "1" || ProcessInfo.processInfo.environment["DOUDUO_GRID_FIXTURE"] == "1"

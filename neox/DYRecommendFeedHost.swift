@@ -378,6 +378,8 @@ extension DYRecommendFeedHost {
         }.map(\.id)
         Task(priority: .utility) { await DYPublicationRegionClient.shared.prefetch(regionIDs) }
         let currentItem = feed.items[i]
+        // 浏览信号：看过的内容带的 #话题 熔进 neox 推荐画像（划到不算看完，给中权重）
+        DYRecommendEngine.shared.absorbBrowseAweme(desc: currentItem.desc, completion: 0.6)
         Task {
             await DYVideoCache.shared.markWatched(curID)
             await DYVideoCache.shared.focus(current: currentItem, ahead: ahead)
