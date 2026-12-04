@@ -4702,7 +4702,7 @@ private struct DYForwardWebContainer: UIViewRepresentable {
         web.navigationDelegate = model; web.uiDelegate = model; model.web = web
         model.expectedID = url.lastPathComponent
         #if DEBUG
-        web.isInspectable = true
+        DDCompat.enableInspectable(web)
         #endif
         #if DEBUG && targetEnvironment(simulator)
         if DYForwardWebModel.pickerFixture, let path = Bundle.main.path(forResource: "dd-picker-fixture", ofType: "html") ?? ProcessInfo.processInfo.environment["DOUDUO_PICKER_FIXTURE_FILE"],

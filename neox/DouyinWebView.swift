@@ -627,7 +627,7 @@ struct DouyinWebContainer: UIViewRepresentable {
         wv.scrollView.contentInsetAdjustmentBehavior = .never
         wv.userZoom = zoom
         #if DEBUG
-        wv.isInspectable = true
+        DDCompat.enableInspectable(wv)
         #endif
         let stored = UserDefaults.standard.string(forKey: DDAppearance.key) ?? DDAppearance.dark.rawValue
         let initialScheme = scheme ?? DDAppearance(rawValue: stored)?.colorScheme

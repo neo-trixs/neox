@@ -92,7 +92,7 @@ final class DYUploadPage: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         web.customUserAgent = DouyinWeb.userAgent  // 电脑版 UA：手机 UA 会被导去「下载抖音 App」
         web.allowsBackForwardNavigationGestures = true
         #if DEBUG
-        web.isInspectable = true
+        DDCompat.enableInspectable(web)
         #endif
         super.init()
         web.navigationDelegate = self

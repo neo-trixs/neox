@@ -755,3 +755,16 @@ extension View {
         if #available(iOS 18.0, *) { self.toolbarBackgroundVisibility(.hidden, for: .navigationBar) } else { self }
     }
 }
+
+// MARK: - WebKit iOS 16.4 隔离（isInspectable）
+
+#if canImport(WebKit)
+import WebKit
+#endif
+
+extension DDCompat {
+    /// `WKWebView.isInspectable` 要 iOS 16.4+；16.0~16.3 上直接跳过（不崩、也不带调试口）。
+    static func enableInspectable(_ webView: WKWebView) {
+        if #available(iOS 16.4, *) { webView.isInspectable = true }
+    }
+}
