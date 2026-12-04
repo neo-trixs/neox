@@ -24,7 +24,7 @@ final class DYAccountStore: ObservableObject {
 
     private static let listKey = "douduo_accounts_v1"
     private static let currentKey = "douduo_account_current_v1"
-    private static let service = "me.rrmm.douduo.accounts"
+    private static let service = "me.rrmm.neox.accounts"
 
     init() {
         if let d = UserDefaults.standard.data(forKey: Self.listKey),

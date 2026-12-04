@@ -15,6 +15,7 @@ cd "$(dirname "$0")/.."
 
 CONFIGURATION="${CONFIGURATION:-Release}"
 IPA_NAME="${IPA_NAME:-neox}"
+APP_NAME="${APP_NAME:-neox}"
 export IPA_NAME
 
 if ! command -v xcodebuild >/dev/null 2>&1 || ! xcodebuild -version >/dev/null 2>&1; then
@@ -51,7 +52,7 @@ xcodebuild \
     CODE_SIGN_ENTITLEMENTS="" \
     build | tee xcodebuild.log
 
-APP="build/Build/Products/${CONFIGURATION}-iphoneos/DouDuo.app"
+APP="build/Build/Products/${CONFIGURATION}-iphoneos/${APP_NAME}.app"
 [ -d "$APP" ] || { echo "❌ 没找到 $APP（看 xcodebuild.log）" >&2; exit 1; }
 
 echo "→ 打包未签名 IPA…"

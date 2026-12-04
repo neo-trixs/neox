@@ -28,6 +28,7 @@ CONFIGURATION=Debug ./scripts/build_unsigned_ipa.sh
 - 需要 **Xcode 26 / iOS 26 SDK** 才能编出真液态玻璃；低版本 Xcode 也能编，`DDCompat` 里 iOS 26 分支已被 `#if compiler(>=6.2)` 裁掉，自动走 `ultraThinMaterial` 降级。
 - 关闭签名（`CODE_SIGNING_ALLOWED=NO`），产物是未签名 IPA，TrollStore 直接装，或用自签工具签。
 - 产物：`dist/neox-<营销版本>-build<构建号>-unsigned.ipa` + `.sha256`（`IPA_NAME` 可改名，默认 `neox`）。
+包名 `me.rrmm.neox`、可执行名 `neox`、桌面显示名 `neox`；旧版 `me.rrmm.douduo` 可并存安装（数据不互通）。
 
 ## 没有 Xcode 时（CI）
 

@@ -958,7 +958,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = DouDuo/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = DouDuo;
+				INFOPLIST_KEY_CFBundleDisplayName = neox;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "发布作品时拍摄视频或照片";
@@ -973,8 +973,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.douduo;
-				PRODUCT_NAME = DouDuo;
+				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.neox;
+				PRODUCT_NAME = neox;
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "DouDuo/DouDuo-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -991,7 +991,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.douduo.videofit.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.neox.videofit.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1005,7 +1005,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = DouDuo/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = DouDuo;
+				INFOPLIST_KEY_CFBundleDisplayName = neox;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "发布作品时拍摄视频或照片";
@@ -1020,8 +1020,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.douduo;
-				PRODUCT_NAME = DouDuo;
+				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.neox;
+				PRODUCT_NAME = neox;
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "DouDuo/DouDuo-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1038,7 +1038,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.douduo.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.neox.uitests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = DouDuo;
@@ -1116,7 +1116,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.douduo.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.neox.uitests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = DouDuo;
@@ -1133,7 +1133,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.douduo.videofit.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = me.rrmm.neox.videofit.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

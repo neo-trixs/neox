@@ -47,7 +47,7 @@
 
 ## 仓库 / 产物
 
-GitHub 仓库名 **neox**；CI 编出的未签名 IPA 统一命名 **`neox-<版本>-build<构建号>-unsigned.ipa`**（artifact 名 `neox-unsigned-ipa`）。
+GitHub 仓库名 **neox**；App 包名 `me.rrmm.neox`、可执行/显示名 **neox**；CI 编出的未签名 IPA 统一命名 **`neox-<版本>-build<构建号>-unsigned.ipa`**（artifact 名 `neox-unsigned-ipa`）。旧版 `me.rrmm.douduo` 可与 neox 并存安装，但两边数据（登录态 / 缓存 / 收藏）不互通。
 
 ## 瓜果标签（Neo 媒体源）
 

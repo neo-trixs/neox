@@ -72,9 +72,10 @@ jobs:
         env:
           CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
           IPA_NAME: neox
+          APP_NAME: neox
         run: |
           python3 scripts/package_unsigned.py \
-            "build/Build/Products/${CONFIGURATION}-iphoneos/DouDuo.app" dist
+            "build/Build/Products/${CONFIGURATION}-iphoneos/${APP_NAME}.app" dist
 
       - name: 上传 IPA
         uses: actions/upload-artifact@v4
