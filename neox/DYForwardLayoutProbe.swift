@@ -47,7 +47,7 @@ struct DYForwardLayoutProbe: View {
             DYForwardScreen(item: item)
         }
         .fullScreenCover(isPresented: Binding(get: { showing && mode != DDChromeMode.duoClassic.rawValue }, set: { showing = $0 })) {
-            DYForwardScreen(item: item).presentationBackground(.clear)
+            DYForwardScreen(item: item).ddPresentationBackground(.clear)
         }
         .modifier(DYForwardFeedbackPresentation(bottomInset: 16))
         .preferredColorScheme(.dark)
