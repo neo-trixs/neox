@@ -17,7 +17,7 @@ final class DYAccountStoreMigrationTests: XCTestCase {
 
     private func wipe() {
         for k in [listKey, currentKey] { UserDefaults.standard.removeObject(forKey: k) }
-        DYStore.shared.remove(key: indexKey)
+        DYStore.shared.transaction { $0.remove(key: indexKey) }
         DYStore.shared.flush()
     }
 
