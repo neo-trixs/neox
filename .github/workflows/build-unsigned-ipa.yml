@@ -96,6 +96,9 @@ jobs:
         # 一个测试 bug 无限期挡住 iOS 16 的 IPA（b6708584 已卡 6 轮）。
         # UI 测试（neoxUITests）仍不在这一条里 —— 无 GUI runner 上会挂，单独处理。
         continue-on-error: true
+        # 硬超时：47339738306 的这步挂了 44 分钟没动静（模拟器 boot 卡住），
+        # continue-on-error 只救「失败」，救不了「不返回」。必须有 timeout。
+        timeout-minutes: 12
         run: |
           set -o pipefail
           xcodebuild test \
