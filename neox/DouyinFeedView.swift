@@ -3229,6 +3229,7 @@ struct DYVideoPage: View {
 
     var body: some View {
         Group {
+            #if compiler(>=6.2)
             if #available(iOS 27.1, *), chromeModeRaw == DDChromeMode.duoClassic.rawValue {
                 DYClassicVideoPage(item: item, isCurrent: isCurrent && !searchCoversVideo && !filterPresented, insets: insets, resume: resume,
                     liked: liked, collected: collected, onLike: onLike, onCollect: onCollect,
@@ -3243,6 +3244,7 @@ struct DYVideoPage: View {
                     onSavePosition: onSavePosition, preloader: preloader, bridge: bridge, onToast: onToast,
                     onDislike: onDislike, moreExtras: moreExtras, onEnded: onEnded, onBack: onBack ?? standaloneBack)
             }
+            #endif
         }
         .modifier(DYForwardFeedbackPresentation(bottomInset: insets.bottom, isCurrent: isCurrent))
     }
@@ -3262,11 +3264,13 @@ struct DouyinFeedScreen: View {
     @StateObject private var shared = DYFeedShared()
     var body: some View {
         Group {
+            #if compiler(>=6.2)
             if #available(iOS 27.1, *), chromeModeRaw == DDChromeMode.duoClassic.rawValue {
                 DYClassicFeedScreen(bridge: shared.bridge, feed: shared.feed)
             } else {
                 DYUpstreamFeedScreen(bridge: shared.bridge, feed: shared.feed)
             }
+            #endif
         }
         .modifier(DYHashtagFilterPresentation())
         // 剪贴板里有抖音视频链接：回到 App 直接打开播放
@@ -3296,6 +3300,7 @@ extension EnvironmentValues {
     @Entry var dyStandaloneBackIdentifier = "douyin.list.back"
 }
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 struct DYClassicFeedScreen: DYRecommendFeedHost {
     init(bridge: DouyinBridge, feed: DYFeedModel) {
@@ -4231,6 +4236,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
     }
 
 }
+#endif
 
 private extension Double {
     func clamped(_ lo: Double, _ hi: Double) -> Double { Swift.min(Swift.max(self, lo), hi) }
@@ -4680,6 +4686,7 @@ struct DYUpstreamVideoPage: View {
 
 }
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 struct DYClassicVideoPage: View {
     @Environment(\.dyOfflineVideoPlayback) private var offlinePlayback
@@ -5101,6 +5108,7 @@ struct DYClassicVideoPage: View {
     }
 
 }
+#endif
 
 enum DYFormat {
     private static let dateTimeFormatter: DateFormatter = {

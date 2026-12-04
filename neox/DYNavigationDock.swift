@@ -100,6 +100,7 @@ struct DYSystemTabBar: ViewModifier {
     var owner: DYMainTab? = nil
     @AppStorage(DDChromeMode.key) private var mode = DDChromeMode.classic.rawValue
     @ViewBuilder func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *), mode == DDChromeMode.duoClassic.rawValue {
             content.toolbarVisibility(.hidden, for: .tabBar)
                 .toolbarVerticalBehavior(.disabled)
@@ -109,6 +110,7 @@ struct DYSystemTabBar: ViewModifier {
                     if let owner { DYClassicBarState.shared.set(owner, hidden: h) }
                 }
         } else { content }
+        #endif
     }
 }
 
@@ -181,6 +183,7 @@ struct DYHiddenWhilePlaying: ViewModifier {
     }
 }
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 struct DYClassicBottomBar<More: View>: View {
     static var height: CGFloat { DYClassicBottomBarHeight }
@@ -281,6 +284,7 @@ struct DYClassicBottomBar<More: View>: View {
         .accessibilityIdentifier("douyin.immersive")
     }
 }
+#endif
 
 /// The current video supplies its existing controls and callbacks; moving
 /// these views into the toolbar must not create another player or data model.
@@ -305,6 +309,7 @@ struct DYVideoToolbarActions {
     var boost: DYBoostControl? = nil
 }
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 struct DYNativeVideoActions: View {
     @Environment(\.toolbarVerticalEdge) private var verticalEdge
@@ -428,6 +433,7 @@ struct DYNativeVideoActions: View {
         // Retain the last measured slot across navigation and sheets.
     }
 }
+#endif
 
 /// Keep the same avatar footprint before and after following, so changing
 /// relationship state cannot resize the native toolbar or its collapsed tabs.
@@ -539,6 +545,7 @@ struct DYAuthorFollowMark: View {
     }
 }
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 struct DYClassicBottomBarHost<More: View>: View {
     let tab: DYMainTab
@@ -561,3 +568,4 @@ struct DYClassicBottomBarHost<More: View>: View {
         .ignoresSafeArea(.container, edges: .bottom)
     }
 }
+#endif

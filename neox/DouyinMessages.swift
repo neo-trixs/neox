@@ -722,6 +722,7 @@ struct DYMessagesScreen: View {
                         // iOS 27.1+ 简洁/极简：返回 / 分类 / 更多 / 我的 全在自绘右侧栏（messageRail），样式和位置跟视频页右侧栏一致。
                         // 经典模式：系统竖栏本身有 我的/消息/首页 Tab，再画一根栏会叠在同一列 →
                         // 返回、分类、更多改成系统竖栏里的项，由系统跟 Tab 一起排（同视频页经典模式），「我的」用系统 Tab 那个。
+                        #if compiler(>=6.2)
                         if #available(iOS 27.1, *), isClassicChrome {
                             if navigation.hasDetail {
                                 ToolbarItem(placement: .primaryAction) { detailBackButton }
@@ -733,6 +734,7 @@ struct DYMessagesScreen: View {
                                 .axisBehavior(.verticalPreferred)
                                 .visibilityPriority(.high)
                         }
+                        #endif
                         if #unavailable(iOS 27.1) {
                             if !navigation.hasDetail && (chromeModeRaw != DDChromeMode.duoClassic.rawValue || onClose != nil) {
                                 ToolbarItem(placement: .cancellationAction) { rootBackButton }
@@ -960,8 +962,9 @@ struct DYMessagesScreen: View {
 
     /// Both panes keep their identity while resizing. Explicit widths make the
     /// divider authoritative; ArrangementView treats layout ratios as preferences.
-    @ContentBuilder
+    @ViewBuilder
     private var messageContent: some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *) {
             // 右侧栏跟视频页一样用 DYAdaptiveActionRail：读系统竖栏那一列的宽度，伸进去居中对齐，
             // 内容区只让出栏本身占的宽度（不再被安全区 + 栏宽挤两次）。
@@ -1008,8 +1011,10 @@ struct DYMessagesScreen: View {
         } else {
             legacyMessageContent
         }
+        #endif
     }
 
+    #if compiler(>=6.2)
     @available(iOS 27.1, *)
     private var messagePanes: some View {
         Group {
@@ -1045,7 +1050,7 @@ struct DYMessagesScreen: View {
                         .allowsHitTesting(!navigation.hasDetail || split)
                         .accessibilityHidden(navigation.hasDetail && !split)
                     if split && !navigation.hasDetail {
-                        ContentUnavailableView("选择一条消息", systemImage: "bubble.left.and.bubble.right",
+                        DDContentUnavailable("选择一条消息", systemImage: "bubble.left.and.bubble.right",
                             description: Text("在左侧选择会话，继续聊天。"))
                             .frame(width: detailWidth, height: geo.size.height)
                             .padding(.leading, listWidth)
@@ -1083,6 +1088,7 @@ struct DYMessagesScreen: View {
             .modifier(DYEdgeSwipeBack(action: backFromMessage))
         }
     }
+    #endif
 
     // MARK: 右侧栏（样式、宽度、底部位置照搬视频页右侧栏：54pt 玻璃胶囊、27pt 线框图标、下方小字）
 
@@ -1378,7 +1384,7 @@ struct DYMessagesScreen: View {
                     DYChatOptionsPopover(web: web, conversationID: id) {
                         Task { await readConversations() }
                     }
-                    .presentationCompactAdaptation(.popover)
+                    .ddPresentationCompactAdaptationPopover()
                 }
             }
             .ddOnChange(of: showChatOptions) { _, showing in
@@ -2063,7 +2069,7 @@ struct DYMessagesScreen: View {
                     DYChatOptionsPopover(web: web, conversationID: id) {
                         Task { await readConversations() }
                     }
-                    .presentationCompactAdaptation(.popover)
+                    .ddPresentationCompactAdaptationPopover()
                 }
             }
             .ddOnChange(of: showChatOptions) { _, showing in
@@ -2317,7 +2323,7 @@ struct DYNoticeListScreen: View {
                 DYAuthorScreen(bridge: bridge, author: a, onWeb: onWeb)
             }
             .presentationDetents([.medium, .large])
-            .presentationBackground(Color.ddBackground)
+            .ddPresentationBackground(Color.ddBackground)
         }
         .sheet(item: Binding(get: { diggList.map { DYMoveRequest(ids: [$0]) } }, set: { diggList = $0?.ids.first })) { r in
             DYDiggUsersScreen(bridge: bridge, awemeID: r.ids[0]) { a in diggList = nil; author = a }
@@ -4739,7 +4745,7 @@ private struct DYChatWorkPlayer: View {
         self.bridge = bridge
         self.play = play
         self.chat = chat
-        _playback = State(initialValue: DYListPlayback(items: play.items, start: play.start))
+        _playback = StateObject(wrappedValue: DYListPlayback(items: play.items, start: play.start))
         _resolved = State(initialValue: Set(play.items.filter { $0.play != nil || !$0.images.isEmpty }.map(\.id)))
     }
 
@@ -4828,7 +4834,7 @@ struct DYForwardPresentation: ViewModifier {
         content.environment(\.dyForwardAction, { showing = true })
             .ddOnChange(of: showing) { _, visible in onVisibilityChanged?(visible) }
             .fullScreenCover(isPresented: $showing) {
-                DYForwardScreen(item: item, fromOfflineLibrary: fromOfflineLibrary).presentationBackground(.clear)
+                DYForwardScreen(item: item, fromOfflineLibrary: fromOfflineLibrary).ddPresentationBackgroundClear()
             }
     }
 }
@@ -4965,6 +4971,7 @@ private extension UIView {
     }
 }
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 private struct DYVerticalBarOnly<Content: View>: View {
     @Environment(\.toolbarVerticalEdge) private var edge
@@ -4973,7 +4980,9 @@ private struct DYVerticalBarOnly<Content: View>: View {
         if edge != nil { content() }
     }
 }
+#endif
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 private struct DYHorizontalBarOnly<Content: View>: View {
     @Environment(\.toolbarVerticalEdge) private var edge
@@ -4982,5 +4991,6 @@ private struct DYHorizontalBarOnly<Content: View>: View {
         if edge == nil { content() }
     }
 }
+#endif
 
 

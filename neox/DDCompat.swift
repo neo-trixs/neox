@@ -311,6 +311,70 @@ public extension View {
     }
 }
 
+// MARK: - ContentUnavailableView（iOS 17 → 16 自绘）
+
+public struct DDContentUnavailable: View {
+    let title: String
+    let systemImage: String
+    let description: Text?
+
+    public init(_ title: String, systemImage: String, description: Text? = nil) {
+        self.title = title
+        self.systemImage = systemImage
+        self.description = description
+    }
+
+    public var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 40, weight: .regular))
+                .foregroundStyle(.secondary)
+            Text(title).font(.headline)
+            if let description {
+                description
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - presentationCompactAdaptation / presentationBackground（16.4 → 16.0 no-op）
+
+public extension View {
+    func ddPresentationCompactAdaptationPopover() -> some View {
+        if #available(iOS 16.4, *) {
+            return AnyView(self.presentationCompactAdaptation(.popover))
+        } else {
+            return AnyView(self)
+        }
+    }
+
+    func ddPresentationBackground(_ color: Color) -> some View {
+        if #available(iOS 16.4, *) {
+            return AnyView(self.presentationBackground(color))
+        } else {
+            return AnyView(self)
+        }
+    }
+}
+
+// MARK: - 可选 ObservableObject 的 @StateObject 容器
+
+/// `@StateObject var x: T?` 不合法（StateObject 要求非可选）。16 上用这个盒子顶替：
+/// `@StateObject private var box = DYBox<T>()`，读写 `box.value`。
+@MainActor
+public final class DYBox<T: ObservableObject>: ObservableObject {
+    @Published public var value: T?
+
+    public init(_ value: T? = nil) {
+        self.value = value
+    }
+}
+
 // MARK: - contentMargins（iOS 17 → padding）
 
 private struct DDContentMarginsModifier: ViewModifier {

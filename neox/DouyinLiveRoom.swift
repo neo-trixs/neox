@@ -1422,6 +1422,7 @@ private let ddLiveCategories: [DYLiveCategory] = [
     .init(id: "exercise", name: "运动", kind: .partition(.init(id: "108", type: "4", name: "运动"))),
 ]
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 private func dyLiveHingeStatus(_ hinge: DeviceHinge?) -> DYLiveHingeStatus {
     guard let hinge else { return .unsupported }
@@ -1430,15 +1431,18 @@ private func dyLiveHingeStatus(_ hinge: DeviceHinge?) -> DYLiveHingeStatus {
     if hinge.status == .fullyOpen { return .fullyOpen }
     return .unsupported
 }
+#endif
 
 private extension View {
     @ViewBuilder
     func onLiveHingeChange(_ apply: @escaping (DYLiveHingeStatus) -> Void) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *) {
             onHingeChange { _, context in apply(dyLiveHingeStatus(context.hinge)) }
         } else {
             self
         }
+        #endif
     }
 
     func placed(in pane: CGRect) -> some View {
@@ -1995,11 +1999,13 @@ struct DYLiveFeed: View {
         let trailing = DYLivePreviewChrome.horizontalInset(inset(geo.safeAreaInsets.trailing, screenInsets.trailing))
         let divisions = previewDivisions(in: geo)
         var regions = divisions
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *) {
             for region in geo.reservedRegions(kind: .occlusion) where region.isActive {
                 regions.append(region.frame)
             }
         }
+        #endif
         let fitted = DYLivePreviewChrome.containedInsets(
             pane: pane, top: top, leading: leading, trailing: trailing, regions: regions)
         let strip = DYLivePreviewChrome.avatarStripInsets(

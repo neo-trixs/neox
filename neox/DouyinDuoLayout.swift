@@ -121,9 +121,11 @@ enum DYDuoMetrics {
         // 演示/截图用：模拟器没有物理折痕，用环境变量强制进入半折叠布局
         if ProcessInfo.processInfo.environment["DOUDUO_FOLD"] == "1" { return true }
         #endif
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *) {
             return canUseFoldLayout && proxy.reservedRegions(kind: .division).contains { $0.isActive }
         }
+        #endif
         return false
     }
 
@@ -268,14 +270,17 @@ struct DYAdaptiveActionRail<Content: View>: View {
     @ViewBuilder var content: (HorizontalEdge) -> Content
 
     var body: some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *) {
             DYSystemActionRail(content: content)
         } else {
             content(.trailing)
         }
+        #endif
     }
 }
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 private struct DYSystemActionRail<Content: View>: View {
     @Environment(\.toolbarVerticalEdge) private var systemEdge
@@ -290,6 +295,7 @@ private struct DYSystemActionRail<Content: View>: View {
 
     var body: some View { content(edge) }
 }
+#endif
 
 // MARK: - 折痕 / 摄像头：整组小幅平移，不大挪
 
@@ -300,14 +306,17 @@ struct DYRailReservedNudge: ViewModifier {
     var verticalSpace: ClosedRange<CGFloat>? = nil
     var disabled = false
     func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *), !disabled {
             DYRailReservedNudgeBox(railEdge: railEdge, verticalSpace: verticalSpace) { content }
         } else {
             content
         }
+        #endif
     }
 }
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 private struct DYRailReservedNudgeBox<Content: View>: View {
     var railEdge: HorizontalEdge?
@@ -331,7 +340,9 @@ private struct DYRailReservedNudgeBox<Content: View>: View {
             }
     }
 }
+#endif
 
+#if compiler(>=6.2)
 @available(iOS 27.1, *)
 enum DYReservedNudge {
     /// 在视图自己的坐标里，把和遮挡区相交的部分挪到最近的一侧。摄像头优先向下，符合外屏「小幅下移」。
@@ -400,6 +411,7 @@ enum DYReservedNudge {
         return best
     }
 }
+#endif
 
 // MARK: - Shared comments presentation
 
@@ -547,11 +559,13 @@ extension View {
 
     @ViewBuilder
     func dyCommentStatusVisibility(hidden: Bool) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.0, *) {
             toolbarVisibility(hidden ? .hidden : .automatic, for: .statusBar)
         } else {
             self
         }
+        #endif
     }
 }
 
@@ -560,6 +574,7 @@ struct DYCommentBarPolicy: ViewModifier {
     let usesHorizontalStatus: Bool
 
     @ViewBuilder func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *) {
             content
                 .toolbarVerticalBehavior(usesHorizontalStatus || hidesStatus ? .disabled : .automatic)
@@ -567,6 +582,7 @@ struct DYCommentBarPolicy: ViewModifier {
         } else {
             content
         }
+        #endif
     }
 }
 
@@ -851,6 +867,7 @@ struct DYCommentPlayerLayout<Video: View>: View {
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .background(Color.ddBackground.ignoresSafeArea())
             .overlayPreferenceValue(DYActiveVideoActionsKey.self) { actions in
+                #if compiler(>=6.2)
                 if #available(iOS 27.1, *), usesClassicLayout {
                     DYNativeVideoActions(actions: showsComments || layout.showsPane ? nil : actions,
                                          isClean: cleanScreen, onToggleClean: { cleanScreen.toggle() },
@@ -859,6 +876,7 @@ struct DYCommentPlayerLayout<Video: View>: View {
                         .frame(width: layout.videoSize.width)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                #endif
             }
             .modifier(DYStandaloneBarPolicy(classic: usesClassicLayout))
             .ddOnChange(of: layout.resident && layout.sideBySide, initial: true) { _, bookFold in
@@ -899,6 +917,7 @@ extension View {
 private struct DYStandaloneBarPolicy: ViewModifier {
     let classic: Bool
     @ViewBuilder func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *), classic {
             content.toolbarVisibility(.hidden, for: .tabBar)
                 .toolbarVisibility(.visible, for: .navigationBar)
@@ -908,6 +927,7 @@ private struct DYStandaloneBarPolicy: ViewModifier {
         } else {
             content.toolbar(.hidden, for: .navigationBar)
         }
+        #endif
     }
 }
 
@@ -949,6 +969,7 @@ struct DYHingeStateRoot: ViewModifier {
     @State private var compactWindow = false
 
     func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 27.1, *) {
             content
                 .environment(\.dyHingeClosed, closed)
@@ -974,6 +995,7 @@ struct DYHingeStateRoot: ViewModifier {
         } else {
             content
         }
+        #endif
     }
 }
 

@@ -138,11 +138,13 @@ struct DYSearchBackToolbar: ViewModifier {
 
     func body(content: Content) -> some View {
         content.toolbar {
+            #if compiler(>=6.2)
             if #available(iOS 27.1, *) {
                 ToolbarItem(placement: .primaryAction) { back }
             } else {
                 ToolbarItem(placement: .cancellationAction) { back }
             }
+            #endif
         }
     }
 
