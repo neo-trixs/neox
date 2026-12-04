@@ -3,7 +3,7 @@ import Combine
 import UIKit
 
 @MainActor
-final class DYPictureInPicture: NSObject, ObservableObject, @MainActor AVPictureInPictureControllerDelegate {
+final class DYPictureInPicture: NSObject, ObservableObject, AVPictureInPictureControllerDelegate {
     @Published private(set) var active = false
     @Published private(set) var canStart = false
     let supported = AVPictureInPictureController.isPictureInPictureSupported()

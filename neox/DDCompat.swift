@@ -45,6 +45,39 @@ private struct DDOnChangeModifier<V: Equatable>: ViewModifier {
     }
 }
 
+private struct DDSceneOnChangeModifier<V: Equatable>: SceneModifier {
+    let value: V
+    let initial: Bool
+    let action: (V, V) -> Void
+
+    @State private var previous: V?
+
+    func body(content: Content) -> some Scene {
+        if #available(iOS 17.0, *) {
+            return content.onChange(of: value, initial: initial) { old, new in
+                action(old, new)
+            }
+        } else {
+            return content.onChange(of: value) { newValue in
+                let old = previous ?? newValue
+                previous = newValue
+                if initial || old != newValue { action(old, newValue) }
+            }
+        }
+    }
+}
+
+public extension Scene {
+    /// 与 `onChange(of:initial:_:)` 同形，但作用在 Scene 上（WindowGroup 不是 View）。
+    func ddOnChange<V: Equatable>(
+        of value: V,
+        initial: Bool = false,
+        _ action: @escaping (V, V) -> Void
+    ) -> some Scene {
+        modifier(DDSceneOnChangeModifier(value: value, initial: initial, action: action))
+    }
+}
+
 public extension View {
     /// 与 `onChange(of:initial:_:)` 同形（双参闭包），iOS 16 可用。
     func ddOnChange<V: Equatable>(
@@ -148,7 +181,7 @@ private struct DDGlassModifier<S: Shape>: ViewModifier {
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
-                .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 0.5))
+                .overlay(shape.stroke(Color.white.opacity(0.16), lineWidth: 0.5))
         }
 #else
         if glass.isIdentity {
@@ -156,7 +189,7 @@ private struct DDGlassModifier<S: Shape>: ViewModifier {
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
-                .overlay(shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 0.5))
+                .overlay(shape.stroke(Color.white.opacity(0.16), lineWidth: 0.5))
         }
 #endif
     }
@@ -227,15 +260,19 @@ public extension View {
 
 private struct DDScrollAnchorModifier: ViewModifier {
     let anchor: UnitPoint
-    let limit: ScrollAnchorRole?
+    let limit: DDScrollAnchorRole?
 
     func body(content: Content) -> some View {
-        if #available(iOS 17.0, *) {
+        // ScrollAnchorRole 与 defaultScrollAnchor(_:for:) 都是 iOS 18 API，
+        // 不能把 iOS 17+ 类型当存储属性（16 上整个声明都不可用）。
+        if #available(iOS 18.0, *) {
             if let limit {
-                content.defaultScrollAnchor(anchor, for: limit)
+                content.defaultScrollAnchor(anchor, for: limit.native)
             } else {
                 content.defaultScrollAnchor(anchor)
             }
+        } else if #available(iOS 17.0, *) {
+            content.defaultScrollAnchor(anchor)
         } else {
             content
         }
@@ -247,7 +284,7 @@ public enum DDScrollAnchorRole {
     case initialOffset
     case sizeChanges
 
-    @available(iOS 17.0, *)
+    @available(iOS 18.0, *)
     var native: ScrollAnchorRole {
         switch self {
         case .initialOffset: return .initialOffset
@@ -263,6 +300,19 @@ public extension View {
 
     func ddDefaultScrollAnchor(_ anchor: UnitPoint, for role: DDScrollAnchorRole) -> some View {
         modifier(DDScrollAnchorModifier(anchor: anchor, limit: role))
+    }
+}
+
+// MARK: - presentationBackground（iOS 16.4 → 16.0 上 no-op）
+
+public extension View {
+    /// 与 `.presentationBackground(.clear)` 同形；16.0~16.3 上不改背景（sheet 仍是系统底色）。
+    func ddPresentationBackgroundClear() -> some View {
+        if #available(iOS 16.4, *) {
+            return AnyView(self.presentationBackground(.clear))
+        } else {
+            return AnyView(self)
+        }
     }
 }
 
@@ -469,7 +519,7 @@ public extension View {
             return AnyView(
                 self.onScrollGeometryChange(
                     for: T.self,
-                    { geo in
+                    of: { geo in
                         var snap = DDScrollGeometry()
                         snap.contentOffset = geo.contentOffset
                         snap.contentInsets = geo.contentInsets

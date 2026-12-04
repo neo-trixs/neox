@@ -2070,7 +2070,7 @@ struct DYSearchScreen: View {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass").foregroundStyle(Color.primary.opacity(0.6))
                         .fixedSize().accessibilityHidden(true)
-                    TextField("", text: $state.keyword, prompt: Text("搜索视频").foregroundStyle(Color.primary.opacity(0.45)))
+                    TextField("", text: $state.keyword, prompt: Text("搜索视频").foregroundColor(Color.primary.opacity(0.45)))
                         .foregroundStyle(Color.primary)
                         .focused($focused)
                         .submitLabel(.search)

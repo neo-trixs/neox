@@ -44,7 +44,7 @@ struct DYConversationCell: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, minHeight: 76)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(.separator).frame(height: 0.5)
+            Rectangle().fill(Color(uiColor: .separator)).frame(height: 0.5)
                 .padding(.leading, compact ? 8 : 76).padding(.trailing, compact ? 8 : 16)
         }
         .contentShape(Rectangle())
@@ -64,7 +64,7 @@ struct DYConversationCell: View {
         .accessibilityHidden(!followsMe)
     }
 
-    @ContentBuilder private var badge: some View {
+    @ViewBuilder private var badge: some View {
         if !row.badge.isEmpty {
             Text(row.badge).font(.caption2.weight(.bold)).foregroundStyle(.white)
                 .padding(.horizontal, 6).padding(.vertical, 2)

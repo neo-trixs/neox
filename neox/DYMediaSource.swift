@@ -18,6 +18,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 /// 条目类型：图 / 文 / 视频 / 音频（瓜果标签下的四个分类）。
 enum DYMediaKind: String, Codable, CaseIterable, Identifiable {
