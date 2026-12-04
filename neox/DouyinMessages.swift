@@ -716,7 +716,7 @@ struct DYMessagesScreen: View {
                             }
                         }
                     }
-                    .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+                    .ddToolbarBackgroundVisibilityHidden()
                     .ddScrollEdgeEffectHidden(true, for: .all)
                     .toolbar {
                         // iOS 27.1+ 简洁/极简：返回 / 分类 / 更多 / 我的 全在自绘右侧栏（messageRail），样式和位置跟视频页右侧栏一致。
@@ -1949,7 +1949,7 @@ struct DYMessagesScreen: View {
             List {
                 Group {
                     friendStrip
-                    if #unavailable(iOS 27.1) { categoryStrip } else if isClassicChrome { DYHorizontalBarOnly { categoryStrip } }
+                    if #unavailable(iOS 27.1) { categoryStrip } else if isClassicChrome { categoryStrip }
                     conversationRows
                     if let error, recent.isEmpty {
                         VStack(spacing: 10) {

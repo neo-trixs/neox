@@ -579,7 +579,10 @@ struct DYOfflineLibraryScreen: View {
             } else {
                 Group {
                     if initialized {
-                        ContentUnavailableView("暂无可播放的离线视频", systemImage: "airplane")
+                        VStack(spacing: 12) {
+                            Image(systemName: "airplane").font(.largeTitle)
+                            Text("暂无可播放的离线视频").font(.headline).foregroundColor(.secondary)
+                        }.frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
                         ProgressView()
                     }

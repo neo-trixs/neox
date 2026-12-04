@@ -1947,9 +1947,7 @@ struct DYLiveFeed: View {
         #else
         return []
         #endif
-        return geo.reservedRegions(kind: .division).map {
-            DYLiveDivision(frame: $0.frame, isActive: $0.isActive)
-        }
+        return DYLiveCompat.divisions(geo)
     }
 
     /// 「更多」里的分屏/整屏：内屏完全展开时随时可点；半折叠沿用原来的资格判断；其余（外屏/普通手机）灰掉。
@@ -2025,9 +2023,7 @@ struct DYLiveFeed: View {
         return []
         #endif
         var frames: [CGRect] = []
-        for region in geo.reservedRegions(kind: .division) where region.isActive {
-            frames.append(region.frame)
-        }
+        frames = DYLiveCompat.activeFrames(geo)
         return frames
     }
 
@@ -3495,7 +3491,7 @@ private struct DYFollowLiveSheet: View {
         }
         .background(Color.ddBackground.ignoresSafeArea())
         .presentationDetents([.height(sheetDetent)])
-        .presentationBackground(Color.ddBackground)
+        .ddPresentationBackground(Color.ddBackground)
         .presentationDragIndicator(.visible)
 
         .task { model.reload(bridge) }

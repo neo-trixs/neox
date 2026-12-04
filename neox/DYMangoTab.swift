@@ -51,11 +51,11 @@ struct DYMangoTab: View {
                 header
                 if !topicTabs.isEmpty {
                     DYTopicBar(tabs: topicTabs, selected: Binding(
-                        get: { brain.selectedTopic },
-                        set: { brain.selectedTopic = $0 })) { t in
+                        get: { selectedTopic },
+                        set: { selectedTopic = $0 })) { t in
                         // 显式点选 = 最强信号，直接熔进画像
                         brain.absorbPick(t.title)
-                        brain.selectedTopic = t.id
+                        selectedTopic = t.id
                     }
                 }
                 kindPicker
