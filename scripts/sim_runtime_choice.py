@@ -54,11 +54,13 @@ def pick(runtimes, devices):
         by_id[rt["identifier"]] = rt
 
     cands = []
-    for dev in devices.get("devices", {}).values():
-        for d in dev:
+    # ⚠ simctl 的 devices 字典**用 runtime identifier 作 key**，设备本身没有
+    # runtimeIdentifier 字段（按字段查会一条都匹配不到 —— CI 上踩过）。
+    for rt_id, devs in devices.get("devices", {}).items():
+        for d in devs:
             if not d.get("isAvailable") or not d.get("name", "").startswith("iPhone 16"):
                 continue
-            rt = by_id.get(d.get("runtimeIdentifier") or "")
+            rt = by_id.get(d.get("runtimeIdentifier") or rt_id)
             if not rt:
                 continue
             root = rt.get("runtimeRoot")
