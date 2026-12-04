@@ -927,6 +927,8 @@ extension View {
     @ViewBuilder func dyDisableVerticalToolbar() -> some View {
         #if NEOX_DUO_APIS
         if #available(iOS 27.1, *) { self.toolbarVerticalBehavior(.disabled) }
+        #else
+        self
         #endif
         else { self }
     }

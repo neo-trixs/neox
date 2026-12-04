@@ -3591,6 +3591,8 @@ extension ToolbarContent {
     @ToolbarContentBuilder func dyVerticalPreferred() -> some ToolbarContent {
         #if NEOX_DUO_APIS
         if #available(iOS 27.1, *) { self.axisBehavior(.verticalPreferred) }
+        #else
+        self
         #endif
         else { self }
     }
