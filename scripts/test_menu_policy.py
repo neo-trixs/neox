@@ -11,10 +11,10 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-FEED = (ROOT / "DouDuo/DouyinFeedView.swift").read_text()
+FEED = (ROOT / "neox/DouyinFeedView.swift").read_text()
 UPSTREAM_ROOT = FEED[FEED.index("struct DYUpstreamFeedScreen:"):FEED.index("enum DDChromeMode:")]
 UPSTREAM_PAGE = FEED[FEED.index("struct DYUpstreamVideoPage:"):FEED.index("struct DYClassicVideoPage:")]
-EXTRAS = (ROOT / "DouDuo/DouyinExtras.swift").read_text()
+EXTRAS = (ROOT / "neox/DouyinExtras.swift").read_text()
 
 
 def block(source, marker):
@@ -69,7 +69,7 @@ class MenuPolicyTests(unittest.TestCase):
         self.assertNotIn("发现更多", after_live)
         self.assertIn("publishQueuedLiveModule()", menu)
         self.assertNotIn("NotificationCenter", menu)
-        room = (ROOT / "DouDuo/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
         preview = room.split("if !model.entered", 1)[1].split("if placement.role", 1)[0]
         self.assertIn("previewChrome(in: geo, pane: shown.interaction)", preview)
         self.assertNotIn("DYRailReservedNudge", preview)
@@ -143,7 +143,7 @@ class MenuPolicyTests(unittest.TestCase):
 
     def test_danmaku_settings_only_in_settings_screen(self):
         self.assertNotIn("struct DYDanmakuOptions", EXTRAS)
-        screen = (ROOT / "DouDuo/DYSettingsScreen.swift").read_text()
+        screen = (ROOT / "neox/DYSettingsScreen.swift").read_text()
         for token in ('Toggle("显示弹幕"', 'Picker("弹幕密度"'):
             self.assertIn(token, screen)
 
@@ -163,7 +163,7 @@ class MenuPolicyTests(unittest.TestCase):
         self.assertIn("$autoNext", classic)
         self.assertLess(classic.index("$bgPlay"), classic.index("DYSettingsButton()"))
         self.assertNotIn("struct DYChromeModePicker", FEED)
-        screen = (ROOT / "DouDuo/DYSettingsScreen.swift").read_text()
+        screen = (ROOT / "neox/DYSettingsScreen.swift").read_text()
         order = ['Text("界面")', 'Text("播放")', 'Text("推荐")', 'Text("存储")', 'Text("关于")']
         self.assertNotIn("刷新推荐", screen)
         for section in order:
@@ -184,7 +184,7 @@ class MenuPolicyTests(unittest.TestCase):
         self.assertEqual(FEED.count(".environment(\\.dyOpenSettings, { showSettings = true })"), 2)
         self.assertEqual(FEED.count("DYSettingsScreen(onCacheCleared: { focusCurrent() },"), 2)
         # 经典长按面板只留当前视频相关：铺满 / 静音 / 听书 / 自动连播 / 不感兴趣 / 倍速 / 发弹幕
-        panel = (ROOT / "DouDuo/DYVideoOptionsPanel.swift").read_text()
+        panel = (ROOT / "neox/DYVideoOptionsPanel.swift").read_text()
         for token in ('"douyin.options.fit"', '"douyin.options.muted"', '"douyin.options.bgplay"', '"douyin.options.autonext"',
                       '"douyin.dislike"', '"douyin.options.rate.', '"发弹幕"'):
             self.assertIn(token, panel)
@@ -216,7 +216,7 @@ protocol ObservableObject {}
 @propertyWrapper struct Published<Value> {
     var wrappedValue: Value
 }
-let suiteName = "DouDuo.MenuPolicyRegression." + UUID().uuidString
+let suiteName = "neox.MenuPolicyRegression." + UUID().uuidString
 let preferences = UserDefaults(suiteName: suiteName)!
 @propertyWrapper struct AppStorage<Value> {
     let key: String
@@ -310,9 +310,9 @@ print("PASS 70% portrait interleave; toggle off keeps original order; per-orient
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="menu-policy-", dir=scratch) as folder:
             source = Path(folder) / "Policy.swift"
-            hashtags = (ROOT / "DouDuo/DYHashtag.swift").read_text()
-            filters = (ROOT / "DouDuo/DYHashtagFilter.swift").read_text()
-            fit = (ROOT / "DouDuo/DYVideoFit.swift").read_text()
+            hashtags = (ROOT / "neox/DYHashtag.swift").read_text()
+            filters = (ROOT / "neox/DYHashtagFilter.swift").read_text()
+            fit = (ROOT / "neox/DYVideoFit.swift").read_text()
             source.write_text(fit + adapters + hashtags + filters + model + clamp + checks)
             result = subprocess.run(["swift", str(source)], text=True, capture_output=True, timeout=120)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

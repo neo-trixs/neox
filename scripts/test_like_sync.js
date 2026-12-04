@@ -1,10 +1,10 @@
-// Executes the actual DouyinBridge.diggJS payload from DouDuo/DouyinFeedView.swift in Node vm.
+// Executes the actual DouyinBridge.diggJS payload from neox/DouyinFeedView.swift in Node vm.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
-const feedSource = fs.readFileSync(path.join(__dirname, '../DouDuo/DouyinFeedView.swift'), 'utf8');
+const feedSource = fs.readFileSync(path.join(__dirname, '../neox/DouyinFeedView.swift'), 'utf8');
 const match = feedSource.match(/private static let diggJS = #"""\n([\s\S]*?)\n\s*"""#/);
 assert(match, 'missing DouyinBridge.diggJS');
 const diggJS = match[1];

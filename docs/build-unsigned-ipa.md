@@ -20,7 +20,7 @@
 ## 本机有 Xcode 时
 
 ```sh
-cd DouDuo-ios16
+cd neox
 ./scripts/build_unsigned_ipa.sh                 # Release
 CONFIGURATION=Debug ./scripts/build_unsigned_ipa.sh
 ```

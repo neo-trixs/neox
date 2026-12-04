@@ -7,12 +7,12 @@ import subprocess
 import tempfile
 
 root = pathlib.Path(__file__).resolve().parents[1]
-feed = (root / "DouDuo/DouyinFeedView.swift").read_text()
-extras = (root / "DouDuo/DouyinExtras.swift").read_text()
-native_js = (root / "DouDuo/DYNativeJS.swift").read_text()
-messages = (root / "DouDuo/DouyinMessages.swift").read_text()
-library = (root / "DouDuo/DouyinBridge+Library.swift").read_text()
-feed_host = (root / "DouDuo/DYRecommendFeedHost.swift").read_text()
+feed = (root / "neox/DouyinFeedView.swift").read_text()
+extras = (root / "neox/DouyinExtras.swift").read_text()
+native_js = (root / "neox/DYNativeJS.swift").read_text()
+messages = (root / "neox/DouyinMessages.swift").read_text()
+library = (root / "neox/DouyinBridge+Library.swift").read_text()
+feed_host = (root / "neox/DYRecommendFeedHost.swift").read_text()
 
 
 def section(src: str, begin: str, end: str, inclusive_begin: bool = True) -> str:

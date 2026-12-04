@@ -1,6 +1,6 @@
 """主线程 libvlc_media_player_destroy → pthread_join，VLC 线程卡在 input_Close / ca_Flush）。"""
 import pathlib, re
-s = (pathlib.Path(__file__).resolve().parent.parent / "DouDuo/VLCPlayerBridge.swift").read_text()
+s = (pathlib.Path(__file__).resolve().parent.parent / "neox/VLCPlayerBridge.swift").read_text()
 m = re.search(r"\n    deinit \{(.*?)\n    \}\n", s, re.S)
 assert m, "VLCPlayerController 要有 deinit 接管释放"
 body = m.group(1)

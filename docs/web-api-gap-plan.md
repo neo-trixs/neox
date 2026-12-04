@@ -10,7 +10,7 @@
 
 现有 `probe/web-api-validation` 分支的 `DYWebApiProbe.swift` / `DYWebApiProbe2.swift` 参数是猜的，其中 `related/recommend` 试了 `aweme_id` / `item_id` / `group_id`，而网页实际用 `related_aweme_id` + `related_rt`，结论不可用。
 
-做法：本分支的 `DouDuo/DYWebApiProbe.swift` 按网页 bundle 里的真实参数重写了一遍，开关沿用 `DOUDUO_WEBAPI=1`，只打日志不改界面，结果在 `Documents/ddlog.txt` 里找 `DDGAP` 开头的行。只发读请求；每条记录 HTTP 状态、`status_code`、返回的顶层 key、列表长度和第一项的字段名，**不记录正文、cookie、token**（与 `publishJS` 的 diagnostic 同一规矩）。参数里要用的作品、音乐、合集、话题 ID 从推荐流和热榜现取。
+做法：本分支的 `neox/DYWebApiProbe.swift` 按网页 bundle 里的真实参数重写了一遍，开关沿用 `DOUDUO_WEBAPI=1`，只打日志不改界面，结果在 `Documents/ddlog.txt` 里找 `DDGAP` 开头的行。只发读请求；每条记录 HTTP 状态、`status_code`、返回的顶层 key、列表长度和第一项的字段名，**不记录正文、cookie、token**（与 `publishJS` 的 diagnostic 同一规矩）。参数里要用的作品、音乐、合集、话题 ID 从推荐流和热榜现取。
 
 另有 `DOUDUO_IMGUP=1`：取评论图片凭证并往 ImageX 传一张 64×64 的纯色小图，用来单独验证上传链路，不发评论。
 
@@ -127,7 +127,7 @@ JSON body 不需要改 `req`：网页版自己也是把 `JSON.stringify(...)` �
 确认后在这条气泡上触发网页的右键菜单，点菜单里新出现的「删除」，再等这条消息从页面上消失。
 找不到「删除」、或点完消息还在，都报失败，不当成功。
 
-代码：`DouDuo/DouyinBridge+Manage.swift`、`DouDuo/DYChatMessageBridge.swift`；测试 `scripts/test_manage_actions.js`。
+代码：`neox/DouyinBridge+Manage.swift`、`neox/DYChatMessageBridge.swift`；测试 `scripts/test_manage_actions.js`。
 
 ### 2.2 还没验证的地方
 

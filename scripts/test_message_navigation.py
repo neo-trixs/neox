@@ -2,7 +2,7 @@
 """Compile the production, Foundation-only navigation state without UIKit/network."""
 import os, pathlib, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
-source = root / 'DouDuo/DYMessageNavigation.swift'
+source = root / 'neox/DYMessageNavigation.swift'
 assert source.exists(), 'RED: unified message detail navigation is not implemented'
 swift = '''
 enum DYMsgRoute: Hashable { case interactive, fans, system, stranger }

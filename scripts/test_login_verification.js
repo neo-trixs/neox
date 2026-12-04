@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '../DouDuo/DYAppLogin.swift'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../neox/DYAppLogin.swift'), 'utf8');
 const base = source.match(/private static let base = #"""([\s\S]*?)"""#/)[1];
 const poll = source.match(/web\.callAsyncJavaScript\(Self\.base \+ #"""([\s\S]*?)"""#/)[1];
 

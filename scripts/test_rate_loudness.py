@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """倍速声音变小：引擎链路插 PeakLimiter 按倍速补增益；把补偿曲线编出来真跑。"""
 import pathlib, subprocess, sys, tempfile
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 s = (R / "SeamlessAudioPlayer.swift").read_text()
 fails = []
 def check(ok, msg):

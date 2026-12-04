@@ -1,6 +1,6 @@
 # DouDuo 经典布局
 
-**基于上游 DouDuo v1.5.5（106）**。在「更多 → 设置 → 界面模式 → 经典」开启。本分支的布局改动仅适用于经典模式。上游版本说明见 [v1.5.5 发行说明](https://github.com/81199000/DouDuo/blob/main/docs/releases/v1.5.5.md)。
+**基于上游 DouDuo v1.5.5（106）**。在「更多 → 设置 → 界面模式 → 经典」开启。本分支的布局改动仅适用于经典模式。上游版本说明见 [v1.5.5 发行说明](https://github.com/81199000/neox/blob/main/docs/releases/v1.5.5.md)。
 
 ## 支持设备
 

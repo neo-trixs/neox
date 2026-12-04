@@ -2,7 +2,7 @@
 """Run the production ordering model without WebKit, cookies or account data."""
 import os, pathlib, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
-source = (root / 'DouDuo/DouyinMessages.swift').read_text()
+source = (root / 'neox/DouyinMessages.swift').read_text()
 model = source[source.index('struct DYConversationRow:'):source.index('enum DYNoticeGroup:')]
 tests = r'''
 func row(_ id: String, _ time: String = "", pinned: Bool = false, server: Double? = nil) -> DYConversationRow {

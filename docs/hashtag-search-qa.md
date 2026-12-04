@@ -54,7 +54,7 @@ cp build/search-playback-fixture.mp4 "$DUO_APP_DATA/Documents/"
 
 ```sh
 TEST_RUNNER_DOUDUO_TEST_DISPLAY=inner xcodebuild \
-  -project DouDuo.xcodeproj -scheme DouDuo -configuration Debug \
+  -project neox.xcodeproj -scheme neox -configuration Debug \
   -destination 'platform=iOS Simulator,id=<DUO_UDID>' \
   -derivedDataPath build/HashtagDerivedData -parallel-testing-enabled NO \
   -only-testing:DouDuoUITests/DouDuoUITests/testSearchClassicLayout \

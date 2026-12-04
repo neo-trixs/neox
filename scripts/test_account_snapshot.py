@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "DouDuo/DYAccountSnapshot.swift"
-STORE = ROOT / "DouDuo/DYAccounts.swift"
+SOURCE = ROOT / "neox/DYAccountSnapshot.swift"
+STORE = ROOT / "neox/DYAccounts.swift"
 
 
 class AccountSnapshotTests(unittest.TestCase):

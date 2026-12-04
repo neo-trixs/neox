@@ -2,22 +2,22 @@
 """Compile production rail geometry; no account interactions or simulated device claims."""
 import json, pathlib, re, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
-source = (root / 'DouDuo/DouyinDuoLayout.swift').read_text()
+source = (root / 'neox/DouyinDuoLayout.swift').read_text()
 m = re.search(r'    static func actionRailHorizontalOffset\(.*?\n    }', source, re.S)
 assert m, 'RED: runtime system-column alignment is missing'
-theme = (root/'DouDuo/Theme.swift').read_text()
+theme = (root/'neox/Theme.swift').read_text()
 token = re.search(r'let expandedRailOpticalInset: CGFloat = ([0-9.]+)', theme)
 optical = float(token.group(1)) if token else 0
 capture = json.loads((root/'scripts/fixtures/rail-alignment-build84.json').read_text())
 scale = capture['railWidthPixels'] / capture['railWidthPoints']
 corrected = capture['railCenterX'] - optical * scale
 assert abs(corrected-capture['signalCenterX']) <= 1, f'RED: measured build84 residual {corrected-capture["signalCenterX"]:.2f}px'
-feed = (root/'DouDuo/DouyinFeedView.swift').read_text()
+feed = (root/'neox/DouyinFeedView.swift').read_text()
 assert 'opticalLeadingInset: theme.media.expandedRailOpticalInset' in feed
 for key, old in [('actionItemSpacing', 6), ('actionGroupSpacing', 10)]:
     value = re.search(r'let '+key+r': CGFloat = ([0-9.]+)', theme)
     assert value and float(value.group(1)) > old, 'spacing must increase: '+key
-rail = (root/'DouDuo/DYRailCapsule.swift').read_text()
+rail = (root/'neox/DYRailCapsule.swift').read_text()
 assert re.search(r'VStack\(spacing: (?:short \? \d+ : )?theme\.media\.actionItemSpacing\)', rail)
 assert 'VStack(spacing: theme.media.actionGroupSpacing)' in feed
 swift = '''import Foundation

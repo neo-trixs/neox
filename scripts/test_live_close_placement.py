@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "DouDuo/DouyinLiveRoom.swift").read_text()
+SOURCE = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
 START = "// MARK: - live-close-placement\n"
 END = "// MARK: - live-close-placement-end\n"
 

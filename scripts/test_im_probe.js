@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 只读私信探针回归：执行实际嵌入的 JS，验证只观察不改行为、不泄露正文/ID/URL 查询串。
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
-const src = fs.readFileSync('DouDuo/DYIMProbe.swift', 'utf8');
+const src = fs.readFileSync('neox/DYIMProbe.swift', 'utf8');
 const js = src.match(/static let script = #"""\n([\s\S]*?)\n"""#/)[1];
 
 let failures = 0;

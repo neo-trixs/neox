@@ -5,7 +5,7 @@
  * 为什么在 Node 里跑而不是在 App 里跑 JS：
  *   guoapp 的模块用 goja（Go）执行，宿主面有 host.fetch / parseHtml / prepareWebMedia /
  *   登录态等一整套。App 里搬一套等于重写半个宿主；这里在构建期跑一遍、把结果落成
- *   纯数据，App 只读 JSON（见 DouDuo/DYMediaSource.swift）。
+ *   纯数据，App 只读 JSON（见 neox/DYMediaSource.swift）。
  *
  * 关键实现约束：goja 侧的 host.fetch 是**同步阻塞**的，模块代码按同步取值写
  *   （`const r = host.fetch(...); JSON.parse(r.body)`）。所以这里也必须同步 ——
@@ -426,7 +426,7 @@ async function main() {
 
   feed.generatedAt = new Date().toISOString().slice(0, 16).replace('T', ' ')
   const body = JSON.stringify(feed, null, 2)
-  for (const dir of [path.join(ROOT, 'dist'), path.join(ROOT, 'DouDuo', 'Resources')]) {
+  for (const dir of [path.join(ROOT, 'dist'), path.join(ROOT, 'neox', 'Resources')]) {
     await fs.mkdir(dir, { recursive: true })
     await fs.writeFile(path.join(dir, 'media_feed.json'), body)
   }
@@ -436,7 +436,7 @@ async function main() {
   console.log(`\n== 结果 == 源 ${feed.sources.length} / 条目 ${feed.items.length}`)
   console.log(`  图=${counts.image}  文=${counts.text}  视频=${counts.video}  音频=${counts.audio}`)
   if (feed.skipped.length) console.log(`  跳过 ${feed.skipped.length}：${feed.skipped.map((s) => s.id).join(', ')}`)
-  console.log('→ 已写 dist/media_feed.json 与 DouDuo/Resources/media_feed.json')
+  console.log('→ 已写 dist/media_feed.json 与 neox/Resources/media_feed.json')
 }
 
 main().catch((error) => {

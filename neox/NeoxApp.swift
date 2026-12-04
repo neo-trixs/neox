@@ -4,7 +4,7 @@ import AVFoundation
 
 /// 前后台过渡用 AppDelegate。Scene 的 onChange 在部分切后台路径下不触发。
 /// 短视频仍在这里暂停。直播继续或静音由「后台直播声音」在同一条生命周期里决定。
-final class DouDuoAppDelegate: NSObject, UIApplicationDelegate {
+final class NeoxAppDelegate: NSObject, UIApplicationDelegate {
     func applicationWillResignActive(_ application: UIApplication) {
         DDPlayback.shared.pauseForInactivity()
     }
@@ -146,8 +146,8 @@ final class DouDuoAppDelegate: NSObject, UIApplicationDelegate {
 }
 
 @main
-struct DouDuoApp: App {
-    @UIApplicationDelegateAdaptor(DouDuoAppDelegate.self) private var appDelegate
+struct NeoxApp: App {
+    @UIApplicationDelegateAdaptor(NeoxAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(DDAppearance.key) private var appearance = DDAppearance.dark.rawValue
     /// 进直播间 / 沉浸模式隐藏时间 / 信号：只能挂在根上才生效（页面嵌在分页容器里，它自己的 statusBarHidden 传不到窗口）

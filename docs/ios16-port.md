@@ -2,8 +2,8 @@
 
 ## 结论先说
 
-- `deploymentTarget` 已从 **26.0** 降到 **16.0**（`project.yml` + `DouDuo.xcodeproj`）。
-- 新增 `DouDuo/DDCompat.swift`：把 5 类系统新 API 收成一个兼容层，**新系统仍走原生实现**，16 上走等效降级。
+- `deploymentTarget` 已从 **26.0** 降到 **16.0**（`project.yml` + `neox.xcodeproj`）。
+- 新增 `neox/DDCompat.swift`：把 5 类系统新 API 收成一个兼容层，**新系统仍走原生实现**，16 上走等效降级。
 - 调用点由两个 codemod 改写（可重跑、可回滚）：
   - `scripts/port_ios16.py`：SwiftUI 修饰符改名（`onChange` 双参 / `glassEffect` / `onGeometryChange` / `scrollPosition` / `contentMargins` / `defaultScrollAnchor` / `safeAreaPadding` / `containerRelativeFrame` / `sensoryFeedback` / `scrollTargetLayout` / `scrollClipDisabled` / `onScrollGeometryChange`）
   - `scripts/port_ios16_observation.py`：`@Observable` → `ObservableObject`
@@ -29,7 +29,7 @@
 
 `@Entry`（37 处）**不用改**：它是编译期宏，展开成 `EnvironmentKey`，运行时 iOS 16 可用。
 
-## 兼容层语义（`DouDuo/DDCompat.swift`）
+## 兼容层语义（`neox/DDCompat.swift`）
 
 | shim | iOS 26/18/17 上 | iOS 16 上 |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ brew install xcodegen            # 若没装
 xcodegen generate
 
 # 2. 打开工程，选你自己的 Team 与真机，Build
-open DouDuo.xcodeproj
+open neox.xcodeproj
 ```
 
 预期会浮出一批**类型级**报错（语法已全绿），按类处理：
@@ -75,6 +75,6 @@ open DouDuo.xcodeproj
 ## 回滚
 
 ```sh
-git checkout -- DouDuo project.yml DouDuo.xcodeproj   # 丢掉全部调用点改写
-rm DouDuo/DDCompat.swift scripts/port_ios16*.py       # 丢掉兼容层与 codemod
+git checkout -- neox project.yml neox.xcodeproj   # 丢掉全部调用点改写
+rm neox/DDCompat.swift scripts/port_ios16*.py       # 丢掉兼容层与 codemod
 ```

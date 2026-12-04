@@ -41,7 +41,7 @@ func expect(_ value: @autoclosure () -> Bool, _ message: String) {
 
 
 def gate_source():
-    text = (ROOT / "DouDuo/SeamlessAudioPlayer.swift").read_text()
+    text = (ROOT / "neox/SeamlessAudioPlayer.swift").read_text()
     start = text.index("// BEGIN DDAudioInterruptionGate\n")
     end = text.index("// END DDAudioInterruptionGate\n")
     return text[start:end]
@@ -61,7 +61,7 @@ class AudioInterruptionGateTests(unittest.TestCase):
             self.assertIn("PASS audio interruption gate", ran.stdout)
 
     def test_sync_tick_consults_gate(self):
-        text = (ROOT / "DouDuo/SeamlessAudioPlayer.swift").read_text()
+        text = (ROOT / "neox/SeamlessAudioPlayer.swift").read_text()
         tick = text.split("private func syncTick()", 1)[1].split("private func stopEngineOutput()", 1)[0]
         owner = tick.index("activeOwner == ownerID")
         gate = tick.index("allowsAutomaticStart")

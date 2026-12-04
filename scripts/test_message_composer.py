@@ -11,7 +11,7 @@ root = pathlib.Path(__file__).resolve().parents[1]
 
 
 def raw(file, name):
-    source = (root / 'DouDuo' / file).read_text()
+    source = (root / 'neox' / file).read_text()
     return re.search(r'static let ' + name + r' = #"""\n(.*?)\n\s*"""#', source, re.S).group(1)
 
 

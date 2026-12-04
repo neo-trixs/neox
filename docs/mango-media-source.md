@@ -24,7 +24,7 @@ guoapp-modules/index@main/index.json      # 模块清单（含 adult 标记 / sh
         └─ main.js                        # catalogPage / search / detail / resolveMedia
                     │
                     ▼  node scripts/extract_guoapp_sources.mjs
-        dist/media_feed.json  +  DouDuo/Resources/media_feed.json
+        dist/media_feed.json  +  neox/Resources/media_feed.json
                     │
                     ▼  DYMediaStore.load()（Documents 覆盖包内）
                瓜果页四分类（DYMediaKind）
@@ -39,7 +39,7 @@ guoapp-modules/index@main/index.json      # 模块清单（含 adult 标记 / sh
 | 文 | `intro` / `desc` 非空时成一条正文 |
 | 音频 | **暂无**：guoapp 现有模块都只出剧集/视频，没有纯音频源；瓜果页给空状态说明 |
 
-`media_feed.json` 契约见 `DouDuo/DYMediaSource.swift`（`DYMediaFeed` / `DYMediaItem` / `DYMediaKind`）。
+`media_feed.json` 契约见 `neox/DYMediaSource.swift`（`DYMediaFeed` / `DYMediaItem` / `DYMediaKind`）。
 
 ## 跑提取脚本
 
@@ -65,4 +65,4 @@ INCLUDE_ADULT=1 node scripts/extract_guoapp_sources.mjs  # 默认排除 adult �
 
 - 需要播放（`resolveMedia`）：把返回值写进 `mediaURL`，瓜果页点开就直接播；现在视频条目多数只有 `pageUrl`（跳原站）。
 - 音频源：新增只出音频的模块并在 `manifest.capabilities` 声明，提取器按 `kind: audio` 归档，UI 不用改。
-- 定时刷新：把提取脚本挂到 GitHub Actions（和 `build-unsigned-ipa` 同 runner），产物提交回 `DouDuo/Resources/` 即可。
+- 定时刷新：把提取脚本挂到 GitHub Actions（和 `build-unsigned-ipa` 同 runner），产物提交回 `neox/Resources/` 即可。

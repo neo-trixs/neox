@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """设置页：GuoDuo 同款图标行；精简后的条目位置与默认值。"""
 import re, sys, pathlib
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 s = (R / "DYSettingsScreen.swift").read_text()
 feed = (R / "DouyinFeedView.swift").read_text()
 fails = []

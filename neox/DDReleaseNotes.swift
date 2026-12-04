@@ -23,7 +23,7 @@ enum DDReleaseNotes {
         let session = URLSession(configuration: cfg)
         for url in sources(tag) {
             var req = URLRequest(url: url, timeoutInterval: 10)
-            req.setValue("DouDuo-iOS", forHTTPHeaderField: "User-Agent")
+            req.setValue("neox-iOS", forHTTPHeaderField: "User-Agent")
             guard let (d, r) = try? await session.data(for: req),
                   (r as? HTTPURLResponse)?.statusCode == 200,
                   let s = String(data: d, encoding: .utf8),

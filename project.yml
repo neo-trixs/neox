@@ -1,4 +1,4 @@
-name: DouDuo
+name: neox
 options:
   bundleIdPrefix: me.rrmm
   deploymentTarget:
@@ -17,11 +17,11 @@ settings:
     OTHER_CFLAGS: "$(inherited) -ffile-prefix-map=$(HOME)=~"
     DEVELOPMENT_TEAM: ""
 targets:
-  DouDuo:
+  neox:
     type: application
     platform: iOS
     sources:
-      - path: DouDuo
+      - path: neox
     dependencies:
       - package: VLCKitSPM
     settings:
@@ -30,7 +30,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.neox
         PRODUCT_NAME: neox
         # VLCKit 部分接口出错直接抛 ObjC 异常，Swift 接不住，靠 DDObjCCatch 兜
-        SWIFT_OBJC_BRIDGING_HEADER: DouDuo/DouDuo-Bridging-Header.h
+        SWIFT_OBJC_BRIDGING_HEADER: neox/neox-Bridging-Header.h
         INFOPLIST_KEY_CFBundleDisplayName: neox
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
@@ -47,7 +47,7 @@ targets:
         INFOPLIST_KEY_NSMicrophoneUsageDescription: 发布作品时录制视频的声音
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: 发布作品时从相册选择视频或图片
     info:
-      path: DouDuo/Info.plist
+      path: neox/Info.plist
       properties:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -57,44 +57,44 @@ targets:
         UIBackgroundModes: [audio]
         # ProMotion：iPhone 默认把 App 限制在 60Hz，必须声明这一项才能跑 120Hz（弹幕滚动、翻页更顺）
         CADisableMinimumFrameDurationOnPhone: true
-  DouDuoUITests:
+  neoxUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: DouDuoUITests
+      - path: neoxUITests
     dependencies:
-      - target: DouDuo
+      - target: neox
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.neox.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: DouDuo
-  DouDuoVideoFitTests:
+        TEST_TARGET_NAME: neox
+  neoxVideoFitTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: DouDuo/DYAutoPiP.swift
-      - path: DouDuo/DYVideoFit.swift
-      - path: DouDuo/DYShareLinkParse.swift
-      - path: DouDuo/DYKeyStateProbe.swift
-      - path: DouDuoTests
+      - path: neox/DYAutoPiP.swift
+      - path: neox/DYVideoFit.swift
+      - path: neox/DYShareLinkParse.swift
+      - path: neox/DYKeyStateProbe.swift
+      - path: neoxTests
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.neox.videofit.tests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  DouDuo:
+  neox:
     build:
       targets:
-        DouDuo: all
-        DouDuoUITests: [test]
+        neox: all
+        neoxUITests: [test]
     test:
       targets:
-        - DouDuoUITests
-  DouDuoVideoFitTests:
+        - neoxUITests
+  neoxVideoFitTests:
     build:
       targets:
-        DouDuoVideoFitTests: [test]
+        neoxVideoFitTests: [test]
     test:
       targets:
-        - DouDuoVideoFitTests
+        - neoxVideoFitTests

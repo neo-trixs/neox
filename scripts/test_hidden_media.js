@@ -2,7 +2,7 @@
 const fs = require('fs');
 const vm = require('vm');
 const assert = require('assert/strict');
-const source = fs.readFileSync('DouDuo/DouyinFeedView.swift', 'utf8');
+const source = fs.readFileSync('neox/DouyinFeedView.swift', 'utf8');
 const script = source.split('private static let noMediaJS = """')[1].split('"""')[0];
 (async () => {
   for (const initialRoot of [null, {}]) {

@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-source = (Path(__file__).resolve().parents[1] / 'DouDuo/DYChatComposerModel.swift').read_text()
+source = (Path(__file__).resolve().parents[1] / 'neox/DYChatComposerModel.swift').read_text()
 model = source[source.index('@MainActor'):]
 fixture = '''
 import Foundation

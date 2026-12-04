@@ -141,11 +141,11 @@ func expect(_ value: @autoclosure () -> Bool, _ message: String) {
 
 class PeopleCacheTests(unittest.TestCase):
     def test_real_swift_cache(self):
-        source = ROOT / 'DouDuo/DouyinPeopleCache.swift'
+        source = ROOT / 'neox/DouyinPeopleCache.swift'
         self.assertTrue(source.exists(), 'DYPeopleCache production module is missing')
-        contact = declaration(ROOT / 'DouDuo/DouyinForwardPanel.swift', 'struct DYForwardContact:')
+        contact = declaration(ROOT / 'neox/DouyinForwardPanel.swift', 'struct DYForwardContact:')
         contact = contact.replace('Decodable', 'Codable')
-        friend = declaration(ROOT / 'DouDuo/DouyinExtras.swift', 'struct DYFriend:')
+        friend = declaration(ROOT / 'neox/DouyinExtras.swift', 'struct DYFriend:')
         scratch = Path(os.environ.get('TMPDIR', str(Path.home() / '.cache'))) / 'douduo-people-tests'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as temporary:

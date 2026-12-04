@@ -1,6 +1,6 @@
 // Executes the production resolver against redacted real IM payloads.
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
-const source = fs.readFileSync('DouDuo/DouyinWebView.swift','utf8');
+const source = fs.readFileSync('neox/DouyinWebView.swift','utf8');
 const hook = source.match(/private let ddVideoTapHookJS = #"""\n([\s\S]*?)\n"""#/)[1];
 const resolver = hook.slice(hook.indexOf('  const findID ='),hook.indexOf('  document.addEventListener'));
 const ctx = vm.createContext({}); vm.runInContext(resolver + '\nthis.resolve = findID;',ctx);

@@ -56,8 +56,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project DouDuo.xcodeproj \
-            -scheme DouDuo \
+            -project neox.xcodeproj \
+            -scheme neox \
             -configuration "$CONFIGURATION" \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \

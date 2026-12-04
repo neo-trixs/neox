@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '../DouDuo/DouyinMessages.swift'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../neox/DouyinMessages.swift'), 'utf8');
 const bridge = src.match(/static let nativeBridgeJS = officialRuntimeJS \+ #"""\n([\s\S]*?)\n\s*"""#/)[1];
 const work = '7705789488781932361';
 const alice = {uid:'1234567890123456789', nickname:'测试朋友', remark_name:'测试备注', avatar_thumb:{url_list:['https://example.invalid/avatar']},type:1};

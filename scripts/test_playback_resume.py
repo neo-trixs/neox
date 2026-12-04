@@ -2,7 +2,7 @@
 """Compile the resume policy; no device or account interaction."""
 import pathlib, re, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
-source = (root / 'DouDuo/ShortVideoPlayer.swift').read_text()
+source = (root / 'neox/ShortVideoPlayer.swift').read_text()
 m = re.search(r'enum DYResumePolicy \{.*?\n\}', source, re.S)
 assert m, 'RED: resume policy is missing'
 assert 'DYResumePolicy.shouldResumeAfterBackground(userPaused: userPaused)' in source, \

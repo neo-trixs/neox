@@ -14,12 +14,12 @@ def raw(source, name):
     assert found, name
     return found.group(1)
 
-messages = (ROOT / 'DouDuo/DouyinMessages.swift').read_text()
-bridge = (ROOT / 'DouDuo/DYChatWebBridge.swift').read_text()
-fixture = raw((ROOT / 'DouDuo/DYMessageFixture.swift').read_text(), 'html')
+messages = (ROOT / 'neox/DouyinMessages.swift').read_text()
+bridge = (ROOT / 'neox/DYChatWebBridge.swift').read_text()
+fixture = raw((ROOT / 'neox/DYMessageFixture.swift').read_text(), 'html')
 css = raw(messages, 'chatChromeCSS')
 helpers = raw(bridge, 'helpersJS')
-appearance = raw((ROOT / 'DouDuo/DDWebAppearance.swift').read_text(), 'bootstrap')
+appearance = raw((ROOT / 'neox/DDWebAppearance.swift').read_text(), 'bootstrap')
 # The fixture uses srcdoc, so only this local harness bypasses the production host guard.
 appearance = '\n'.join(line for line in appearance.splitlines() if 'location.hostname' not in line)
 appearance = appearance.replace(r"/^\/chat\/?$/.test(location.pathname)", "true")

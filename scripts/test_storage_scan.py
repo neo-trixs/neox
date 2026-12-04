@@ -19,7 +19,7 @@ import Foundation
     static func main() async throws {
         let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let home = root.appendingPathComponent("data", isDirectory: true)
-        let bundle = root.appendingPathComponent("DouDuo.app", isDirectory: true)
+        let bundle = root.appendingPathComponent("neox.app", isDirectory: true)
         let scanner = DYStorageFiles()
         let usage = try await scanner.scan(home: home, bundle: bundle)
         precondition(usage.app >= 32_768, "App bundle must stay visible")
@@ -46,11 +46,11 @@ class StorageScanTests(unittest.TestCase):
             executable = root / "test-storage-scan"
             subprocess.run(
                 ["swiftc", "-module-cache-path", str(root / "modules"),
-                 str(ROOT / "DouDuo" / "DYStorageFiles.swift"), str(swift), "-o", str(executable)],
+                 str(ROOT / "neox" / "DYStorageFiles.swift"), str(swift), "-o", str(executable)],
                 check=True, timeout=120,
             )
             for relative, size in [
-                ("DouDuo.app/binary", 32_768),
+                ("neox.app/binary", 32_768),
                 ("data/Library/Caches/dd-videos/movie", 65_536),
                 ("data/Library/Caches/ImageCache/image", 16_384),
                 ("data/Documents/ddlog.txt", 8_192),

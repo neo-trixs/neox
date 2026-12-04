@@ -14,8 +14,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-API = (ROOT / "DouDuo/DYNativeAPI.swift").read_text(encoding="utf-8")
-CHAT = (ROOT / "DouDuo/DouyinLiveChat.swift").read_text(encoding="utf-8")
+API = (ROOT / "neox/DYNativeAPI.swift").read_text(encoding="utf-8")
+CHAT = (ROOT / "neox/DouyinLiveChat.swift").read_text(encoding="utf-8")
 
 
 class LiveChatSendTests(unittest.TestCase):

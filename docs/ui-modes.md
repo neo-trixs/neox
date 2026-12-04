@@ -8,9 +8,9 @@ DouDuo 有四种界面：**默认 / 简洁 / 极简 / 经典**（`DDChromeMode`�
 
 | 层 | 文件 | 说明 |
 | --- | --- | --- |
-| 推荐流数据（共用） | `DouDuo/DYRecommendFeedHost.swift` | 刷新推荐、自动连播、不感兴趣、话题屏蔽、存档会话、上报观看、点赞收藏、预加载、未读数、打开搜索。**只写这一份。** |
-| 弹幕（共用） | `DouDuo/DYDanmakuInput.swift` | 拉弹幕、发弹幕、输入条。 |
-| 推荐页评论（共用） | `DouDuo/DYCommentStage.swift` | 评论怎么摆：外屏横屏视频上移、内屏右侧滑出、半折常驻、贴边底部面板、右划关闭。**评论位置只改这里**。 |
+| 推荐流数据（共用） | `neox/DYRecommendFeedHost.swift` | 刷新推荐、自动连播、不感兴趣、话题屏蔽、存档会话、上报观看、点赞收藏、预加载、未读数、打开搜索。**只写这一份。** |
+| 弹幕（共用） | `neox/DYDanmakuInput.swift` | 拉弹幕、发弹幕、输入条。 |
+| 推荐页评论（共用） | `neox/DYCommentStage.swift` | 评论怎么摆：外屏横屏视频上移、内屏右侧滑出、半折常驻、贴边底部面板、右划关闭。**评论位置只改这里**。 |
 | 推荐流横竖选片（共用） | `DYVideoFit.feedPlaysLandscape` + `DYFeedOrientation` | 「横屏时只放横屏内容」按什么算横屏。 |
 | 推荐页外壳 | `DYUpstreamFeedScreen`（默认/简洁/极简）、`DYClassicFeedScreen`（经典） | 只负责摆放：菜单、顶栏、评论面板位置。都遵守 `DYRecommendFeedHost`。 |
 | 视频页外壳 | `DYUpstreamVideoPage`、`DYClassicVideoPage` | 只负责按钮放在哪个容器里。 |
@@ -78,7 +78,7 @@ DouDuo 有四种界面：**默认 / 简洁 / 极简 / 经典**（`DDChromeMode`�
 
 ```bash
 # 两个推荐页里不该再出现共用函数的副本（DouyinBridge / DYFeedModel 里的底层同名函数不算）
-grep -nE "private func (advance|applyHashtagFilter|dislike|focusCurrent|openSearch|playNext|refreshNoticeUnread|refreshRecommendations|remixUpcoming|reportWatch|saveSession|showToast|toggleCollect|toggleLike)\(" DouDuo/DouyinFeedView.swift
+grep -nE "private func (advance|applyHashtagFilter|dislike|focusCurrent|openSearch|playNext|refreshNoticeUnread|refreshRecommendations|remixUpcoming|reportWatch|saveSession|showToast|toggleCollect|toggleLike)\(" neox/DouyinFeedView.swift
 # 应该没有输出（这些只在 DYRecommendFeedHost.swift 里）
 ```
 

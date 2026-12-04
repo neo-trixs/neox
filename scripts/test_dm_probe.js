@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '../DouDuo/DYDMProbe.swift'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../neox/DYDMProbe.swift'), 'utf8');
 const start = src.indexOf('static let collectJS = #"""');
 const end = src.indexOf('"""#', start);
 assert.ok(start > 0 && end > start, 'collectJS markers');

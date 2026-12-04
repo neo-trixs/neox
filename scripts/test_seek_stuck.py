@@ -3,7 +3,7 @@
 播放器「怕卡」干等（边下边播按进度放数据，它判断网慢不肯起播），跳转后没人去踢。
 修：跳转后按缓冲踢起播；8 秒仍不动在落点重建；下载的播放位置跳转当时就挪到落点。"""
 import pathlib, sys
-p = (pathlib.Path(__file__).resolve().parent.parent / "DouDuo" / "ShortVideoPlayer.swift").read_text()
+p = (pathlib.Path(__file__).resolve().parent.parent / "neox" / "ShortVideoPlayer.swift").read_text()
 fails = []
 def check(ok, msg):
     print(("PASS " if ok else "FAIL ") + msg)

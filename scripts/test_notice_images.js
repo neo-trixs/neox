@@ -2,7 +2,7 @@
 // 消息中心「评论配图」解析回归：从生产 Swift 里抽 noticeListJS，用合成通知数据验证图片字段。
 // 只跑本地 JS，不发网络请求（network requests=0）。
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict'), path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '../DouDuo/DouyinBridge+More.swift'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../neox/DouyinBridge+More.swift'), 'utf8');
 const m = src.match(/static let noticeListJS = #"""\n([\s\S]*?)\n\s*"""/);
 assert.ok(m, 'production noticeListJS required');
 const body = m[1];

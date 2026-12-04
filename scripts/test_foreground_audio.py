@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """长视频退出 App 回来能播但没声音：回前台把声音交回原生、清中断门闩、记音频状态。"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 p = (R / "ShortVideoPlayer.swift").read_text()
 s = (R / "SeamlessAudioPlayer.swift").read_text()
 fails = []

@@ -1,7 +1,7 @@
 import XCTest
 
 /// DouDuo 核心流程：推荐流加载 → 视频在走 → 上滑切下一条 → 左滑作者/右滑关注 → 点作者进主页 → 能返回原生页
-final class DouDuoUITests: XCTestCase {
+final class NeoxUITests: XCTestCase {
     func testShortVideoAutoPiPSettingPersists() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -5661,7 +5661,7 @@ final class DouDuoUITests: XCTestCase {
     }
 }
 
-extension DouDuoUITests {
+extension NeoxUITests {
     /// 翻页固定「更快」（维护者定稿，无菜单）：上滑能翻到下一条，且连续翻页后当前视频与列表一致。只读，不点赞不发帖。
     func testPagingSpeedSettingAndVerticalNavigation() throws { try verifyFastPaging(mode: nil) }
     /// 经典布局以前自己复制了一份分页 ScrollView、漏挂了「更快」收尾；现在四种界面共用 DYFeedPager。
@@ -5693,7 +5693,7 @@ extension DouDuoUITests {
 }
 
 
-extension DouDuoUITests {
+extension NeoxUITests {
     /// Run on the actual Duo outer, inner landscape and inner portrait display.
     /// Public network videos/comments; no likes, follows, messages or posts are sent.
     func testClassicRecommendationTapRefreshOnline() throws {
@@ -5887,7 +5887,7 @@ extension DouDuoUITests {
 }
 
 
-extension DouDuoUITests {
+extension NeoxUITests {
     func testTabletBasicLayoutsOnline() throws { try verifyBasicDeviceLayouts(landscape: true) }
     func testPhoneBasicLayoutsOnline() throws { try verifyBasicDeviceLayouts(landscape: false) }
 
@@ -5958,7 +5958,7 @@ extension DouDuoUITests {
     }
 }
 
-extension DouDuoUITests {
+extension NeoxUITests {
     /// 第一条播了一阵之后，第一下上滑就必须翻到下一条。只读，不点赞不发帖。
     func testColdStartFirstSwipeAdvances() throws {
         continueAfterFailure = false
@@ -5995,7 +5995,7 @@ extension DouDuoUITests {
     }
 }
 
-extension DouDuoUITests {
+extension NeoxUITests {
     /// 离线聊天样张，不联网、不发送。
     func testChatKeyboardLiftsComposerAndCanDismiss() throws {
         continueAfterFailure = false

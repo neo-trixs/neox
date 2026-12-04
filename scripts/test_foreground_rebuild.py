@@ -5,7 +5,7 @@
 3) 重建在回前台注册闭包里跑，用的是 onAppear 当时的 isActive（预加载页 = false）→
    按「不是当前页」把声音静掉，再被 p.rate 拉起画面 → 有画面没声音（日志 vMuted=true want=false）"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 p = (R / "ShortVideoPlayer.swift").read_text()
 c = (R / "DYStreamCache.swift").read_text()
 fails = []

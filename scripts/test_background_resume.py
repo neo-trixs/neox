@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """长视频退出 App 回来播不了 / 等一会儿从头播。"""
 import re, sys, pathlib, subprocess, tempfile
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 p = (R / "ShortVideoPlayer.swift").read_text()
 probe = (R / "DYSwipeProbe.swift").read_text()
 fails = []

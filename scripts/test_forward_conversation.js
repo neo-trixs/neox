@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync(path.join(__dirname,'../DouDuo/DYForwardConversation.swift'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../neox/DYForwardConversation.swift'),'utf8');
 const script=source.match(/static let resolveJS = #"""\n([\s\S]*?)\n\s*"""#/)[1];
 function row(conversation,name='同名联系人') {
  return {__reactFiber$test:{memoizedProps:{conversation}},className:'',closest:()=>null,

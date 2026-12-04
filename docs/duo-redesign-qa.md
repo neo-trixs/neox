@@ -12,7 +12,7 @@
 实跑任务指定 build 命令：
 
 ```sh
-xcodebuild -project DouDuo.xcodeproj -scheme DouDuo -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd build CODE_SIGNING_ALLOWED=NO
+xcodebuild -project neox.xcodeproj -scheme neox -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd build CODE_SIGNING_ALLOWED=NO
 ```
 
 `build/qa/build-retry.log` 结尾 **BUILD SUCCEEDED**。随后 `simctl install` 覆盖安装该 Debug 包（`me.rrmm.douduo`），`simctl launch` 返回 PID，登录数据保留。
@@ -33,7 +33,7 @@ xcodebuild -project DouDuo.xcodeproj -scheme DouDuo -sdk iphonesimulator -destin
 原命令完整执行，日志 `build/qa/test-retry.log`：
 
 ```sh
-xcodebuild test -project DouDuo.xcodeproj -scheme DouDuo -destination 'id=E696C9FB-6688-4855-8E2B-9017F0A09F83' -derivedDataPath build/dd
+xcodebuild test -project neox.xcodeproj -scheme neox -destination 'id=E696C9FB-6688-4855-8E2B-9017F0A09F83' -derivedDataPath build/dd
 ```
 
 首轮执行 9 项，4 passed / 3 failed / 2 skipped，**TEST FAILED**。修正过时测试后重跑完整命令，工具在 420 秒中断（`test-final.log`，已完成5项）；随后只补跑另外4项（`test-completion.log`）。以每个用例最后完成结果合并去重仍为 **4 / 3 / 2**，不是宣称第二轮一次完整 test 命令成功。程序汇总见 `test-counts.json`。

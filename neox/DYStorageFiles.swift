@@ -3,7 +3,7 @@ import OSLog
 
 actor DYStorageFiles {
     static let shared = DYStorageFiles()
-    private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DouDuo", category: "Storage")
+    private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "neox", category: "Storage")
     static let videoWorkDirectory = FileManager.default.temporaryDirectory
         .appendingPathComponent("dd-video-work", isDirectory: true)
 

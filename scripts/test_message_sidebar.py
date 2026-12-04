@@ -34,5 +34,5 @@ import Foundation
 with tempfile.TemporaryDirectory(prefix='message-sidebar-') as directory:
     path = pathlib.Path(directory)
     (path / 'Tests.swift').write_text(swift)
-    subprocess.run(['swiftc', str(root / 'DouDuo/DYMessageSidebarLayout.swift'), str(path / 'Tests.swift'), '-o', str(path / 'tests')], check=True)
+    subprocess.run(['swiftc', str(root / 'neox/DYMessageSidebarLayout.swift'), str(path / 'Tests.swift'), '-o', str(path / 'tests')], check=True)
     subprocess.run([str(path / 'tests')], check=True)

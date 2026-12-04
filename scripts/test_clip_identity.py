@@ -1,7 +1,7 @@
 """DDClipIf 两种状态必须是同一种视图（不能 if/else 换分支）
 关时的放大量要小（±100000 的超大裁剪真机渲染成黑屏，95ef04d 已回滚）。"""
 import pathlib, re
-s = (pathlib.Path(__file__).resolve().parent.parent / "DouDuo/DYCommentStage.swift").read_text()
+s = (pathlib.Path(__file__).resolve().parent.parent / "neox/DYCommentStage.swift").read_text()
 m = re.search(r"struct DDClipIf: ViewModifier \{(.*?)\n\}", s, re.S)
 assert m, "DDClipIf 不见了"
 body = m.group(1)

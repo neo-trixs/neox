@@ -299,7 +299,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
-    app = args.source_root / "DouDuo"
+    app = args.source_root / "neox"
     source = (app / "ShortVideoPlayer.swift").read_text()
     live = (app / "DouyinLiveRoom.swift").read_text()
     playback = extract(source, "final class DDPlayback {")

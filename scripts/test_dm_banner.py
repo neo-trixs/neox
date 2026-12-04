@@ -6,9 +6,9 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-banner = (root / "DouDuo/DYDMBanner.swift").read_text()
-scheme = (root / "DouDuo.xcodeproj/xcshareddata/xcschemes/DouDuo.xcscheme").read_text()
-probe = (root / "DouDuo/DYDMProbe.swift").read_text()
+banner = (root / "neox/DYDMBanner.swift").read_text()
+scheme = (root / "neox.xcodeproj/xcshareddata/xcschemes/neox.xcscheme").read_text()
+probe = (root / "neox/DYDMProbe.swift").read_text()
 start = banner.index("// BEGIN DYDMBannerPolicy\n")
 end = banner.index("// END DYDMBannerPolicy\n", start)
 policy = banner[start:end].replace("// BEGIN DYDMBannerPolicy\n", "").replace("// END DYDMBannerPolicy\n", "")
@@ -151,7 +151,7 @@ precondition(DYDMDirectCommit.undo(opened: false, allowed: false) == false)
 precondition(DYDMDirectCommit.accept(opened: false, allowed: true) == false, "a not-ready result cannot commit")
 print("PASS DM banner policy: gates, refresh, timer token, alias, generic fallback, motion, direct route")
 '''
-feed = (root / "DouDuo/DouyinFeedView.swift").read_text()
+feed = (root / "neox/DouyinFeedView.swift").read_text()
 if feed.count("DYDMBannerModifier(messagesVisible: showMessages, openMessages:") != 2:
     raise SystemExit("default and classic must share the banner tap path")
 nav = probe[probe.index("func noteProvisionalNavigation()"):probe.index("func noteDidFinish()")]

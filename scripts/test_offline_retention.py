@@ -81,7 +81,7 @@ class OfflineRetentionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="douduo-offline-retention-") as directory:
             root = Path(directory)
             store = root / "DYOfflineVideoStore.swift"
-            source = (ROOT / "DouDuo" / store.name).read_text()
+            source = (ROOT / "neox" / store.name).read_text()
             production_root = "URL.applicationSupportDirectory.appendingPathComponent(DYStorageFiles.offlineDirectoryName, isDirectory: true)"
             self.assertEqual(source.count(production_root), 1)
             store.write_text(source.replace(
@@ -92,7 +92,7 @@ class OfflineRetentionTests(unittest.TestCase):
             executable = root / "test-offline-retention"
             subprocess.run(
                 ["swiftc", "-module-cache-path", str(root / "modules"), str(store),
-                 str(ROOT / "DouDuo" / "DYStorageFiles.swift"), str(harness), "-o", str(executable)],
+                 str(ROOT / "neox" / "DYStorageFiles.swift"), str(harness), "-o", str(executable)],
                 check=True, timeout=120,
             )
             subprocess.run([executable, root / "offline"], check=True, timeout=15)

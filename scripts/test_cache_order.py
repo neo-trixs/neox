@@ -4,7 +4,7 @@ import subprocess, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = (ROOT / "DouDuo/DouyinVideoCache.swift").read_text()
+CACHE = (ROOT / "neox/DouyinVideoCache.swift").read_text()
 
 
 def extract(src, start):
@@ -61,7 +61,7 @@ print("PASS cache order: long current never downloaded (no bandwidth fight); nex
 
     def test_net_policy(self):
         """"""
-        src = (ROOT / "DouDuo/DYStreamCache.swift").read_text()
+        src = (ROOT / "neox/DYStreamCache.swift").read_text()
         a = src.index("enum DYNetPolicy {"); b = src.index("    static var current: Plan {", a)
         fn = src[a:b] + "}\n"
         harness = "import Foundation\n" + fn + r'''
@@ -93,14 +93,14 @@ print("PASS net policy: wifi/cellular saver x network")
         cache = CACHE
         self.assertIn("let whole = DYNetPolicy.current.whole", cache)
         self.assertIn("let follow = Array(rest.prefix(whole))", cache)
-        self.assertIn("DYNetPolicy.current.preload", (ROOT / "DouDuo/DouyinFeedView.swift").read_text())
+        self.assertIn("DYNetPolicy.current.preload", (ROOT / "neox/DouyinFeedView.swift").read_text())
 
     def test_telemetry_is_release(self):
-        tel = (ROOT / "DouDuo/DYPlaybackTelemetry.swift").read_text()
+        tel = (ROOT / "neox/DYPlaybackTelemetry.swift").read_text()
         self.assertNotIn("#if DEBUG", tel)
         self.assertIn("DYLiveModel.log(\"DDSTALL", tel)
         self.assertIn("DYLiveModel.log(\"DDSTARTUP", tel)
-        player = (ROOT / "DouDuo/ShortVideoPlayer.swift").read_text()
+        player = (ROOT / "neox/ShortVideoPlayer.swift").read_text()
         self.assertEqual(player.count("telemetry.begin("), 2)
         self.assertGreaterEqual(player.count("telemetry.end()"), 2)
 

@@ -2,7 +2,7 @@
 """长视频快进卡：拖进度的预览小图跟播放器共用同一资源，手指扫过的位置都去联网下
 抢掉松手后真正要播那段的带宽。改为预览只读本地已有（ddstream://…?peek=1），松手取消未出的预览。"""
 import pathlib, subprocess, sys, tempfile
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 s = (R / "DYStreamCache.swift").read_text()
 p = (R / "ShortVideoPlayer.swift").read_text()
 fails = []

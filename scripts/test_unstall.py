@@ -3,7 +3,7 @@
 系统看边下边播「刚好够用」就判网慢反复停。以前只在起播/跳转/回前台几个时刻踢一下。
 修：常驻监听，当前条一进入「怕卡等待」且缓冲 ≥2 秒就接着播。"""
 import pathlib, sys
-p = (pathlib.Path(__file__).resolve().parent.parent / "DouDuo" / "ShortVideoPlayer.swift").read_text()
+p = (pathlib.Path(__file__).resolve().parent.parent / "neox" / "ShortVideoPlayer.swift").read_text()
 fails = []
 def check(ok, msg):
     print(("PASS " if ok else "FAIL ") + msg)

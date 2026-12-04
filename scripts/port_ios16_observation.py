@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""iOS 17 `@Observable` → iOS 16 `ObservableObject` 转换（DouDuo）。
+"""iOS 17 `@Observable` → iOS 16 `ObservableObject` 转换（neox）。
 
 判据（宁少改不多改）：
   - 只转换 `@Observable` 标注的 class；
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "DouDuo"
+SRC = ROOT / "neox"
 
 OBSERVABLE_TOKEN = "@Observable"
 CLASS_DECL = re.compile(r"class\s+(\w+)\s*([^{]*)\{")

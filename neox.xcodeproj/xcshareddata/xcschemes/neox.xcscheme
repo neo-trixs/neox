@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5945444A05F5E468EFC4ED47"
-               BuildableName = "DouDuo.app"
-               BlueprintName = "DouDuo"
-               ReferencedContainer = "container:DouDuo.xcodeproj">
+               BlueprintIdentifier = "2A2D761F3DB7B14F03B2763C"
+               BuildableName = "neox.app"
+               BlueprintName = "neox"
+               ReferencedContainer = "container:neox.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,10 +29,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "67FA4ACB21915C23150E8B6F"
-               BuildableName = "DouDuoUITests.xctest"
-               BlueprintName = "DouDuoUITests"
-               ReferencedContainer = "container:DouDuo.xcodeproj">
+               BlueprintIdentifier = "6F0F8AF39756C213385F21A6"
+               BuildableName = "neoxUITests.xctest"
+               BlueprintName = "neoxUITests"
+               ReferencedContainer = "container:neox.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -46,10 +46,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5945444A05F5E468EFC4ED47"
-            BuildableName = "DouDuo.app"
-            BlueprintName = "DouDuo"
-            ReferencedContainer = "container:DouDuo.xcodeproj">
+            BlueprintIdentifier = "2A2D761F3DB7B14F03B2763C"
+            BuildableName = "neox.app"
+            BlueprintName = "neox"
+            ReferencedContainer = "container:neox.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -58,10 +58,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "67FA4ACB21915C23150E8B6F"
-               BuildableName = "DouDuoUITests.xctest"
-               BlueprintName = "DouDuoUITests"
-               ReferencedContainer = "container:DouDuo.xcodeproj">
+               BlueprintIdentifier = "6F0F8AF39756C213385F21A6"
+               BuildableName = "neoxUITests.xctest"
+               BlueprintName = "neoxUITests"
+               ReferencedContainer = "container:neox.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -82,10 +82,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5945444A05F5E468EFC4ED47"
-            BuildableName = "DouDuo.app"
-            BlueprintName = "DouDuo"
-            ReferencedContainer = "container:DouDuo.xcodeproj">
+            BlueprintIdentifier = "2A2D761F3DB7B14F03B2763C"
+            BuildableName = "neox.app"
+            BlueprintName = "neox"
+            ReferencedContainer = "container:neox.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -99,10 +99,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5945444A05F5E468EFC4ED47"
-            BuildableName = "DouDuo.app"
-            BlueprintName = "DouDuo"
-            ReferencedContainer = "container:DouDuo.xcodeproj">
+            BlueprintIdentifier = "2A2D761F3DB7B14F03B2763C"
+            BuildableName = "neox.app"
+            BlueprintName = "neox"
+            ReferencedContainer = "container:neox.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

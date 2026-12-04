@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""iOS 26 → iOS 16 降级 codemod（DouDuo）。
+"""iOS 26 → iOS 16 降级 codemod（neox）。
 
 判据：只做「可机械判定」的调用点改名，一律宁可少改不可改错：
   1. `.onChange(of: X) { a, b in … }`（双参闭包，iOS 17 才有的重载）→ `.ddOnChange(…)`
@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "DouDuo"
+SRC = ROOT / "neox"
 
 #: 纯名字映射（前导点保证只匹配修饰符调用，不误伤声明）
 RENAMES = [

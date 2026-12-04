@@ -40,8 +40,8 @@ rm -rf build dist
 echo "→ 编译（真机架构，关闭签名）…"
 set -o pipefail
 xcodebuild \
-    -project DouDuo.xcodeproj \
-    -scheme DouDuo \
+    -project neox.xcodeproj \
+    -scheme neox \
     -configuration "$CONFIGURATION" \
     -sdk iphoneos \
     -destination 'generic/platform=iOS' \

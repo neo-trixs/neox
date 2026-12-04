@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / 'DouDuo/DYPagingSpeed.swift').read_text()
+SOURCE = (ROOT / 'neox/DYPagingSpeed.swift').read_text()
 
 class PagingSpeedTests(unittest.TestCase):
     def test_preference_defaults_and_durations(self):
@@ -83,10 +83,10 @@ print("paging decision passed")
         self.assertIn('let dragged = scrollView.contentOffset.y - startY', SOURCE)
         self.assertNotIn('abs(velocity.y) > 0.6', SOURCE)
     def test_scope_and_standard_path(self):
-        feed = (ROOT / 'DouDuo/DouyinFeedView.swift').read_text()
-        extras = (ROOT / 'DouDuo/DouyinExtras.swift').read_text()
-        live = (ROOT / 'DouDuo/DouyinLiveRoom.swift').read_text()
-        pager = (ROOT / 'DouDuo/DYFeedPager.swift').read_text()
+        feed = (ROOT / 'neox/DouyinFeedView.swift').read_text()
+        extras = (ROOT / 'neox/DouyinExtras.swift').read_text()
+        live = (ROOT / 'neox/DouyinLiveRoom.swift').read_text()
+        pager = (ROOT / 'neox/DYFeedPager.swift').read_text()
         # 推荐流四种界面共用 DYFeedPager：桥只挂在这一处，两套根视图都必须走它（经典布局曾漏挂）
         self.assertEqual(pager.count('.background(DYPagingSpeedBridge('), 1)
         self.assertNotIn('DYPagingSpeedBridge', feed)

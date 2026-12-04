@@ -1,6 +1,6 @@
 // 选档不能选到 format=dash（只有画面没有声音）。
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const s = fs.readFileSync(path.join(__dirname, '..', 'DouDuo', 'DouyinFeedView.swift'), 'utf8');
+const s = fs.readFileSync(path.join(__dirname, '..', 'neox', 'DouyinFeedView.swift'), 'utf8');
 const cut = (from, to) => { const i = s.indexOf(from); assert(i > 0, from); return s.slice(i, s.indexOf(to, i)); };
 const unesc = t => t.replace(/\\\\/g, '\\');
 eval(unesc(cut('const pickPlay = l =>', 'const mapA = a =>')).replace(/const (\w+) =/g, 'var $1 ='));

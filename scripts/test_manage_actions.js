@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 
-const read = f => fs.readFileSync(path.join(__dirname, '../DouDuo', f), 'utf8');
+const read = f => fs.readFileSync(path.join(__dirname, '../neox', f), 'utf8');
 const manage = read('DouyinBridge+Manage.swift');
 const extras = read('DouyinExtras.swift');
 const chat = read('DYChatMessageBridge.swift');

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '../DouDuo/DYPassportVerify.swift'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../neox/DYPassportVerify.swift'), 'utf8');
 const body = source.match(/static let runJS = #"""([\s\S]*?)"""#/)[1];
 
 function page({ noSDK = false, noRuntime = false, runtimeDelay = 0, origin = 'https://www.douyin.com' } = {}) {

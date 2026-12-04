@@ -3,7 +3,7 @@
 import json, os, re, subprocess, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'DouDuo/DouyinFeedView.swift'
+SOURCE = ROOT / 'neox/DouyinFeedView.swift'
 FIXTURE = Path(__file__).parent / 'fixtures/video-metadata.json'
 
 def mapped_samples():

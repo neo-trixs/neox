@@ -2,7 +2,7 @@
 """推荐流里刷到的直播加环境光：直播走 VLC 没有 AVPlayerItem
 用 VLC 截小图 → 同一套模糊铺背景；画面同向铺满、异向保持完整，留边露出环境光。"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 a = (R / "DYLiveAmbient.swift").read_text()
 page = (R / "DYFeedLivePage.swift").read_text()
 warm = (R / "DYFeedLiveWarm.swift").read_text()

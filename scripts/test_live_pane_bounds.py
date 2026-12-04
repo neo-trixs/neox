@@ -165,14 +165,14 @@ class LivePaneBoundsTests(unittest.TestCase):
         self.assertIn("DYLivePaneBounds passed", completed.stdout)
 
     def test_room_page_keeps_ambient_out_of_the_control_stack(self):
-        room = (ROOT / "DouDuo/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
         page = room.split("private struct DYLiveRoomPage", 1)[1].split("// MARK: - live-close-placement", 1)[0]
         background = page.split("if isCurrent, let axis = ambientAxis", 1)[1].split("if !isCurrent", 1)[0]
         self.assertIn("DouyinLiveAmbientBackground(", background)
         self.assertIn("interactionSurface(", background)
         self.assertNotIn("VLCPlayerSurface(", page)
         self.assertNotIn("vlc.", page)
-        field = (ROOT / "DouDuo/DouyinLiveAmbientBackground.swift").read_text()
+        field = (ROOT / "neox/DouyinLiveAmbientBackground.swift").read_text()
         self.assertNotIn(".scaledToFill()", field)
         self.assertIn(".clipped()", field)
         self.assertIn(".allowsHitTesting(false)", field)

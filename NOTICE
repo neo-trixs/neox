@@ -1,24 +1,25 @@
-DouDuo
-Copyright (C) DouDuo contributors
+neox
+二改自 DouDuo（https://github.com/81199000/DouDuo）
+Original: Copyright (C) DouDuo contributors. Modified: neox contributors.
 Licensed under the GNU General Public License v3.0 (see LICENSE).
 
 Third-party code and protocol references
 ----------------------------------------
 
 DouyinTV — https://github.com/Amor5207/douyin-tv  (GPL-3.0)
-  DouDuo/DYNativeSign.swift   a_bogus signer and SM3 hash, ported from
+  neox/DYNativeSign.swift   a_bogus signer and SM3 hash, ported from
                               net/Abogus.java and util/Sm3.java.
-  DouDuo/DYTicketGuard.swift  bd-ticket-guard request-signature format,
+  neox/DYTicketGuard.swift  bd-ticket-guard request-signature format,
                               following net/TicketGuard.java.
-  DouDuo/DYPassport.swift     native QR-code login flow (passport), ported
-  DouDuo/DYNativeLogin.swift  from the DouyinApi passport login, including
+  neox/DYPassport.swift     native QR-code login flow (passport), ported
+  neox/DYNativeLogin.swift  from the DouyinApi passport login, including
                               SMS code login and SMS second-step verification.
-  DouDuo/DYDtrait.swift       device-trait parameter, following Dtrait.java.
-  DouDuo/DYNativeAPI.swift    common request parameters for native-login
+  neox/DYDtrait.swift       device-trait parameter, following Dtrait.java.
+  neox/DYNativeAPI.swift    common request parameters for native-login
                               sessions, following DouyinApi base().
 
 douyin-spark — https://github.com/xianyulolo8/douyin-spark  (MIT)
-  DouDuo/DYNativeIM.swift     web IM (imapi.douyin.com) protobuf envelope and
+  neox/DYNativeIM.swift     web IM (imapi.douyin.com) protobuf envelope and
                               command layout, following douyin_im.py.
   MIT License, Copyright (c) the douyin-spark authors.
   Permission is hereby granted, free of charge, to any person obtaining a copy

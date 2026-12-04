@@ -4,7 +4,7 @@
 import json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 root = Path(__file__).resolve().parent.parent
-guard = (root / 'DouDuo/DYSessionGuard.swift').read_text()
+guard = (root / 'neox/DYSessionGuard.swift').read_text()
 fails = 0
 def check(ok, name):
     global fails
@@ -21,12 +21,12 @@ for ok_url in ['https://www.douyin.com/passport/token/beat/web/', 'https://www.d
     check(not pat.search(ok_url), 'not blocked: ' + ok_url.split('.com')[1])
 
 # 各后台网页都挂拦截
-src = {f: (root / 'DouDuo' / f).read_text() for f in ['DouyinFeedView.swift', 'DouyinWebView.swift', 'DouyinLiveChat.swift', 'DouyinMessages.swift', 'DouDuoApp.swift', 'DYAccounts.swift', 'DYAppLogin.swift', 'DYRelogin.swift']}
+src = {f: (root / 'neox' / f).read_text() for f in ['DouyinFeedView.swift', 'DouyinWebView.swift', 'DouyinLiveChat.swift', 'DouyinMessages.swift', 'NeoxApp.swift', 'DYAccounts.swift', 'DYAppLogin.swift', 'DYRelogin.swift']}
 check('DYLogoutBlock.install(in: cfg)  // 后台签名页' in src['DouyinFeedView.swift'], 'signing page blocks logout')
 check(re.search(r'if isChat \{\s*//[^\n]*\n\s*DYLogoutBlock.install\(in: cfg\)', src['DouyinWebView.swift']) is not None, 'chat web blocks logout (only chat)')
 check('DYLogoutBlock.install(in: cfg)\n        web = WKWebView' in src['DouyinLiveChat.swift'], 'live chat blocks logout')
 check('DYLogoutBlock.install(in: config)' in src['DouyinMessages.swift'], 'forward page blocks logout')
-check('DYSessionWatch.shared.start()' in src['DouDuoApp.swift'], 'watch starts at launch')
+check('DYSessionWatch.shared.start()' in src['NeoxApp.swift'], 'watch starts at launch')
 check('DYSessionWatch.shared.suppressed += 1' in src['DYAccounts.swift'], 'app sign-out/switch suppresses alert')
 check('loginScreenOpen = true' in src['DYAppLogin.swift'], 'login screen suppresses alert')
 check('DYSessionLostAlert' in src['DouyinFeedView.swift'], 'root shows session-lost alert')

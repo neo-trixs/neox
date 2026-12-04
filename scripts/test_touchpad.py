@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """半折叠下半屏 评论 ⇄ 触控板。"""
 import sys, pathlib
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 stage = (R / "DYCommentStage.swift").read_text()
 pad = (R / "DYTouchpad.swift").read_text()
 player = (R / "ShortVideoPlayer.swift").read_text()

@@ -2,7 +2,7 @@
 const fs = require('fs');
 const assert = require('assert/strict');
 const vm = require('vm');
-const source = fs.readFileSync('DouDuo/DouyinMessages.swift', 'utf8');
+const source = fs.readFileSync('neox/DouyinMessages.swift', 'utf8');
 function script(name) {
   return source.match(new RegExp('(?:private )?static let '+name+' = #"""\\n([\\s\\S]*?)\\n    """#'))[1];
 }

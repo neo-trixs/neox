@@ -16,7 +16,7 @@
 
 快速档局部桥接内容栈的祖先 `UIScrollView`：先转发给原 SwiftUI delegate 求系统分页目标，再抑制系统惯性，用 `CADisplayLink` 完成剩余位移。未覆盖的可选 delegate 消息仍转发，不伪造完成事件，不全局修改 `UIScrollView`。停稳时以稳定视频 ID 同步 `currentID`，避免短拖后画面与绑定页不一致。
 
-新拖动终止上一动画；取消、数据变化、尺寸变化会取消旧目标；关闭档位恢复原 delegate 并保留当前绑定视频。实现集中在 `DouDuo/DYPagingSpeed.swift`。
+新拖动终止上一动画；取消、数据变化、尺寸变化会取消旧目标；关闭档位恢复原 delegate 并保留当前绑定视频。实现集中在 `neox/DYPagingSpeed.swift`。
 
 ## 验证记录（2026-11-13～14）
 
@@ -42,7 +42,7 @@
 
 ```sh
 python3 scripts/test_paging_speed.py
-xcodebuild -project DouDuo.xcodeproj -scheme DouDuo \
+xcodebuild -project neox.xcodeproj -scheme neox \
   -destination 'platform=iOS Simulator,id=<模拟器 UUID>' -jobs 2 \
   -only-testing:DouDuoUITests/DouDuoUITests/testPagingSpeedSettingAndVerticalNavigation \
   test CODE_SIGNING_ALLOWED=NO

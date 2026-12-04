@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Synthetic DOM fixtures only; exercises the production scanner and ACK logic.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const src=fs.readFileSync(path.join(__dirname,'../DouDuo/DouyinMessages.swift'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'../neox/DouyinMessages.swift'),'utf8');
 const read=src.match(/static let conversationsJS = #"""\n([\s\S]*?)\n\s*"""#/)[1];
 const ack=src.match(/static let conversationsAckJS = #"""\n([\s\S]*?)\n\s*"""#/)?.[1];
 function row(id,name='测试会话',avatar='https://example.invalid/a') {

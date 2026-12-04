@@ -4,9 +4,9 @@
 import re, sys
 from pathlib import Path
 root = Path(__file__).resolve().parent.parent
-pip = (root / "DouDuo/DYAutoPiP.swift").read_text()
-player = (root / "DouDuo/ShortVideoPlayer.swift").read_text()
-seam = (root / "DouDuo/SeamlessAudioPlayer.swift").read_text()
+pip = (root / "neox/DYAutoPiP.swift").read_text()
+player = (root / "neox/ShortVideoPlayer.swift").read_text()
+seam = (root / "neox/SeamlessAudioPlayer.swift").read_text()
 fail = 0
 def check(ok, msg):
     global fail

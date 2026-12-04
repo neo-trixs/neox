@@ -4,7 +4,7 @@
 // ② 头像 / 分享视频卡里的图片不拦  ③ 网页看大图层若还是冒出来，立刻派 Esc 收掉
 const fs = require('fs'), path = require('path'), assert = require('assert');
 let JSDOM; try { ({ JSDOM } = require('jsdom')); } catch (e) { console.log('SKIP jsdom 未安装'); process.exit(0); }
-const src = fs.readFileSync(path.join(__dirname, '../DouDuo/DYChatMessageBridge.swift'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../neox/DYChatMessageBridge.swift'), 'utf8');
 const m = src.match(/enum DYChatImagePreviewClose \{[\s\S]*?static let script = #"""\n([\s\S]*?)\n"""#/);
 assert(m, '找不到 DYChatImagePreviewClose.script');
 const script = m[1].replace(/\\\\/g, '\\');

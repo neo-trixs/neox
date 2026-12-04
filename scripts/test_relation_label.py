@@ -3,8 +3,8 @@
 import pathlib, re, subprocess, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CELL = (ROOT / "DouDuo" / "DYConversationCell.swift").read_text()
-MSG = (ROOT / "DouDuo" / "DouyinMessages.swift").read_text()
+CELL = (ROOT / "neox" / "DYConversationCell.swift").read_text()
+MSG = (ROOT / "neox" / "DouyinMessages.swift").read_text()
 
 
 class RelationLabel(unittest.TestCase):
@@ -37,7 +37,7 @@ print("relation ok")
         self.assertIn("(follower[sec] ?? 0) > 0", MSG)
         self.assertIn('Image(systemName: "heart.fill")', CELL)
         # 互动消息（点赞/评论/关注通知）也打：通知 from_user 自带 follow_status / follower_status
-        more = (ROOT / "DouDuo" / "DouyinBridge+More.swift").read_text()
+        more = (ROOT / "neox" / "DouyinBridge+More.swift").read_text()
         self.assertIn("follower: typeof u.follower_status === 'number'", more)
         self.assertIn("DYFollowingHeart()", MSG[MSG.index("private func row(_ n: DYNotice)"):])
         self.assertIn("var follower: [String: Int]?", MSG)

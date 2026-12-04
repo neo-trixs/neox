@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "DouDuo/DouyinLiveAdaptiveLayout.swift"
+SOURCE = ROOT / "neox/DouyinLiveAdaptiveLayout.swift"
 
 HARNESS = r'''
 var failures: [String] = []
@@ -424,7 +424,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertIn("DYLiveAdaptiveLayout passed", completed.stdout)
 
     def test_live_feed_keeps_one_surface(self):
-        room = (ROOT / "DouDuo/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
         feed = room.split("struct DYLiveFeed: View", 1)[1].split("private struct DYLiveRoomPage", 1)[0]
         # 只有一个画面挂载点；挂的是当前这一路自己的视图（换到预加载的下一间时整块搬进来）
         self.assertEqual(feed.count("DYLiveVideoHost("), 1)
@@ -461,7 +461,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertNotIn("vlc.", page)
 
     def test_late_video_size_does_not_restart_playback(self):
-        bridge = (ROOT / "DouDuo/VLCPlayerBridge.swift").read_text()
+        bridge = (ROOT / "neox/VLCPlayerBridge.swift").read_text()
         time_changed = bridge.split("func mediaPlayerTimeChanged", 1)[1].split("private func publishAcceptedVideoSize", 1)[0]
         publish = bridge.split("private func publishAcceptedVideoSize", 1)[1].split("func mediaPlayerStateChanged", 1)[0]
         state_changed = bridge.split("func mediaPlayerStateChanged", 1)[1]
@@ -475,7 +475,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertNotIn("mediaPlayer.play()", time_changed)
         self.assertIn("publishAcceptedVideoSize(epoch: epoch)", playing)
         self.assertIn("publishAcceptedVideoSize(epoch: epoch)", added)
-        room = (ROOT / "DouDuo/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
         layout = room.split("private func resolvedLayout", 1)[1].split("private func layoutTogglePlacement", 1)[0]
         self.assertIn("presentationSize(ready: model.ready, videoSize: model.playbackVideoSize)", layout)
         self.assertNotIn("model.vlc.videoSize", layout)
@@ -487,7 +487,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertIn("onVideoSize?(next)", bridge)
 
     def test_toggle_placement_and_override(self):
-        room = (ROOT / "DouDuo/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
         start = "// MARK: - live-layout-toggle\n"
         end = "// MARK: - live-layout-toggle-end\n"
         if start not in room or end not in room:
@@ -525,7 +525,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertIn("shown.layout == .layoutA", anchor)
         self.assertIn(".named(\"douduo.feed\")", anchor)
         self.assertIn("offsetBy(dx: origin.x, dy: origin.y)", anchor)
-        screen = (ROOT / "DouDuo/DouyinFeedView.swift").read_text()
+        screen = (ROOT / "neox/DouyinFeedView.swift").read_text()
         button = screen.split("private var layoutAModuleButton", 1)[1].split("private var moduleCircleLabel", 1)[0]
         self.assertIn("layoutAModuleFrame", button)
         self.assertIn("place.midX - feedHost.minX", button)

@@ -3,7 +3,7 @@
 from pathlib import Path
 import re, os, subprocess
 root=Path(__file__).resolve().parents[1]
-s=(root/'DouDuo/DouyinDuoLayout.swift').read_text()
+s=(root/'neox/DouyinDuoLayout.swift').read_text()
 f=re.search(r'    static func closedPortraitVideoOffset\(.*?\n    }',s,re.S).group()
 code='import Foundation\nenum M {\n'+f+'\n}\n'+'''let pane = CGSize(width: 466, height: 678)
 precondition(M.closedPortraitVideoOffset(viewport: pane, videoAspect: 0.5625, fills: false, isDuo: true, isClosed: true) < 0)
@@ -21,6 +21,6 @@ assert '.onHingeChange' in s and 'context.hinge?.status == .closed' in s
 # 只有启动那一页收到回调，滑出来的新页永远居中（1.5.0 / 1.5.1 真机「合屏没靠左」）。
 mod = re.search(r'struct DYClosedPortraitAlignment.*?\n}\n', s, re.S).group()
 assert 'onHingeChange' not in mod and '@Environment(\\.dyHingeClosed)' in mod, 'DYClosedPortraitAlignment 不许自己监听铰链'
-app = (root/'DouDuo/DouDuoApp.swift').read_text()
+app = (root/'neox/NeoxApp.swift').read_text()
 assert '.modifier(DYHingeStateRoot())' in app, 'App 根视图必须挂 DYHingeStateRoot'
 print("PASS hinge state read once at app root")

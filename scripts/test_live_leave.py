@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """直播离开 / 进直播出声 / 直播后视频起播：静态检查关键改动没被回退。"""
 import os, pathlib, re, subprocess, sys, tempfile
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 page = (R / "DYFeedLivePage.swift").read_text()
 warm = (R / "DYFeedLiveWarm.swift").read_text()
 stream = (R / "DYStreamCache.swift").read_text()

@@ -3,7 +3,7 @@
 挂起时边下边播的连接被冻住，回来还占着「正在下这段」，播放器干等到 20 秒超时。
 回前台作废旧连接 → 从已喂到的位置用新连接续拉。这里起本地慢速服务器真跑 DYChunkStream。"""
 import http.server, pathlib, socketserver, subprocess, sys, tempfile, threading, time
-R = pathlib.Path(__file__).resolve().parent.parent / "DouDuo"
+R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 s = (R / "DYStreamCache.swift").read_text()
 fails = []
 def check(ok, msg):

@@ -5,9 +5,9 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-messages = (root / "DouDuo/DouyinMessages.swift").read_text()
-extras = (root / "DouDuo/DouyinExtras.swift").read_text()
-chat = (root / "DouDuo/DYNativeChatView.swift").read_text()
+messages = (root / "neox/DouyinMessages.swift").read_text()
+extras = (root / "neox/DouyinExtras.swift").read_text()
+chat = (root / "neox/DYNativeChatView.swift").read_text()
 
 assert "var loadingOlder = false" in extras, "播放状态要有独立的翻旧页标志"
 assert "let loadOlder: (() async -> [DYAweme])?" in extras, "列表播放器要暴露翻旧钩子"
