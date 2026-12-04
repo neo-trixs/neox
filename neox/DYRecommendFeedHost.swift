@@ -567,13 +567,13 @@ struct DYOfflineLibraryScreen: View {
     let presentation: UUID
     @Environment(\.dismiss) private var dismiss
     @State private var fallbackBridge: DouyinBridge?
-    @StateObject private var playback: DYListPlayback?
+    @StateObject private var playbackBox = DYBox<DYListPlayback>()
     @State private var initialized = false
     @State private var reloadRevision = 0
 
     var body: some View {
         Group {
-            if let bridge = interactionBridge ?? fallbackBridge, let playback, !playback.items.isEmpty {
+            if let bridge = interactionBridge ?? fallbackBridge, let playback = playbackBox.value, !playback.items.isEmpty {
                 DYListPlayer(bridge: bridge, title: "离线视频", playback: playback,
                              onAuthor: { _ in }, presentsAuthor: true, offlineLibrary: true)
             } else {
@@ -604,7 +604,7 @@ struct DYOfflineLibraryScreen: View {
     private func reload() async {
         let saved = await DYVideoCache.shared.offlineItems()
         guard !Task.isCancelled else { return }
-        if let playback {
+        if let playback = playbackBox.value {
             playback.updateOfflineItems(saved)
         } else if !saved.isEmpty {
             if interactionBridge == nil { fallbackBridge = DouyinBridge() }
@@ -615,7 +615,7 @@ struct DYOfflineLibraryScreen: View {
                 state.restoreOfflineCheckpoint(checkpoint)
             }
             DDPlayback.shared.beginOfflineLibrary(presentation)
-            playback = state
+            playbackBox.value = state
         }
         initialized = true
     }

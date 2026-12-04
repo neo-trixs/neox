@@ -1242,7 +1242,7 @@ struct DYGrid: View {
                 }
                 onLoadMore()
             }
-            .onScrollPhaseChange { _, phase in
+            .ddOnScrollPhaseChange { _, phase in
                 if loadOnlyOnUserScroll, phase == .interacting { userScrolled = true }
             }
             .overlay(alignment: .bottom) {
@@ -1402,7 +1402,7 @@ final class DYListPlayback: ObservableObject {
 }
 
 struct DYListPlayer: View {
-    @StateObject private var searchSession: DYSearchSession?
+    @StateObject private var searchBox = DYBox<DYSearchSession>()
     @State private var searchIsSplit = false
     let bridge: DouyinBridge
     let title: String
@@ -1455,7 +1455,7 @@ struct DYListPlayer: View {
         _networkIsOffline = State(initialValue: offlineLibrary && DYOfflineDownloads.shared.isOffline)
         self.hardStopOnDismiss = hardStopOnDismiss
         _showComments = State(initialValue: commentFocus != nil)
-        _playback = State(initialValue: playback)
+        _playback = StateObject(wrappedValue: playback)
         self.loadMore = loadMore
         self.loadOlder = loadOlder
         self.onAuthor = onAuthor
@@ -1481,7 +1481,7 @@ struct DYListPlayer: View {
             }
         }
         // 左缘右滑返回上一层（博主主页 / 我的 / 搜索结果 / 消息里点开的视频）
-        .dyEdgeBack(enabled: searchSession == nil) { dismiss() }
+        .dyEdgeBack(enabled: searchBox.value == nil) { dismiss() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(offlineLibrary ? "offline.library.content" : "douyin.list.player")
         .accessibilityValue(playback.currentID ?? "")
@@ -1494,9 +1494,9 @@ struct DYListPlayer: View {
                 .allowsHitTesting(false)
         }
         #endif
-        .modifier(DYSearchPresentation(bridge: bridge, session: $searchSession, isSplit: $searchIsSplit,
+        .modifier(DYSearchPresentation(bridge: bridge, session: $searchBox.value, isSplit: $searchIsSplit,
                                       onOpen: { showComments = false }))
-        .ddOnChange(of: showComments) { _, shown in if shown { searchSession = nil } }
+        .ddOnChange(of: showComments) { _, shown in if shown { searchBox.value = nil } }
         // Full-screen works own their chrome; do not inherit the author split
         // pane's hidden rail or the home page's pinned header.
         .environment(\.duoSystemBars, true)
@@ -1570,7 +1570,7 @@ struct DYListPlayer: View {
     }
 
     @ViewBuilder private func pager(_ insets: EdgeInsets) -> some View {
-        @Bindable var playback = playback
+        @ObservedObject var playback = playback
         if offlineLibrary {
             DYFeedPager(items: playback.items, currentID: $playback.currentID, scrollID: $scrollPos,
                         userScrolling: $userScrolling, scrollEndTask: $scrollEndTask) { item, _ in
@@ -1586,7 +1586,7 @@ struct DYListPlayer: View {
                 .ddScrollTargetLayout()
                 .background(DYPagingSpeedBridge(ids: playback.items.map(\.id), currentID: $playback.currentID))
             }
-            .scrollTargetBehavior(.paging)
+            .ddScrollTargetBehaviorPaging()
             .ddScrollPosition(id: $scrollPos, anchor: .center)
             .onAppear { scrollPos = playback.currentID }
             .ddOnChange(of: playback.currentID) { _, new in if scrollPos != new { scrollPos = new } }
@@ -1604,7 +1604,7 @@ struct DYListPlayer: View {
             onDoubleTap: { toggleLike(item.id, force: true) },
             onComments: { if requireConnection() { showComments.toggle() } },
             onSearch: { if requireConnection() {
-                DYSearchSession.transition { showComments = false; searchSession = DYSearchSession() }
+                DYSearchSession.transition { showComments = false; searchBox.value = DYSearchSession() }
             } },
             onAuthor: { if requireConnection() {
                 if presentsAuthor { authorSheet = item.author } else { onAuthor(item) }
@@ -2044,7 +2044,7 @@ struct DYSearchScreen: View {
         self.bridge = bridge
         self.onAuthor = onAuthor
         self.onClose = onClose
-        _state = State(initialValue: session ?? DYSearchSession(query: initialQuery))
+        _state = StateObject(wrappedValue: session ?? DYSearchSession(query: initialQuery))
     }
 
     @FocusState private var focused: Bool
@@ -2058,7 +2058,7 @@ struct DYSearchScreen: View {
         NavigationStack {
             searchContent
                 .modifier(DYSearchBackToolbar(onBack: { if let onClose { onClose() } else { dismiss() } }))
-                .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+                .ddHideNavigationBarBackground()
         }
         // 左缘右滑返回；Duo 内屏左右分栏时搜索在右半屏，左缘是分界线，不挂
         .dyEdgeBack(enabled: !edgeIsSplitDivider) { if let onClose { onClose() } else { dismiss() } }

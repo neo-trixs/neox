@@ -2069,7 +2069,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
         }
         // 简洁/极简模式的 ignoresSafeArea 已在 layoutRoot 上，这里不重复加，避免影响侧边栏的安全区测量。
         .modifier(DDClassicTopInset(active: !railMode))
-        .coordinateSpace(.named("douduo.feed"))
+        .coordinateSpace(name: "douduo.feed")
         .environment(\.dyCommentsOpen, commentsOpen)
         // 外屏叠放评论时状态栏让位（与经典首页同口径）
         .modifier(DYCommentBarPolicy(hidesStatus: hidesCommentStatus,
@@ -3727,7 +3727,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
                         // Non-folding devices use the custom header. An empty native
                         // navigation bar would intercept its taps and cover Search.
                         .toolbarVisibility(liveRoomOpen || !DYDuoMetrics.isDuoHardware ? .hidden : .visible, for: .navigationBar)
-                        .toolbarBackgroundVisibility(.hidden, for: .navigationBar, .bottomBar)
+                        .ddHideNavigationAndBottomBarBackground()
                         .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
                         .toolbarMinimizationBehavior(.never, for: .navigationBar)
                         .ddScrollEdgeEffectHidden(true, for: .all)

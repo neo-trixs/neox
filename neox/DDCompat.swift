@@ -362,6 +362,34 @@ public extension View {
     }
 }
 
+// MARK: - toolbarBackgroundVisibility（iOS 18 → 16/17 上 no-op）
+
+public extension View {
+    func ddHideNavigationBarBackground() -> some View {
+        if #available(iOS 18.0, *) {
+            return AnyView(self.toolbarBackgroundVisibility(.hidden, for: .navigationBar))
+        } else {
+            return AnyView(self)
+        }
+    }
+
+    func ddHideNavigationAndBottomBarBackground() -> some View {
+        if #available(iOS 18.0, *) {
+            return AnyView(self.toolbarBackgroundVisibility(.hidden, for: .navigationBar, .bottomBar))
+        } else {
+            return AnyView(self)
+        }
+    }
+
+    func ddHideBottomBarBackground() -> some View {
+        if #available(iOS 18.0, *) {
+            return AnyView(self.toolbarBackgroundVisibility(.hidden, for: .bottomBar))
+        } else {
+            return AnyView(self)
+        }
+    }
+}
+
 // MARK: - 可选 ObservableObject 的 @StateObject 容器
 
 /// `@StateObject var x: T?` 不合法（StateObject 要求非可选）。16 上用这个盒子顶替：
