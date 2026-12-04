@@ -74,18 +74,22 @@ jobs:
             -resultBundlePath build/BuildResults.xcresult \
             build 2>&1 | tee xcodebuild.log | xcbeautify --renderer github-actions
 
-      - name: 编译测试靶（不阻断，先拿信号）
-        continue-on-error: true
+      - name: 跑核心单测（真执行，阻断）
+        # 之前是 build-for-testing + continue-on-error：只编译不执行，
+        # 「测试能编」被当成「测试通过」。现在只有 neoxCoreTests 真跑、失败就红；
+        # UI 测试（neoxUITests）仍不在这一条里 —— 无 GUI runner 上会挂，单独处理。
         run: |
           set -o pipefail
-          xcodebuild \
+          xcodebuild test \
             -project neox.xcodeproj \
             -scheme neox \
             -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
             -derivedDataPath build-test \
+            -only-testing:neoxCoreTests \
+            -resultBundlePath build/TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
-            build-for-testing 2>&1 | tee xcodebuild-tests.log | xcbeautify --renderer github-actions
+            2>&1 | tee xcodebuild-tests.log | xcbeautify --renderer github-actions
 
       - name: 打包未签名 IPA（neox）
         env:
@@ -104,6 +108,7 @@ jobs:
             dist/*.ipa
             dist/*.sha256
             build/BuildResults.xcresult
+            build/TestResults.xcresult
             xcodebuild-tests.log
           if-no-files-found: error
 

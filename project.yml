@@ -88,6 +88,17 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.neox.videofit.tests
         GENERATE_INFOPLIST_FILE: YES
+  neoxCoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: neoxCoreTests
+    dependencies:
+      - target: neox
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.neox.coretests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   neox:
     build:
@@ -96,6 +107,7 @@ schemes:
         neoxUITests: [test]
     test:
       targets:
+        - neoxCoreTests
         - neoxUITests
   neoxVideoFitTests:
     build:
