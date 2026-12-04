@@ -762,7 +762,7 @@ extension View {
 import WebKit
 #endif
 
-extension DDCompat {
+enum DYWebCompat {
     /// `WKWebView.isInspectable` 要 iOS 16.4+；16.0~16.3 上直接跳过（不崩、也不带调试口）。
     static func enableInspectable(_ webView: WKWebView) {
         if #available(iOS 16.4, *) { webView.isInspectable = true }
