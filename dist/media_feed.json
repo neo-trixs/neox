@@ -1,0 +1,1793 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-04 03:52",
+  "sources": [
+    {
+      "id": "guipian",
+      "name": "鬼片",
+      "baseUrl": "https://guipianwu.com",
+      "adult": false,
+      "capabilities": [
+        "search"
+      ],
+      "sha256": {
+        "manifest.json": "bbfd41262474a930e7317347555fc9e97beb0672de8ff0bcff74374c3ce25098",
+        "main.js": "63c43a0c808b915ea55952c3d4f6c6d9f2ed27155ae0486c2030edb80ffc1099"
+      }
+    },
+    {
+      "id": "hanxiaoquan",
+      "name": "韩小圈",
+      "baseUrl": "https://www.jennyhow.com",
+      "adult": false,
+      "capabilities": [
+        "search"
+      ],
+      "sha256": {
+        "manifest.json": "0e4df821ae106434135d9697fe6f6bf26e4cc4b0f8f51811250f2ef850bf5d62",
+        "main.js": "fb5237db127315994456dac11bd392867cf3d24beab2cfc17f1d0b6cc2be6f05"
+      }
+    },
+    {
+      "id": "ikanbot",
+      "name": "爱看机器人",
+      "baseUrl": "https://movie.douban.com",
+      "adult": false,
+      "capabilities": [
+        "search"
+      ],
+      "sha256": {
+        "manifest.json": "ee4cc7ed52548bbfebaf8bb85871776ce665a645c7dedef1d0c93af01667bdaa",
+        "main.js": "9d886e67b1e36ed0911b9b701292fe578d6de505fe2f0e4ac8bd6d5abc950767"
+      }
+    },
+    {
+      "id": "sorani",
+      "name": "青空",
+      "baseUrl": "https://www.sorani.net",
+      "adult": false,
+      "capabilities": [
+        "search",
+        "account"
+      ],
+      "sha256": {
+        "manifest.json": "819479010feb90051c5b1904113c1eb538c242653e0ad2d9e12f975d48f7cdce",
+        "main.js": "bf3ec8646db2b1d8c3bc9cc1ac774dc530018401a6d60b979b6c92219c79cb50"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "guipian:78298:video",
+      "kind": "video",
+      "title": "夜行司机",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78297:video",
+      "kind": "video",
+      "title": "冥目",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78325:video",
+      "kind": "video",
+      "title": "不洁之夜",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78318:video",
+      "kind": "video",
+      "title": "前世杀手",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:76194:video",
+      "kind": "video",
+      "title": "饥饿河马",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78317:video",
+      "kind": "video",
+      "title": "保持呼吸2025",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78212:video",
+      "kind": "video",
+      "title": "弯刀杀手",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78305:video",
+      "kind": "video",
+      "title": "鬼裙",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78240:video",
+      "kind": "video",
+      "title": "墓地黑巫术",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78291:video",
+      "kind": "video",
+      "title": "误杀瞒天记3",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78290:video",
+      "kind": "video",
+      "title": "泥面人",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78289:video",
+      "kind": "video",
+      "title": "鲸口脱险",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78288:video",
+      "kind": "video",
+      "title": "树屋",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:77894:video",
+      "kind": "video",
+      "title": "青血",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78278:video",
+      "kind": "video",
+      "title": "鬼捉魂",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78203:video",
+      "kind": "video",
+      "title": "石湖",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78277:video",
+      "kind": "video",
+      "title": "致命交易2026",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78279:video",
+      "kind": "video",
+      "title": "嗜血恶熊",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78266:video",
+      "kind": "video",
+      "title": "圣诞节的最后一天",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78265:video",
+      "kind": "video",
+      "title": "峡湾",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78264:video",
+      "kind": "video",
+      "title": "蛛楼",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78263:video",
+      "kind": "video",
+      "title": "百烛游戏3",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:77952:video",
+      "kind": "video",
+      "title": "蛊降",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "guipian:78230:video",
+      "kind": "video",
+      "title": "失乐园2026",
+      "sourceID": "guipian",
+      "sourceName": "鬼片",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4690:video",
+      "kind": "video",
+      "title": "朝九晚六",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4663:video",
+      "kind": "video",
+      "title": "老板的露骨取向",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4695:video",
+      "kind": "video",
+      "title": "冬季2026",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4693:video",
+      "kind": "video",
+      "title": "冬季时光",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4691:video",
+      "kind": "video",
+      "title": "朝九晚六2026",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4623:video",
+      "kind": "video",
+      "title": "妈妈发疯了",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4665:video",
+      "kind": "video",
+      "title": "热烈的告别",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4597:video",
+      "kind": "video",
+      "title": "欲望的陷阱2026",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4664:video",
+      "kind": "video",
+      "title": "炙热的告别",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4595:video",
+      "kind": "video",
+      "title": "欲望的陷阱",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4689:video",
+      "kind": "video",
+      "title": "逆位恋人",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4547:video",
+      "kind": "video",
+      "title": "家庭关系证明书",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4673:video",
+      "kind": "video",
+      "title": "碰撞搜查线第二季",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4686:video",
+      "kind": "video",
+      "title": "前男友的婚礼",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4684:video",
+      "kind": "video",
+      "title": "代考风暴",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4660:video",
+      "kind": "video",
+      "title": "独一无二的浪漫",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4681:video",
+      "kind": "video",
+      "title": "文武2026",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4638:video",
+      "kind": "video",
+      "title": "不着边际的你",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4637:video",
+      "kind": "video",
+      "title": "最后一桌",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4616:video",
+      "kind": "video",
+      "title": "百日谎言",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4570:video",
+      "kind": "video",
+      "title": "爱情来了2026",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4671:video",
+      "kind": "video",
+      "title": "文武",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4678:video",
+      "kind": "video",
+      "title": "好搭档2",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4647:video",
+      "kind": "video",
+      "title": "谎言2026",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4652:video",
+      "kind": "video",
+      "title": "再婚皇后",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4619:video",
+      "kind": "video",
+      "title": "我的有罪之人",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4645:video",
+      "kind": "video",
+      "title": "暑假2026",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4506:video",
+      "kind": "video",
+      "title": "后门2026",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4683:video",
+      "kind": "video",
+      "title": "私人出租车",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4677:video",
+      "kind": "video",
+      "title": "罪蓝之路",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4633:video",
+      "kind": "video",
+      "title": "方糖之声",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4636:video",
+      "kind": "video",
+      "title": "DoctorX：白色黑手党时代",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4630:video",
+      "kind": "video",
+      "title": "第二盘",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4620:video",
+      "kind": "video",
+      "title": "恋爱博士",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4632:video",
+      "kind": "video",
+      "title": "心动制造所",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "hanxiaoquan:4617:video",
+      "kind": "video",
+      "title": "不是你的恋爱",
+      "sourceID": "hanxiaoquan",
+      "sourceName": "韩小圈",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1032566:video",
+      "kind": "video",
+      "title": "可能的爱",
+      "cover": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2935488630.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1032566:image",
+      "kind": "image",
+      "title": "可能的爱 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2935488630.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:979257:video",
+      "kind": "video",
+      "title": "峡湾",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2932686142.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:979257:image",
+      "kind": "image",
+      "title": "峡湾 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2932686142.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1039354:video",
+      "kind": "video",
+      "title": "你是电影",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2930775212.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1039354:image",
+      "kind": "image",
+      "title": "你是电影 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2930775212.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:951715:video",
+      "kind": "video",
+      "title": "DB",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2922032023.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:951715:image",
+      "kind": "image",
+      "title": "DB · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2922032023.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1039573:video",
+      "kind": "video",
+      "title": "童话继姐妹",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2936552187.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1039573:image",
+      "kind": "image",
+      "title": "童话继姐妹 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2936552187.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1033932:video",
+      "kind": "video",
+      "title": "蚊子杯：最后一役",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2935699033.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1033932:image",
+      "kind": "image",
+      "title": "蚊子杯：最后一役 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2935699033.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1023899:video",
+      "kind": "video",
+      "title": "黑球",
+      "cover": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2935652656.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1023899:image",
+      "kind": "image",
+      "title": "黑球 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2935652656.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1031629:video",
+      "kind": "video",
+      "title": "柳条人",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934502832.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1031629:image",
+      "kind": "image",
+      "title": "柳条人 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934502832.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1005866:video",
+      "kind": "video",
+      "title": "欢迎来龙餐馆",
+      "cover": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2934698009.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1005866:image",
+      "kind": "image",
+      "title": "欢迎来龙餐馆 · 封面",
+      "cover": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2934698009.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1006324:video",
+      "kind": "video",
+      "title": "懦夫",
+      "cover": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2932617088.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1006324:image",
+      "kind": "image",
+      "title": "懦夫 · 封面",
+      "cover": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2932617088.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:978779:video",
+      "kind": "video",
+      "title": "突如其来",
+      "cover": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2931445409.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:978779:image",
+      "kind": "image",
+      "title": "突如其来 · 封面",
+      "cover": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2931445409.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1027680:video",
+      "kind": "video",
+      "title": "另一个妈妈",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2935858295.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1027680:image",
+      "kind": "image",
+      "title": "另一个妈妈 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2935858295.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:971770:video",
+      "kind": "video",
+      "title": "名侦探柯南：高速公路的堕天使",
+      "cover": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2931453638.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:971770:image",
+      "kind": "image",
+      "title": "名侦探柯南：高速公路的堕天使 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2931453638.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1011144:video",
+      "kind": "video",
+      "title": "逃出布迪秀",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2936309806.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1011144:image",
+      "kind": "image",
+      "title": "逃出布迪秀 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2936309806.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:998616:video",
+      "kind": "video",
+      "title": "八仙！",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934074566.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:998616:image",
+      "kind": "image",
+      "title": "八仙！ · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934074566.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:985382:video",
+      "kind": "video",
+      "title": "故土",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2932800865.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:985382:image",
+      "kind": "image",
+      "title": "故土 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2932800865.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1018227:video",
+      "kind": "video",
+      "title": "野兽之心",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2935475988.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1018227:image",
+      "kind": "image",
+      "title": "野兽之心 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2935475988.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1012317:video",
+      "kind": "video",
+      "title": "空枪",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934946788.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1012317:image",
+      "kind": "image",
+      "title": "空枪 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934946788.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1028368:video",
+      "kind": "video",
+      "title": "鲸口脱险",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2935800697.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1028368:image",
+      "kind": "image",
+      "title": "鲸口脱险 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2935800697.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1019797:video",
+      "kind": "video",
+      "title": "黄金时段",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934707795.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1019797:image",
+      "kind": "image",
+      "title": "黄金时段 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934707795.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1017461:video",
+      "kind": "video",
+      "title": "生化危机：爆发夜",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2936165798.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1017461:image",
+      "kind": "image",
+      "title": "生化危机：爆发夜 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2936165798.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1041728:video",
+      "kind": "video",
+      "title": "育种师",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2932450362.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1041728:image",
+      "kind": "image",
+      "title": "育种师 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2932450362.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:971773:video",
+      "kind": "video",
+      "title": "罗斯",
+      "cover": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2929857650.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:971773:image",
+      "kind": "image",
+      "title": "罗斯 · 封面",
+      "cover": "https://img1.doubanio.com/view/photo/m_ratio_poster/public/p2929857650.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1022141:video",
+      "kind": "video",
+      "title": "不存在的罪人",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934844988.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "ikanbot:1022141:image",
+      "kind": "image",
+      "title": "不存在的罪人 · 封面",
+      "cover": "https://img3.doubanio.com/view/photo/m_ratio_poster/public/p2934844988.jpg",
+      "sourceID": "ikanbot",
+      "sourceName": "爱看机器人",
+      "tags": []
+    },
+    {
+      "id": "sorani:4647:video",
+      "kind": "video",
+      "title": "遭到流放的转生重骑士凭借游戏知识大开无双",
+      "summary": "〈重骑士〉──这是专精防守，吸引敌人攻击并保护同伴的职业。然而，和其他防御职业相比，兼任其他工作的能力较差，攻击能力也弱到甚至无法正常提升等级。因此──是公认比「冷门」还凄惨的「缺陷」职业。\r\n埃尔玛生于代代继〈剑圣〉血脉的艾德梵伯爵家，身为继承人，却在重要仪式〈祝福仪式〉上显现出人称「缺陷」职业的〈重骑士〉，不仅被夺走下任家主的位子，还惨遭流放。然而就在此时，他找回了前世的记忆，并意识到这个世界，与他前世沉迷不已的虚拟现实在线游戏《魔法世界》一模一样。而且，埃尔玛非常清楚。＜重骑士＞，才是最强的职业……！\r\n被伯爵家流放而成为一名冒险者的埃尔玛，决定充份活用前世的知识，在这个世界展开高效率攻略。\r\n\r\n\r\n\r\n[简介原文]\r\n＜重騎士＞――それは守り特化で敵の攻撃を引き付けて味方を守るクラスである。だが、他の防御クラスと比べても性能に応用が利かず、攻撃性能が低すぎてレベルもまともに上げられない。それゆえに――”不遇”を超えた\"欠陥\"クラスといわれていた。\r\n代々＜剣聖＞の血筋であるエドヴァン伯爵家に生まれたエルマは、跡継ぎとして大切な儀式である＜加護の儀＞で”欠陥”クラスといわれる＜重騎士＞を発現し、次期当主の座も奪われ不当に追放されてしまう。しかし、その際に前世の記憶を取り戻し、この世界が生前にやり込んでいたVR対応オンラインゲーム＜マジックワールド＞と全く同じであることに気がついた。そして、エルマは知っていた。＜重騎士＞こそが、最強のクラスであることを・・・！\r\n伯爵家を追放され一人の冒険者となったエルマは、生前の知識をフル活用し、この世界の効率的な攻略を始めるのだった。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "冒险",
+        "异世界",
+        "魔法",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 23 集",
+      "scoreText": "5"
+    },
+    {
+      "id": "sorani:4647:text",
+      "kind": "text",
+      "title": "遭到流放的转生重骑士凭借游戏知识大开无双 · 简介",
+      "summary": "〈重骑士〉──这是专精防守，吸引敌人攻击并保护同伴的职业。然而，和其他防御职业相比，兼任其他工作的能力较差，攻击能力也弱到甚至无法正常提升等级。因此──是公认比「冷门」还凄惨的「缺陷」职业。\r\n埃尔玛生于代代继〈剑圣〉血脉的艾德梵伯爵家，身为继承人，却在重要仪式〈祝福仪式〉上显现出人称「缺陷」职业的〈重骑士〉，不仅被夺走下任家主的位子，还惨遭流放。然而就在此时，他找回了前世的记忆，并意识到这个世界，与他前世沉迷不已的虚拟现实在线游戏《魔法世界》一模一样。而且，埃尔玛非常清楚。＜重骑士＞，才是最强的职业……！\r\n被伯爵家流放而成为一名冒险者的埃尔玛，决定充份活用前世的知识，在这个世界展开高效率攻略。\r\n\r\n\r\n\r\n[简介原文]\r\n＜重騎士＞――それは守り特化で敵の攻撃を引き付けて味方を守るクラスである。だが、他の防御クラスと比べても性能に応用が利かず、攻撃性能が低すぎてレベルもまともに上げられない。それゆえに――”不遇”を超えた\"欠陥\"クラスといわれていた。\r\n代々＜剣聖＞の血筋であるエドヴァン伯爵家に生まれたエルマは、跡継ぎとして大切な儀式である＜加護の儀＞で”欠陥”クラスといわれる＜重騎士＞を発現し、次期当主の座も奪われ不当に追放されてしまう。しかし、その際に前世の記憶を取り戻し、この世界が生前にやり込んでいたVR対応オンラインゲーム＜マジックワールド＞と全く同じであることに気がついた。そして、エルマは知っていた。＜重騎士＞こそが、最強のクラスであることを・・・！\r\n伯爵家を追放され一人の冒険者となったエルマは、生前の知識をフル活用し、この世界の効率的な攻略を始めるのだった。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "冒险",
+        "异世界",
+        "魔法",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4778:video",
+      "kind": "video",
+      "title": "铁旅！meet with 铁道少女",
+      "summary": "好想跳脱日常生活，去某个地方旅行。我曾无数次有过这样的想法。虽然我现在连将来想做什么都不知道。但是总有一天，我想要找到某个令我着迷的事物。在因为新生活展开而热闹的校园中，向美咲伸出手的是铁道旅行研究会（简称：铁旅会）的成员们。透过铁路前往广阔的世界，让美咲的内心怦然心动！迎来20周年的「铁道少女」们所工作的世界，铁旅会为了寻求「心动」而开始了这趟旅程。\r\n\r\n\r\n\r\n[简介原文]\r\n日常を飛び出して、どこかに旅に出掛けたい。そう思ったことは何度もあった。\r\n将来何になりたいのかもわからない日々。でもいつか、夢中になれるものを見つけたい。\r\n新しい日々のはじまりに沸き立つキャンパスの中で、みさきに手を差し伸べたのは、鉄道旅行同好会(通称：てつりょー会)の面々。\r\n線路を通して広がっていく世界に、みさきの胸は高鳴りだす！\r\n20周年を迎える『鉄道むすめ』たちが働く世界を、てつりょー会が「トキメキ」を探しに旅をしていく。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "百合",
+        "校园",
+        "治愈",
+        "日常",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "6"
+    },
+    {
+      "id": "sorani:4778:text",
+      "kind": "text",
+      "title": "铁旅！meet with 铁道少女 · 简介",
+      "summary": "好想跳脱日常生活，去某个地方旅行。我曾无数次有过这样的想法。虽然我现在连将来想做什么都不知道。但是总有一天，我想要找到某个令我着迷的事物。在因为新生活展开而热闹的校园中，向美咲伸出手的是铁道旅行研究会（简称：铁旅会）的成员们。透过铁路前往广阔的世界，让美咲的内心怦然心动！迎来20周年的「铁道少女」们所工作的世界，铁旅会为了寻求「心动」而开始了这趟旅程。\r\n\r\n\r\n\r\n[简介原文]\r\n日常を飛び出して、どこかに旅に出掛けたい。そう思ったことは何度もあった。\r\n将来何になりたいのかもわからない日々。でもいつか、夢中になれるものを見つけたい。\r\n新しい日々のはじまりに沸き立つキャンパスの中で、みさきに手を差し伸べたのは、鉄道旅行同好会(通称：てつりょー会)の面々。\r\n線路を通して広がっていく世界に、みさきの胸は高鳴りだす！\r\n20周年を迎える『鉄道むすめ』たちが働く世界を、てつりょー会が「トキメキ」を探しに旅をしていく。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "百合",
+        "校园",
+        "治愈",
+        "日常",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4731:video",
+      "kind": "video",
+      "title": "冰之城墙 第二季",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "校园",
+        "恋爱",
+        "日常",
+        "青春",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 10 集",
+      "scoreText": "7.3"
+    },
+    {
+      "id": "sorani:4729:video",
+      "kind": "video",
+      "title": "FX战士久留美",
+      "summary": "大学生福贺久留美终于迎来了梦寐以求的FX（外汇保证金交易）出道。她的目标是夺回过世母亲因为FX赔掉的2000万日圆。「看我轻松把它赚回来！」发下豪语的她，一头栽进了这个随时从天堂跌入地狱的世界。未实现亏损、强制平仓、不能平复的心情…… 即便如此，她还是想买、想卖、想赚钱！久留美究竟能不能在这疯狂的世界中存活下来呢？\n\n念願のFX（外国為替証拠金取引）デビューを果した大学生・福賀くるみ。その理由は、亡き母がFXで溶かした2000万円を取り戻すため。\n「2000万円くらい、簡単に取り返せるようになってやる！」\nそう誓った彼女が飛び込んだ先は、一瞬で天国にも地獄にもひっくり返る世界。含み損、ロスカット、止まらない鼓動……。それでも買いたい、売りたい、稼ぎたい！\n萌智子（もちこ）、芽吹（めぶき）、やす子―― クセ強なFX戦士たちも加わり、相場はますますヒートアップ！\nチャートに一喜一憂する、かわいくてちょっぴり（!?）危険なマネーゲーム。くるみたちは、この荒れ狂う世界を生き残れるのか――!?",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "搞笑",
+        "战斗",
+        "百合",
+        "日常",
+        "恐怖",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 10 集",
+      "scoreText": "7"
+    },
+    {
+      "id": "sorani:4729:text",
+      "kind": "text",
+      "title": "FX战士久留美 · 简介",
+      "summary": "大学生福贺久留美终于迎来了梦寐以求的FX（外汇保证金交易）出道。她的目标是夺回过世母亲因为FX赔掉的2000万日圆。「看我轻松把它赚回来！」发下豪语的她，一头栽进了这个随时从天堂跌入地狱的世界。未实现亏损、强制平仓、不能平复的心情…… 即便如此，她还是想买、想卖、想赚钱！久留美究竟能不能在这疯狂的世界中存活下来呢？\n\n念願のFX（外国為替証拠金取引）デビューを果した大学生・福賀くるみ。その理由は、亡き母がFXで溶かした2000万円を取り戻すため。\n「2000万円くらい、簡単に取り返せるようになってやる！」\nそう誓った彼女が飛び込んだ先は、一瞬で天国にも地獄にもひっくり返る世界。含み損、ロスカット、止まらない鼓動……。それでも買いたい、売りたい、稼ぎたい！\n萌智子（もちこ）、芽吹（めぶき）、やす子―― クセ強なFX戦士たちも加わり、相場はますますヒートアップ！\nチャートに一喜一憂する、かわいくてちょっぴり（!?）危険なマネーゲーム。くるみたちは、この荒れ狂う世界を生き残れるのか――!?",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "搞笑",
+        "战斗",
+        "百合",
+        "日常",
+        "恐怖",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4775:video",
+      "kind": "video",
+      "title": "归还者的魔法要特别 第二季",
+      "summary": "不断侵蚀世界的异次元空间「影之世界」。\r\n为了避免最严重的灾害「影之迷宫」导致世界灭亡，\r\n戴基尔．阿曼德回到13年前的世界，重新过起了校园生活。\r\n风属性的魔法师罗曼蒂卡．埃鲁、\r\n迅捷的剑士普兰．舒纳泽，\r\n以及冰属性的魔剑士阿洁丝特．皇克拉恩。\r\n戴基尔在赫布里温学院生活期间，与三人成为伙伴，\r\n并为了攻略突然出现的「影之世界」而四处奔走。\r\n在短暂的安宁中，「罗曼蒂卡死亡」的恶梦袭向戴基尔。\r\n出现在他面前的，是「破灭的恶魔」达德涅夫。\r\n「我知道…那家伙是…罗曼蒂卡的仇人。」\r\n戴基尔下一场「逆向演算」就此展开！\r\n\r\n\r\n\r\n[简介原文]\r\n絶えず世界を侵食する異次元空間「影の世界」。\r\n最悪の災害「影の迷宮」による世界の滅亡を回避するためデジール・アルマンは13年前の世界で学園生活を送っていた。\r\n ＜風属性の魔法使い＞ロマンティカ・エル、\r\n＜俊足の検士＞ラム・シュナイザー、\r\n＜氷属性の魔剣士＞アゼスト・キングスクラウン。\r\nへブリオン学園での生活を経て3人の仲間を得たデジールは、突如出現した影の世界の攻略のため奔走する。\r\n束の間訪れた平穏の中、デジールを襲う“ロマンティカの死”の悪夢。現れたのは＜破滅の悪魔＞ダデニュフの姿。\r\n 「分かってる……あいつは……ロマンティカの仇だ」\r\n デジールの次なる“逆算（たたかい）”が始まる―?！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "后宫",
+        "异世界",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "5.8"
+    },
+    {
+      "id": "sorani:4775:text",
+      "kind": "text",
+      "title": "归还者的魔法要特别 第二季 · 简介",
+      "summary": "不断侵蚀世界的异次元空间「影之世界」。\r\n为了避免最严重的灾害「影之迷宫」导致世界灭亡，\r\n戴基尔．阿曼德回到13年前的世界，重新过起了校园生活。\r\n风属性的魔法师罗曼蒂卡．埃鲁、\r\n迅捷的剑士普兰．舒纳泽，\r\n以及冰属性的魔剑士阿洁丝特．皇克拉恩。\r\n戴基尔在赫布里温学院生活期间，与三人成为伙伴，\r\n并为了攻略突然出现的「影之世界」而四处奔走。\r\n在短暂的安宁中，「罗曼蒂卡死亡」的恶梦袭向戴基尔。\r\n出现在他面前的，是「破灭的恶魔」达德涅夫。\r\n「我知道…那家伙是…罗曼蒂卡的仇人。」\r\n戴基尔下一场「逆向演算」就此展开！\r\n\r\n\r\n\r\n[简介原文]\r\n絶えず世界を侵食する異次元空間「影の世界」。\r\n最悪の災害「影の迷宮」による世界の滅亡を回避するためデジール・アルマンは13年前の世界で学園生活を送っていた。\r\n ＜風属性の魔法使い＞ロマンティカ・エル、\r\n＜俊足の検士＞ラム・シュナイザー、\r\n＜氷属性の魔剣士＞アゼスト・キングスクラウン。\r\nへブリオン学園での生活を経て3人の仲間を得たデジールは、突如出現した影の世界の攻略のため奔走する。\r\n束の間訪れた平穏の中、デジールを襲う“ロマンティカの死”の悪夢。現れたのは＜破滅の悪魔＞ダデニュフの姿。\r\n 「分かってる……あいつは……ロマンティカの仇だ」\r\n デジールの次なる“逆算（たたかい）”が始まる―?！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "后宫",
+        "异世界",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4774:video",
+      "kind": "video",
+      "title": "兽王武神丹帝拜恩",
+      "summary": "自从合体机器人「丹帝拜恩」击败了神秘敌人「暗波斯多」后，已经过了20年。\r\n世界一片和平，然而过去将丹帝拜恩制成玩具风靡一时的「玩具制造商凯斯加」，却也因过度依赖丹帝拜恩，导致公司营运状况每况愈下。凯斯加社长「静寂弦十郎」因此盼望，即便搅乱和平，也要让丹帝拜恩复活。\r\n也许是上天听见了他的愿望，暗波斯多再次现身于东京。20年来无忧无虑、耽溺于和平的人们突然陷入了恐慌之中。正当所有人仓皇逃跑时，过去曾是主要驾驶员的叔叔「黑田勇作」，引领着高中生「静寂戟刃」坐进了丹帝拜恩。\r\n究竟，\r\n再次现身的暗波斯多，他究竟有什么目的？\r\n凯斯加会再次称霸玩具业界吗？\r\n全新的战斗即将揭开序幕！\r\n\r\n\r\n\r\n[简介原文]\r\n『合体神シリーズ』\r\n“今こそ合体ロボットに熱い息吹を！”\r\n胸を熱くする合体ロボットの文化を未来に繋げるため、ホビーレーベル『メカスマ』とロボットを愛するクリエイターが集結。 企画段階から玩具とアニメーションを完全連動させる、新たなマーチャンダイジングを展開いたします。\r\n\r\n「合体神シリーズ」第一弾\r\nTVアニメ『獣王武神ダンデヴァイン』\r\n\r\n■あらすじ\r\n合体ロボット「ダンデヴァイン」が謎の敵「アポスドール」を撃退して20年。\r\n世界は平和だったが、ダンデヴァインの玩具化で⼀世を⾵靡した「おもちゃメーカー・キャスガ」はダンデヴァインに依存し過ぎの結果、経営悪化の⼀途をたどりつつあった。\r\n平和を乱してでもダンデヴァインの復活を願うキャスガ社⻑の「静寂弦⼗郎（しじまげんじゅうろう）」。そんな彼の願望が天に届いたか、再び東京にアポスドールが現れる。\r\n20年間何事もなく平和に浸りきった⼈々は⼤パニックに陥る。\r\n皆が逃げ惑う中、かつてメインパイロットだった叔⽗「⿊岩勇作（くろいわゆうさく）」に誘われ、ダンデヴァインに乗り込む⾼校⽣「静寂戟刃（しじまげきは）」。\r\n\r\n果たして、新たに現れたアポスドールの⽬的は何なのか︖\r\nキャスガは再び玩具業界の覇権を⼿にするのか︖\r\n新たなる戦いが幕を開ける︕",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "战斗",
+        "科幻",
+        "机战",
+        "Juuou Mujin Dandivine / 兽王武神DANDIVINE / 獸王武神丹帝拜恩",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "5.3"
+    },
+    {
+      "id": "sorani:4774:text",
+      "kind": "text",
+      "title": "兽王武神丹帝拜恩 · 简介",
+      "summary": "自从合体机器人「丹帝拜恩」击败了神秘敌人「暗波斯多」后，已经过了20年。\r\n世界一片和平，然而过去将丹帝拜恩制成玩具风靡一时的「玩具制造商凯斯加」，却也因过度依赖丹帝拜恩，导致公司营运状况每况愈下。凯斯加社长「静寂弦十郎」因此盼望，即便搅乱和平，也要让丹帝拜恩复活。\r\n也许是上天听见了他的愿望，暗波斯多再次现身于东京。20年来无忧无虑、耽溺于和平的人们突然陷入了恐慌之中。正当所有人仓皇逃跑时，过去曾是主要驾驶员的叔叔「黑田勇作」，引领着高中生「静寂戟刃」坐进了丹帝拜恩。\r\n究竟，\r\n再次现身的暗波斯多，他究竟有什么目的？\r\n凯斯加会再次称霸玩具业界吗？\r\n全新的战斗即将揭开序幕！\r\n\r\n\r\n\r\n[简介原文]\r\n『合体神シリーズ』\r\n“今こそ合体ロボットに熱い息吹を！”\r\n胸を熱くする合体ロボットの文化を未来に繋げるため、ホビーレーベル『メカスマ』とロボットを愛するクリエイターが集結。 企画段階から玩具とアニメーションを完全連動させる、新たなマーチャンダイジングを展開いたします。\r\n\r\n「合体神シリーズ」第一弾\r\nTVアニメ『獣王武神ダンデヴァイン』\r\n\r\n■あらすじ\r\n合体ロボット「ダンデヴァイン」が謎の敵「アポスドール」を撃退して20年。\r\n世界は平和だったが、ダンデヴァインの玩具化で⼀世を⾵靡した「おもちゃメーカー・キャスガ」はダンデヴァインに依存し過ぎの結果、経営悪化の⼀途をたどりつつあった。\r\n平和を乱してでもダンデヴァインの復活を願うキャスガ社⻑の「静寂弦⼗郎（しじまげんじゅうろう）」。そんな彼の願望が天に届いたか、再び東京にアポスドールが現れる。\r\n20年間何事もなく平和に浸りきった⼈々は⼤パニックに陥る。\r\n皆が逃げ惑う中、かつてメインパイロットだった叔⽗「⿊岩勇作（くろいわゆうさく）」に誘われ、ダンデヴァインに乗り込む⾼校⽣「静寂戟刃（しじまげきは）」。\r\n\r\n果たして、新たに現れたアポスドールの⽬的は何なのか︖\r\nキャスガは再び玩具業界の覇権を⼿にするのか︖\r\n新たなる戦いが幕を開ける︕",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "战斗",
+        "科幻",
+        "机战",
+        "Juuou Mujin Dandivine / 兽王武神DANDIVINE / 獸王武神丹帝拜恩",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4777:video",
+      "kind": "video",
+      "title": "新网球王子 U-17 世界杯 决赛成员选拔赛",
+      "summary": "2024年に放送の「U-17 WORLD CUP SEMIFINAL」では、日本代表とドイツ代表による熱戦が描かれた「新テニスの王子様」。「U-17 WORLD CUP 決勝メンバー決定戦」では、決勝戦となるスペイン代表との試合に向けて、出場メンバーを決める日本代表内での戦いが展開される。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "战斗",
+        "校园",
+        "运动",
+        "青春",
+        "新テニスの王子様 U-17 WORLD CUP 決勝メンバー決定戦",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 10 集",
+      "scoreText": "5.8"
+    },
+    {
+      "id": "sorani:4777:text",
+      "kind": "text",
+      "title": "新网球王子 U-17 世界杯 决赛成员选拔赛 · 简介",
+      "summary": "2024年に放送の「U-17 WORLD CUP SEMIFINAL」では、日本代表とドイツ代表による熱戦が描かれた「新テニスの王子様」。「U-17 WORLD CUP 決勝メンバー決定戦」では、決勝戦となるスペイン代表との試合に向けて、出場メンバーを決める日本代表内での戦いが展開される。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "战斗",
+        "校园",
+        "运动",
+        "青春",
+        "新テニスの王子様 U-17 WORLD CUP 決勝メンバー決定戦",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4728:video",
+      "kind": "video",
+      "title": "转生就是剑 第二季",
+      "summary": "原本作为无名奴隶遭受虐待的黑猫族少女芙兰，遇到拥有智慧的剑，拜他为师，并成为他的装备者。加入冒险者公会的芙兰，在完成多个任务的过程中，逐渐提升声望。为了追求强大的终点「进化」，芙兰不断努力，渴望帮她实现愿望的师父，将下一个目的地定为了港口都市达兹。师父和芙兰在前往该处的途中，发现「浮游岛」，并遇到目标攻陷浮游岛的死灵术师让·杜比。两人接受他的委托，和他一起挑战浮游岛的迷宫，但那里竟然是死灵魔兽蠢蠢欲动的凶恶迷宫！猫耳少女和爱女心切的魔剑的新冒险，即将开始！\r\n\r\n\r\n\r\n[简介原文]\r\n「名無し」の奴隷として虐げられていた黒猫族の少女フランは、「知性を持つ武器」である剣――師匠と出会い、その装備者となった。\r\n城砦都市アレッサの冒険者ギルドに所属したフランは、数々のクエストをこなしながら冒険者として名を上げていく。\r\n強さの果てにある「進化」を目指すフラン。彼女の「願い」を叶えたい師匠は、次なる目的地を港町ダーズと定めた。\r\nその道中、天空に浮かぶ「浮遊島」を発見した師匠とフランは、浮遊島の完全攻略を目指す死霊術師ジャン・ドゥービーと出会う。彼の依頼を受け、ともに浮遊島の迷宮に挑むことになるのだが……。\r\nそこは死霊魔獣が蠢く凶悪な迷宮だった！\r\n猫耳少女と親バカな剣の新たな冒険が始まる!!",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "冒险",
+        "萝莉",
+        "异世界",
+        "搞笑",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 10 集",
+      "scoreText": "6.6"
+    },
+    {
+      "id": "sorani:4728:text",
+      "kind": "text",
+      "title": "转生就是剑 第二季 · 简介",
+      "summary": "原本作为无名奴隶遭受虐待的黑猫族少女芙兰，遇到拥有智慧的剑，拜他为师，并成为他的装备者。加入冒险者公会的芙兰，在完成多个任务的过程中，逐渐提升声望。为了追求强大的终点「进化」，芙兰不断努力，渴望帮她实现愿望的师父，将下一个目的地定为了港口都市达兹。师父和芙兰在前往该处的途中，发现「浮游岛」，并遇到目标攻陷浮游岛的死灵术师让·杜比。两人接受他的委托，和他一起挑战浮游岛的迷宫，但那里竟然是死灵魔兽蠢蠢欲动的凶恶迷宫！猫耳少女和爱女心切的魔剑的新冒险，即将开始！\r\n\r\n\r\n\r\n[简介原文]\r\n「名無し」の奴隷として虐げられていた黒猫族の少女フランは、「知性を持つ武器」である剣――師匠と出会い、その装備者となった。\r\n城砦都市アレッサの冒険者ギルドに所属したフランは、数々のクエストをこなしながら冒険者として名を上げていく。\r\n強さの果てにある「進化」を目指すフラン。彼女の「願い」を叶えたい師匠は、次なる目的地を港町ダーズと定めた。\r\nその道中、天空に浮かぶ「浮遊島」を発見した師匠とフランは、浮遊島の完全攻略を目指す死霊術師ジャン・ドゥービーと出会う。彼の依頼を受け、ともに浮遊島の迷宮に挑むことになるのだが……。\r\nそこは死霊魔獣が蠢く凶悪な迷宮だった！\r\n猫耳少女と親バカな剣の新たな冒険が始まる!!",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "冒险",
+        "萝莉",
+        "异世界",
+        "搞笑",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4769:video",
+      "kind": "video",
+      "title": "世界最强的魔女，就此开始",
+      "summary": "因为觉醒了最弱等级技能，而被家族扫地出门的少女·罗娜。\r\n然而那项技能的真面目，居然是能够浏览这个世界的「攻略网站」的SSS级作弊技能【互联网】！\r\n为了追求自由和平的生活而踏上旅程的「世界最强的魔女」罗娜，她那无厘头的冒险日常，终于动画化！\r\n\r\n\r\n\r\n[简介原文]\r\n最弱クラスのスキルを発現してしまい、追放された少女・ローナ。しかしそのスキルの正体は、この世界の『攻略サイト』を見ることができるＳＳＳランクのチートスキル【インターネット】だった――！\r\n自由で平和な生活を求めて旅する“世界最強の魔女”ローナの、ハチャメチャな冒険の日々がついにアニメ化！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "冒险",
+        "轻小说",
+        "异世界",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "6.2"
+    },
+    {
+      "id": "sorani:4769:text",
+      "kind": "text",
+      "title": "世界最强的魔女，就此开始 · 简介",
+      "summary": "因为觉醒了最弱等级技能，而被家族扫地出门的少女·罗娜。\r\n然而那项技能的真面目，居然是能够浏览这个世界的「攻略网站」的SSS级作弊技能【互联网】！\r\n为了追求自由和平的生活而踏上旅程的「世界最强的魔女」罗娜，她那无厘头的冒险日常，终于动画化！\r\n\r\n\r\n\r\n[简介原文]\r\n最弱クラスのスキルを発現してしまい、追放された少女・ローナ。しかしそのスキルの正体は、この世界の『攻略サイト』を見ることができるＳＳＳランクのチートスキル【インターネット】だった――！\r\n自由で平和な生活を求めて旅する“世界最強の魔女”ローナの、ハチャメチャな冒険の日々がついにアニメ化！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "冒险",
+        "轻小说",
+        "异世界",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4761:video",
+      "kind": "video",
+      "title": "魔法骑士雷阿斯 (2026)",
+      "summary": "狮堂光、龙咲海、凤凰寺风在户外教学来到东京铁塔时，突然被召唤到了异世界「塞费罗」。在那里，三人得知一直守护「塞费罗」和平与秩序的艾梅洛德公主遭人囚禁，世界正陷入危机。为了拯救「塞费罗」，被艾梅洛德公主召唤的三位少女，究竟能否成为传说中的「魔法骑士」，拯救公主与这个世界呢？\r\n\r\n\r\n\r\n[简介原文]\r\n「信じる心が力になる」\r\n社会見学にやってきた東京タワーで突然、異世界「セフィーロ」に招喚された獅堂光・龍咲海・鳳凰寺風。\r\nそこで三人は、「セフィーロ」の平和と秩序を祈りの力で守ってきた姫・エメロードが、捕われの身となり世界に危機が訪れていることを知る。\r\n「セフィーロ」を救うべく、エメロードによって招喚された三人の少女は、果たして伝説の「魔法騎士」となり、姫と世界を救うことが出来るのか！？",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "机战",
+        "魔法",
+        "Magic Knight Rayearth / Mahou Kishi Rayearth",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "6.3"
+    },
+    {
+      "id": "sorani:4761:text",
+      "kind": "text",
+      "title": "魔法骑士雷阿斯 (2026) · 简介",
+      "summary": "狮堂光、龙咲海、凤凰寺风在户外教学来到东京铁塔时，突然被召唤到了异世界「塞费罗」。在那里，三人得知一直守护「塞费罗」和平与秩序的艾梅洛德公主遭人囚禁，世界正陷入危机。为了拯救「塞费罗」，被艾梅洛德公主召唤的三位少女，究竟能否成为传说中的「魔法骑士」，拯救公主与这个世界呢？\r\n\r\n\r\n\r\n[简介原文]\r\n「信じる心が力になる」\r\n社会見学にやってきた東京タワーで突然、異世界「セフィーロ」に招喚された獅堂光・龍咲海・鳳凰寺風。\r\nそこで三人は、「セフィーロ」の平和と秩序を祈りの力で守ってきた姫・エメロードが、捕われの身となり世界に危機が訪れていることを知る。\r\n「セフィーロ」を救うべく、エメロードによって招喚された三人の少女は、果たして伝説の「魔法騎士」となり、姫と世界を救うことが出来るのか！？",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "机战",
+        "魔法",
+        "Magic Knight Rayearth / Mahou Kishi Rayearth",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4773:video",
+      "kind": "video",
+      "title": "佐佐木与文鸟小哔 第二季",
+      "summary": "佐佐木在宠物店买到的，是从异世界转生而来，大名鼎鼎的贤者大人。\r\n「吾名毕耶尔卡洛，乃异界之徒兼星之贤者。」但还是文鸟。佐佐木替这只可爱的宠物取名为「小哔」并一同生活。\r\n贤者大人给予他的是来往异世界的机会与魔法的力量。下班回家之后，他们就尽情享受异世界生活！最后甚至将在现代日本买到的物品带到异世界经商。佐佐木时而异世界赚点钱，时而接受小哔的魔法训练，时而享受美食。在剑与魔法的奇幻世界中，疗愈因为社畜生活而疲惫的身心。\r\n某一天。当佐佐木下班回家的途中遇到所谓的「异能力者」。他用小哔教的魔法从异能战斗中脱困，却也因此被误以为是异能力者，而受到国家机关「超常现象对策局」挖角。\r\n摆脱社畜！摆脱黑心公司！然而，往后似乎也不会过上……安稳的公务员生活……\r\n与一只文鸟的邂逅，替佐佐木的日常生活带来巨大的变化。一段以异世界与现代日本为舞台，异世界奇幻×异能战斗的故事就此揭开序幕\r\n\r\n\r\n\r\n[简介原文]\r\n佐々木がペットショップで購入したのは、異世界から転生してきた高名な賢者様だった。\r\n『我が名はピエルカルロ、異界の徒にして星の賢者』　ただし、文鳥。\r\n佐々木はこの可愛らしいペットに「ピーちゃん」と名付けて生活を共にすることにした。\r\n文鳥賢者様から与えられたのは、異世界に渡る機会と魔法の力。\r\n異世界で商人に扮した佐々木は、日本で仕入れた品物を持ち込んでお金を稼いだり、\r\n自ら経営するレストランで美味しいものを食べたり、ピーちゃんから魔法の訓練を受けたり。\r\n社畜生活でくたびれた心身を、剣と魔法の異世界ファンタジーライフで癒やしていた。\r\nそんなある日のこと。\r\n佐々木は会社の帰り道で「異能力者」なる存在と出会う。\r\n異世界魔法でその場を切り抜けるも、異能力者と間違われて\r\n国の機関「内閣府超常現象対策局」にスカウトされてしまう。\r\n脱、社畜！　脱、ブラック企業！\r\nしかし、今後は安定した公務員生活……という訳にもいかなそうで……。\r\n一羽の文鳥との出会いが、佐々木の日常に大きな変化をもたらす！\r\n異世界と現代日本を舞台に繰り広げられる、\r\n異世界ファンタジー×異能バトルが幕を開ける！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "后宫",
+        "异世界",
+        "轻小说",
+        "萝莉",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "5.8"
+    },
+    {
+      "id": "sorani:4773:text",
+      "kind": "text",
+      "title": "佐佐木与文鸟小哔 第二季 · 简介",
+      "summary": "佐佐木在宠物店买到的，是从异世界转生而来，大名鼎鼎的贤者大人。\r\n「吾名毕耶尔卡洛，乃异界之徒兼星之贤者。」但还是文鸟。佐佐木替这只可爱的宠物取名为「小哔」并一同生活。\r\n贤者大人给予他的是来往异世界的机会与魔法的力量。下班回家之后，他们就尽情享受异世界生活！最后甚至将在现代日本买到的物品带到异世界经商。佐佐木时而异世界赚点钱，时而接受小哔的魔法训练，时而享受美食。在剑与魔法的奇幻世界中，疗愈因为社畜生活而疲惫的身心。\r\n某一天。当佐佐木下班回家的途中遇到所谓的「异能力者」。他用小哔教的魔法从异能战斗中脱困，却也因此被误以为是异能力者，而受到国家机关「超常现象对策局」挖角。\r\n摆脱社畜！摆脱黑心公司！然而，往后似乎也不会过上……安稳的公务员生活……\r\n与一只文鸟的邂逅，替佐佐木的日常生活带来巨大的变化。一段以异世界与现代日本为舞台，异世界奇幻×异能战斗的故事就此揭开序幕\r\n\r\n\r\n\r\n[简介原文]\r\n佐々木がペットショップで購入したのは、異世界から転生してきた高名な賢者様だった。\r\n『我が名はピエルカルロ、異界の徒にして星の賢者』　ただし、文鳥。\r\n佐々木はこの可愛らしいペットに「ピーちゃん」と名付けて生活を共にすることにした。\r\n文鳥賢者様から与えられたのは、異世界に渡る機会と魔法の力。\r\n異世界で商人に扮した佐々木は、日本で仕入れた品物を持ち込んでお金を稼いだり、\r\n自ら経営するレストランで美味しいものを食べたり、ピーちゃんから魔法の訓練を受けたり。\r\n社畜生活でくたびれた心身を、剣と魔法の異世界ファンタジーライフで癒やしていた。\r\nそんなある日のこと。\r\n佐々木は会社の帰り道で「異能力者」なる存在と出会う。\r\n異世界魔法でその場を切り抜けるも、異能力者と間違われて\r\n国の機関「内閣府超常現象対策局」にスカウトされてしまう。\r\n脱、社畜！　脱、ブラック企業！\r\nしかし、今後は安定した公務員生活……という訳にもいかなそうで……。\r\n一羽の文鳥との出会いが、佐々木の日常に大きな変化をもたらす！\r\n異世界と現代日本を舞台に繰り広げられる、\r\n異世界ファンタジー×異能バトルが幕を開ける！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "后宫",
+        "异世界",
+        "轻小说",
+        "萝莉",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4772:video",
+      "kind": "video",
+      "title": "侦探已经死了。 第二季",
+      "summary": "「君、私の助手になってよ」\r\n巻き込まれ体質の少年・君塚君彦は、上空一万メートルを飛ぶ飛行機の中、《世界の敵》と戦う《名探偵》の少女・シエスタの助手となった。それから二人は、三年にもわたって世界中を飛び回り、目も眩むような冒険劇を繰り広げ、そして激闘の果てに――死に別れた。\r\nシエスタの死から一年。一人生き残ってしまった君塚の元に、依頼人を名乗る少女・夏凪渚が現れる。彼女の依頼を受けて再び助手となった君塚は、やがて《名探偵》の死の真相に辿り着いた――。\r\nしかし、その真相に触れて、君塚たちは知っていく。完全無欠の名探偵が犯したミスを。《名探偵》の遺志を継ぐことの真の意味を。\r\n探偵はもう、死んでいる。死の真相も明かされた。\r\nでも、エピローグにはまだ早い",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "恋爱",
+        "悬疑",
+        "轻小说",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "5.6"
+    },
+    {
+      "id": "sorani:4772:text",
+      "kind": "text",
+      "title": "侦探已经死了。 第二季 · 简介",
+      "summary": "「君、私の助手になってよ」\r\n巻き込まれ体質の少年・君塚君彦は、上空一万メートルを飛ぶ飛行機の中、《世界の敵》と戦う《名探偵》の少女・シエスタの助手となった。それから二人は、三年にもわたって世界中を飛び回り、目も眩むような冒険劇を繰り広げ、そして激闘の果てに――死に別れた。\r\nシエスタの死から一年。一人生き残ってしまった君塚の元に、依頼人を名乗る少女・夏凪渚が現れる。彼女の依頼を受けて再び助手となった君塚は、やがて《名探偵》の死の真相に辿り着いた――。\r\nしかし、その真相に触れて、君塚たちは知っていく。完全無欠の名探偵が犯したミスを。《名探偵》の遺志を継ぐことの真の意味を。\r\n探偵はもう、死んでいる。死の真相も明かされた。\r\nでも、エピローグにはまだ早い",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "恋爱",
+        "悬疑",
+        "轻小说",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4765:video",
+      "kind": "video",
+      "title": "弹珠汽水瓶里的千岁同学 第2部分",
+      "summary": "就读县内首屈一指的升学学校——藤志高中的千岁朔。学业、运动、社交能力皆出类拔萃的他，总是众人的焦点，但其实他心中藏着一段未曾向人倾诉的过去。春天转瞬即逝，在交替的季节中，为了追求梦想、追寻心中渴望的景色，这群高中生全力以赴地挥洒仅有一次的「青春」。以福井为舞台，谱写出一片湛蓝、无比眩目且动人的青春故事，再次揭开新一章！\r\n\r\n\r\n\r\n[简介原文]\r\n県内随一の進学校・藤志高校に通う千歳朔。\r\n勉強、運動、コミュ力すべてがハイレベルで、良くも悪くも注目を集める彼には、誰にも打ち明けていない過去があった。\r\n新たな出会いと苦難が舞い込んだ春が終わり、移りゆく季節のなかで、諦められない夢を追って、焦がれ続ける景色を求めて、一度きりの「青」を全力で生きる高校生たちの物語が、再び始まる。\r\n福井を舞台に紡がれる、どこまでも青く、どこまでも眩しい、エモーショナル青春ストーリー！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "搞笑",
+        "校园",
+        "恋爱",
+        "后宫",
+        "青春",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "4.6"
+    },
+    {
+      "id": "sorani:4765:text",
+      "kind": "text",
+      "title": "弹珠汽水瓶里的千岁同学 第2部分 · 简介",
+      "summary": "就读县内首屈一指的升学学校——藤志高中的千岁朔。学业、运动、社交能力皆出类拔萃的他，总是众人的焦点，但其实他心中藏着一段未曾向人倾诉的过去。春天转瞬即逝，在交替的季节中，为了追求梦想、追寻心中渴望的景色，这群高中生全力以赴地挥洒仅有一次的「青春」。以福井为舞台，谱写出一片湛蓝、无比眩目且动人的青春故事，再次揭开新一章！\r\n\r\n\r\n\r\n[简介原文]\r\n県内随一の進学校・藤志高校に通う千歳朔。\r\n勉強、運動、コミュ力すべてがハイレベルで、良くも悪くも注目を集める彼には、誰にも打ち明けていない過去があった。\r\n新たな出会いと苦難が舞い込んだ春が終わり、移りゆく季節のなかで、諦められない夢を追って、焦がれ続ける景色を求めて、一度きりの「青」を全力で生きる高校生たちの物語が、再び始まる。\r\n福井を舞台に紡がれる、どこまでも青く、どこまでも眩しい、エモーショナル青春ストーリー！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "搞笑",
+        "校园",
+        "恋爱",
+        "后宫",
+        "青春",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4763:video",
+      "kind": "video",
+      "title": "被放逐的作弊赋予魔术师享受随心所欲的第二人生。",
+      "summary": "赋予魔术师雷恩突然被公会逐出。他非但没有绝望，反而收回以往施加在同伴装备上的大量强化点数，以冒险者身份开启新生活。聚集在他身边的，尽是身负重创的异类：心灵封闭的天才、失去亲人的战士，自幼被培育成杀手的暗杀者。雷恩都温柔地接纳了他们的过去与伤痕。在这个存在乌兹冲锋枪与黑道，过度依赖科技还会削弱魔力的幻想世界中。面对凶恶魔物与黑帮的阴谋，失意者们凭魔力与信念战斗，正式展开破天荒的第二人生！\r\n\r\n\r\n\r\n[简介原文]\r\n強化付与魔術師のレインは、ある日突然ギルドを追放される。だが彼は絶望するどころか、「今なら何でもできる！」と、これまでギルドメンバーの装備に付与した大量の強化ポイントを回収し、冒険者として新たな道を歩き始める。\r\n彼のもとに集まるのは、仲間を皆殺しにされ心を閉ざした天才冒険者、家族を奪われた戦士、人殺しとして育てられた暗殺者――誰もが、簡単には消えない傷を抱えた者ばかり。それでもレインは、過去も傷も否定せず、まっすぐに明るく受け入れていく。\r\n舞台となるのは、ウージー短機関銃やパチンコ、ヤクザまで存在する異色のファンタジー世界。しかしこの世界では、便利な科学技術に頼るほど魔力が落ち、冒険者は弱くなってしまう。\r\n知性を持つ凶悪なモンスターが跋扈し、裏社会ではアウトローたちが欲望と野心を剥き出しにしながら、謀略と策略を張り巡らせる。理想も正義も簡単に踏み潰される世界で、冒険者たちは己の魔力と信念だけを武器に戦い抜く。\r\nこれは、居場所を失った者たちが、自分の生き方を掴み取っていく物語。レインとその仲間たちの、破天荒で気ままなセカンドライフが、今始まる――!!",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "搞笑",
+        "战斗",
+        "冒险",
+        "后宫",
+        "异世界",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "7"
+    },
+    {
+      "id": "sorani:4763:text",
+      "kind": "text",
+      "title": "被放逐的作弊赋予魔术师享受随心所欲的第二人生。 · 简介",
+      "summary": "赋予魔术师雷恩突然被公会逐出。他非但没有绝望，反而收回以往施加在同伴装备上的大量强化点数，以冒险者身份开启新生活。聚集在他身边的，尽是身负重创的异类：心灵封闭的天才、失去亲人的战士，自幼被培育成杀手的暗杀者。雷恩都温柔地接纳了他们的过去与伤痕。在这个存在乌兹冲锋枪与黑道，过度依赖科技还会削弱魔力的幻想世界中。面对凶恶魔物与黑帮的阴谋，失意者们凭魔力与信念战斗，正式展开破天荒的第二人生！\r\n\r\n\r\n\r\n[简介原文]\r\n強化付与魔術師のレインは、ある日突然ギルドを追放される。だが彼は絶望するどころか、「今なら何でもできる！」と、これまでギルドメンバーの装備に付与した大量の強化ポイントを回収し、冒険者として新たな道を歩き始める。\r\n彼のもとに集まるのは、仲間を皆殺しにされ心を閉ざした天才冒険者、家族を奪われた戦士、人殺しとして育てられた暗殺者――誰もが、簡単には消えない傷を抱えた者ばかり。それでもレインは、過去も傷も否定せず、まっすぐに明るく受け入れていく。\r\n舞台となるのは、ウージー短機関銃やパチンコ、ヤクザまで存在する異色のファンタジー世界。しかしこの世界では、便利な科学技術に頼るほど魔力が落ち、冒険者は弱くなってしまう。\r\n知性を持つ凶悪なモンスターが跋扈し、裏社会ではアウトローたちが欲望と野心を剥き出しにしながら、謀略と策略を張り巡らせる。理想も正義も簡単に踏み潰される世界で、冒険者たちは己の魔力と信念だけを武器に戦い抜く。\r\nこれは、居場所を失った者たちが、自分の生き方を掴み取っていく物語。レインとその仲間たちの、破天荒で気ままなセカンドライフが、今始まる――!!",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "搞笑",
+        "战斗",
+        "冒险",
+        "后宫",
+        "异世界",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4787:video",
+      "kind": "video",
+      "title": "暗机 DARK MACHINE",
+      "summary": "在全球拥有超高人气的电子竞技游戏「DARK MACHINE」，不仅让人们为之疯狂，更改变了日本的经济体系。被日本唯一「DARK MACHINE」经济特区的城市——黄金谷。这座城市顶点的，是继承「DARK MACHINE」最强玩家的第七代『千鬼』——亚吉玛，黄金谷的实质统治者。主角海里将已故祖父「去找千鬼」的遗言铭记于心，来到黄金谷，却偶然遇见了遭亚吉玛手下「阿流堕美瑠」追捕的少女露德菈。受露德菈牵连成为「DARK MACHINE」玩家的海里，在激战中逐渐展现出自身天赋。海里与『千鬼』正面交锋，以登上「DARK MACHINE」顶点为目标的战斗，正式揭幕。\r\n\r\n\r\n\r\n[简介原文]\r\n世界的に圧倒的な人気を誇るeスポーツ「ダークマシン」は人々を熱狂させ、日本の経済体系までも変革していた。\r\n日本で唯一、「ダークマシン」経済特区に指定されている街・ゴールデンバレー。その頂点に君臨するのが、「ダークマシン」最強プレイヤーの称号『千鬼』を襲名している7代目『千鬼』のアジマだった。\r\nアジマは「ダークマシン」によってゴールデンバレーを実質的支配する存在となっていた。主人公のカイリは、亡き祖父の遺言「千鬼を探せ」を胸にゴールデンバレーを訪れたところ、偶然アジマ配下の「阿流堕美瑠」に追われる少女「ルドラ」と出会う。\r\nルドラに巻き込まれる形で「ダークマシン」プレイヤーとなったカイリは、度重なる激戦の末、徐々にその才能を開花させていく。カイリは『千鬼』と対峙し、運命を切り開けるのかー。\r\n「ダークマシン」の頂点を目指すカイリの戦いが今、始まる。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "战斗",
+        "机战",
+        "科幻",
+        "Dark Machine The Animation",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 8 集",
+      "scoreText": "6.9"
+    },
+    {
+      "id": "sorani:4787:text",
+      "kind": "text",
+      "title": "暗机 DARK MACHINE · 简介",
+      "summary": "在全球拥有超高人气的电子竞技游戏「DARK MACHINE」，不仅让人们为之疯狂，更改变了日本的经济体系。被日本唯一「DARK MACHINE」经济特区的城市——黄金谷。这座城市顶点的，是继承「DARK MACHINE」最强玩家的第七代『千鬼』——亚吉玛，黄金谷的实质统治者。主角海里将已故祖父「去找千鬼」的遗言铭记于心，来到黄金谷，却偶然遇见了遭亚吉玛手下「阿流堕美瑠」追捕的少女露德菈。受露德菈牵连成为「DARK MACHINE」玩家的海里，在激战中逐渐展现出自身天赋。海里与『千鬼』正面交锋，以登上「DARK MACHINE」顶点为目标的战斗，正式揭幕。\r\n\r\n\r\n\r\n[简介原文]\r\n世界的に圧倒的な人気を誇るeスポーツ「ダークマシン」は人々を熱狂させ、日本の経済体系までも変革していた。\r\n日本で唯一、「ダークマシン」経済特区に指定されている街・ゴールデンバレー。その頂点に君臨するのが、「ダークマシン」最強プレイヤーの称号『千鬼』を襲名している7代目『千鬼』のアジマだった。\r\nアジマは「ダークマシン」によってゴールデンバレーを実質的支配する存在となっていた。主人公のカイリは、亡き祖父の遺言「千鬼を探せ」を胸にゴールデンバレーを訪れたところ、偶然アジマ配下の「阿流堕美瑠」に追われる少女「ルドラ」と出会う。\r\nルドラに巻き込まれる形で「ダークマシン」プレイヤーとなったカイリは、度重なる激戦の末、徐々にその才能を開花させていく。カイリは『千鬼』と対峙し、運命を切り開けるのかー。\r\n「ダークマシン」の頂点を目指すカイリの戦いが今、始まる。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "战斗",
+        "机战",
+        "科幻",
+        "Dark Machine The Animation",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4766:video",
+      "kind": "video",
+      "title": "战斗之魂[Re] 绝界之空",
+      "summary": "庆凤三年，日之本卫户，被后世称为「幕末」的动荡不安的时代。仅限武士参与，赌上性命的决斗「Eternal」。以及在平民之间逐渐兴起，相对和平的一般对战「Standard Battle」。在两个灵魂交织之际，历史随之转动……\r\n\r\n\r\n\r\n[简介原文]\r\n慶鳳三年、日の本衛戸、後に幕末と呼ばれる嵐の時代\r\n\r\n武士のみに許された、命を懸けたエターナルと呼ばれる決闘(バトル)\r\nそして、民衆の間に命のやり取りがないスタンダードバトルが広まりつつあった\r\n二つの魂が交わり、歴史が動く――",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "Battle Spirits [Re] ZEKKAI NO KU / 战魂王重生之绝界天空",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "4.9"
+    },
+    {
+      "id": "sorani:4766:text",
+      "kind": "text",
+      "title": "战斗之魂[Re] 绝界之空 · 简介",
+      "summary": "庆凤三年，日之本卫户，被后世称为「幕末」的动荡不安的时代。仅限武士参与，赌上性命的决斗「Eternal」。以及在平民之间逐渐兴起，相对和平的一般对战「Standard Battle」。在两个灵魂交织之际，历史随之转动……\r\n\r\n\r\n\r\n[简介原文]\r\n慶鳳三年、日の本衛戸、後に幕末と呼ばれる嵐の時代\r\n\r\n武士のみに許された、命を懸けたエターナルと呼ばれる決闘(バトル)\r\nそして、民衆の間に命のやり取りがないスタンダードバトルが広まりつつあった\r\n二つの魂が交わり、歴史が動く――",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "Battle Spirits [Re] ZEKKAI NO KU / 战魂王重生之绝界天空",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4737:video",
+      "kind": "video",
+      "title": "幻想水浒传",
+      "summary": "「曾以为只要拥有那份力量，就能守护一切。」隶属于海兰德王国少年兵部队的少年主角——骊龙，以及他的挚友乔伊。两人曾仰望着同一片星空，也相信着同一个未来。只要这场战争结束，那段熟悉日常一定会再次回到他们身边。然而，这份心愿终究未能实现，两人被卷入由战火的命运漩涡中。无能为力的少年们，获得了无比强大的力量。在108颗星辰格外耀眼的夜空下，他们将无解疑问深藏于心，并依循着各自信念，踏出属于自己的道路。\r\n\r\n\r\n\r\n[简介原文]\r\n「その強さがあれば、すべてを守れると思った。」\r\nデュナン地方北東部に存在し、強力な軍事力を保有するハイランド王国。\r\nその少年兵部隊に所属する少年──主人公・リリュウと親友のジョウイ。\r\n2人は同じ星空を見上げ、同じテントで眠り、同じ未来を信じていた。\r\nこの戦いが終われば、夜が明ければ、またあの日常が戻ってくる。\r\nその思いも虚しく、2人は戦火に導かれた宿命の渦へと飲み込まれていく。\r\n無力な少年たちが手に入れた強大な力。\r\n108 の星が一際輝く夜空の下で、答えの無き問いを胸の内に抱えながら、\r\n少年達は、自らの信念のもとに歩み始める──",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "Gensou Suikoden / Suikoden: The Anime",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "5.4"
+    },
+    {
+      "id": "sorani:4737:text",
+      "kind": "text",
+      "title": "幻想水浒传 · 简介",
+      "summary": "「曾以为只要拥有那份力量，就能守护一切。」隶属于海兰德王国少年兵部队的少年主角——骊龙，以及他的挚友乔伊。两人曾仰望着同一片星空，也相信着同一个未来。只要这场战争结束，那段熟悉日常一定会再次回到他们身边。然而，这份心愿终究未能实现，两人被卷入由战火的命运漩涡中。无能为力的少年们，获得了无比强大的力量。在108颗星辰格外耀眼的夜空下，他们将无解疑问深藏于心，并依循着各自信念，踏出属于自己的道路。\r\n\r\n\r\n\r\n[简介原文]\r\n「その強さがあれば、すべてを守れると思った。」\r\nデュナン地方北東部に存在し、強力な軍事力を保有するハイランド王国。\r\nその少年兵部隊に所属する少年──主人公・リリュウと親友のジョウイ。\r\n2人は同じ星空を見上げ、同じテントで眠り、同じ未来を信じていた。\r\nこの戦いが終われば、夜が明ければ、またあの日常が戻ってくる。\r\nその思いも虚しく、2人は戦火に導かれた宿命の渦へと飲み込まれていく。\r\n無力な少年たちが手に入れた強大な力。\r\n108 の星が一際輝く夜空の下で、答えの無き問いを胸の内に抱えながら、\r\n少年達は、自らの信念のもとに歩み始める──",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "Gensou Suikoden / Suikoden: The Anime",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4762:video",
+      "kind": "video",
+      "title": "超巡！超条前辈",
+      "summary": "超能力巡查x怪力新人警官。无法预测的超能力警察喜剧！？擅长使用读唇术、千里眼、心灵感应等各种超能力进行犯罪搜查的专家「超条巡」，遇上因为拥有怪力而有着大猩猩之称的柔道高手新人警官「一本木直」。这对最强（？）搭档，今天也会守护珍宿的和平！\r\n\r\n\r\n\r\n[简介原文]\r\n最強（？）バディが平和を守る！超能力ポリスコメディ!!\r\n読心術や千里眼、テレパシーといったありとあらゆる超能力を駆使する犯罪捜査のスペシャリスト「超条巡」\r\n柔道の有段者でその怪力からゴリラの異名をもつ新米警官「一本木直」\r\n最強(？)バディは今日も珍宿の平和を守る",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "搞笑",
+        "战斗",
+        "日常",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "5.9"
+    },
+    {
+      "id": "sorani:4762:text",
+      "kind": "text",
+      "title": "超巡！超条前辈 · 简介",
+      "summary": "超能力巡查x怪力新人警官。无法预测的超能力警察喜剧！？擅长使用读唇术、千里眼、心灵感应等各种超能力进行犯罪搜查的专家「超条巡」，遇上因为拥有怪力而有着大猩猩之称的柔道高手新人警官「一本木直」。这对最强（？）搭档，今天也会守护珍宿的和平！\r\n\r\n\r\n\r\n[简介原文]\r\n最強（？）バディが平和を守る！超能力ポリスコメディ!!\r\n読心術や千里眼、テレパシーといったありとあらゆる超能力を駆使する犯罪捜査のスペシャリスト「超条巡」\r\n柔道の有段者でその怪力からゴリラの異名をもつ新米警官「一本木直」\r\n最強(？)バディは今日も珍宿の平和を守る",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "搞笑",
+        "战斗",
+        "日常",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4767:video",
+      "kind": "video",
+      "title": "冷淡的佐藤同学只对我撒娇",
+      "summary": "班上的高岭之花・佐藤小春，没有人能够成功看到她的笑容，因此被称为「冷淡的佐藤同学」。然而某一天，同班的押尾飒太在老家经营的咖啡厅里，看到了佐藤同学的身影──她为了拍甜点的照片而努力奋战，甚至显得毫不设防！？实际上既内向又笨拙的佐藤，加上喜欢着佐藤的押尾，两个人的距离在甜点和相机等话题的影响下，正一步步地接近中。让人无比焦急，又让人无比微笑。这场世界上最甜蜜的双向单恋，相信一定也会让你融化──\r\n\r\n\r\n\r\n[简介原文]\r\nクラス中の高嶺の花、佐藤こはる。誰にも笑顔を見せない、通称“塩対応の佐藤さん”。\r\nでもある日、同じクラスの押尾颯太が、実家が営むカフェで見た佐藤さんの姿は……スイーツの写真を撮るため奮闘する、隙だらけの姿で!?\r\n本当は人見知りで不器用なだけの佐藤さんと、そんな佐藤さんのことが好きな押尾君。二人の距離は、スイーツとカメラをきっかけに、少しずつ縮まっていく。\r\nもどかしくて、愛おしい。世界で一番甘い両片想いに、きっとあなたもとろけてしまう――。\r\n不器用な二人が織りなす“甘くてしょっぱい”青春ラブコメディ！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "搞笑",
+        "恋爱",
+        "校园",
+        "Shiotaiou no Satou-san ga Ore ni dake Amai",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "5.5"
+    },
+    {
+      "id": "sorani:4767:text",
+      "kind": "text",
+      "title": "冷淡的佐藤同学只对我撒娇 · 简介",
+      "summary": "班上的高岭之花・佐藤小春，没有人能够成功看到她的笑容，因此被称为「冷淡的佐藤同学」。然而某一天，同班的押尾飒太在老家经营的咖啡厅里，看到了佐藤同学的身影──她为了拍甜点的照片而努力奋战，甚至显得毫不设防！？实际上既内向又笨拙的佐藤，加上喜欢着佐藤的押尾，两个人的距离在甜点和相机等话题的影响下，正一步步地接近中。让人无比焦急，又让人无比微笑。这场世界上最甜蜜的双向单恋，相信一定也会让你融化──\r\n\r\n\r\n\r\n[简介原文]\r\nクラス中の高嶺の花、佐藤こはる。誰にも笑顔を見せない、通称“塩対応の佐藤さん”。\r\nでもある日、同じクラスの押尾颯太が、実家が営むカフェで見た佐藤さんの姿は……スイーツの写真を撮るため奮闘する、隙だらけの姿で!?\r\n本当は人見知りで不器用なだけの佐藤さんと、そんな佐藤さんのことが好きな押尾君。二人の距離は、スイーツとカメラをきっかけに、少しずつ縮まっていく。\r\nもどかしくて、愛おしい。世界で一番甘い両片想いに、きっとあなたもとろけてしまう――。\r\n不器用な二人が織りなす“甘くてしょっぱい”青春ラブコメディ！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "搞笑",
+        "恋爱",
+        "校园",
+        "Shiotaiou no Satou-san ga Ore ni dake Amai",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4770:video",
+      "kind": "video",
+      "title": "乱世千金倪亚‧利斯顿转生为娇弱千金的弑神武人华丽无双录",
+      "summary": "「既然人难免一死，我宁可死在战斗中。」\r\n过去曾有个达成弑神伟业的大英雄。强大过头的她在临死之际，仍梦想着能遇见杀得了自己的强大对手──\r\n想不到在死亡的另一端等待着她的，竟是转生成为娇弱贵族千金的崭新人生！？\r\n她在未来的世界成为有着美丽容貌，身体却过于孱弱的千金小姐倪亚‧利斯顿，获得第二人生后，仍追求与强者的邂逅，愉悦地投身于接连不断的战场之中！\r\n\r\n\r\n\r\n[简介原文]\r\n「どうせなら、戦って死にたかった」\r\nかつて神殺しをも成し遂げた大英雄は、死の間際、自分を殺せるほど強い相手と出会うことを夢に見る。だが、待ち受けていたのは病弱な貴族令嬢への転生だった！？\r\n美しくも病弱な令嬢ニア・リストンとなった彼女は、第二の人生でも強者を求めて楽しく戦いに身を投じてゆく！さらに、魔法映像（マジックビジョン）のタレント活動でも学院生活でも大暴れ！？\r\nこれは、いずれ「凶乱令嬢」と呼ばれる最強お嬢様の華麗なる戦いの記録。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "轻小说",
+        "异世界",
+        "萝莉",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "6.7"
+    },
+    {
+      "id": "sorani:4770:text",
+      "kind": "text",
+      "title": "乱世千金倪亚‧利斯顿转生为娇弱千金的弑神武人华丽无双录 · 简介",
+      "summary": "「既然人难免一死，我宁可死在战斗中。」\r\n过去曾有个达成弑神伟业的大英雄。强大过头的她在临死之际，仍梦想着能遇见杀得了自己的强大对手──\r\n想不到在死亡的另一端等待着她的，竟是转生成为娇弱贵族千金的崭新人生！？\r\n她在未来的世界成为有着美丽容貌，身体却过于孱弱的千金小姐倪亚‧利斯顿，获得第二人生后，仍追求与强者的邂逅，愉悦地投身于接连不断的战场之中！\r\n\r\n\r\n\r\n[简介原文]\r\n「どうせなら、戦って死にたかった」\r\nかつて神殺しをも成し遂げた大英雄は、死の間際、自分を殺せるほど強い相手と出会うことを夢に見る。だが、待ち受けていたのは病弱な貴族令嬢への転生だった！？\r\n美しくも病弱な令嬢ニア・リストンとなった彼女は、第二の人生でも強者を求めて楽しく戦いに身を投じてゆく！さらに、魔法映像（マジックビジョン）のタレント活動でも学院生活でも大暴れ！？\r\nこれは、いずれ「凶乱令嬢」と呼ばれる最強お嬢様の華麗なる戦いの記録。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "轻小说",
+        "异世界",
+        "萝莉",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4760:video",
+      "kind": "video",
+      "title": "魔法少女育成计划 restart",
+      "summary": "在这个世界上存在着一个不为人知的「魔法之国」，以及被选上并授予固有之力的魔法少女们。会使用「让料理变得美味」魔法的蓓蒂卡和各具特色的16位陌生魔法少女们，一起被迫参加神秘的虚拟游戏。那游戏本来是为了增强魔法少女的能力，且理应是安全的训练。然而那简直可以说是禁忌的考验，是被设计好的恶梦的开端。全新的「魔法少女育成计划」即将再次开始。\r\n\r\n\r\n\r\n[简介原文]\r\nこの世界に人知れず存在する「魔法の国」に選ばれ、固有の力を授かった魔法少女たち。「料理を美味しくする」魔法を使うペチカは、個性豊かな見知らぬ16人の魔法少女達と共に謎の仮想ゲームへ強制参加させられる。それは魔法少女の能力向上の安全な訓練のはずだった。だがそれは禁断の試練ともいえる仕組まれた悪夢のはじまり。新たな「魔法少女育成計画」の再始動であった。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "悬疑",
+        "百合",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "6.4"
+    },
+    {
+      "id": "sorani:4760:text",
+      "kind": "text",
+      "title": "魔法少女育成计划 restart · 简介",
+      "summary": "在这个世界上存在着一个不为人知的「魔法之国」，以及被选上并授予固有之力的魔法少女们。会使用「让料理变得美味」魔法的蓓蒂卡和各具特色的16位陌生魔法少女们，一起被迫参加神秘的虚拟游戏。那游戏本来是为了增强魔法少女的能力，且理应是安全的训练。然而那简直可以说是禁忌的考验，是被设计好的恶梦的开端。全新的「魔法少女育成计划」即将再次开始。\r\n\r\n\r\n\r\n[简介原文]\r\nこの世界に人知れず存在する「魔法の国」に選ばれ、固有の力を授かった魔法少女たち。「料理を美味しくする」魔法を使うペチカは、個性豊かな見知らぬ16人の魔法少女達と共に謎の仮想ゲームへ強制参加させられる。それは魔法少女の能力向上の安全な訓練のはずだった。だがそれは禁断の試練ともいえる仕組まれた悪夢のはじまり。新たな「魔法少女育成計画」の再始動であった。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "悬疑",
+        "百合",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4768:video",
+      "kind": "video",
+      "title": "你好，我是受心上人所托来做恋爱药的魔女。",
+      "summary": "シリーズ累計100万部突破。\r\n“失恋”から始まる、少し不器用で切ない恋物語。\r\n\r\n「惚れ薬を作ってほしい」\r\n\r\n湖に住む魔女ロゼは、密かに想いを寄せていた騎士ハリージュから、その一言を告げられる。\r\n彼が想っているのは、自分ではない誰か――その現実に、ロゼは失恋する。\r\n\r\nそれでも彼の依頼を断れず、惚れ薬が完成するまでの間だけでも\r\n一緒にいられたらと、切ない想いを胸に日々を重ねていくロゼ。\r\n叶わぬ恋だとわかっていても、想いは消せない。\r\n\r\nこれは、不器用な引きこもり魔女×世話焼きな生真面目騎士。\r\n惚れ薬をきっかけに紡がれる、切ない恋物語。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "恋爱",
+        "轻小说",
+        "异世界",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "6.3"
+    },
+    {
+      "id": "sorani:4768:text",
+      "kind": "text",
+      "title": "你好，我是受心上人所托来做恋爱药的魔女。 · 简介",
+      "summary": "シリーズ累計100万部突破。\r\n“失恋”から始まる、少し不器用で切ない恋物語。\r\n\r\n「惚れ薬を作ってほしい」\r\n\r\n湖に住む魔女ロゼは、密かに想いを寄せていた騎士ハリージュから、その一言を告げられる。\r\n彼が想っているのは、自分ではない誰か――その現実に、ロゼは失恋する。\r\n\r\nそれでも彼の依頼を断れず、惚れ薬が完成するまでの間だけでも\r\n一緒にいられたらと、切ない想いを胸に日々を重ねていくロゼ。\r\n叶わぬ恋だとわかっていても、想いは消せない。\r\n\r\nこれは、不器用な引きこもり魔女×世話焼きな生真面目騎士。\r\n惚れ薬をきっかけに紡がれる、切ない恋物語。",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "恋爱",
+        "轻小说",
+        "异世界",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4759:video",
+      "kind": "video",
+      "title": "转生哥布林有问题吗？",
+      "summary": "备受下属信赖的上班族八神彰，为保护冲向车道的孩子而丧命。不料他竟转生成了异种族「哥布林」。哥布林的寿命本该仅有短短7天，但凭借转生时获得的技能【人类80年】，他陆续继承了先行离世的哥布林们留下的技能。随后，魔族、精灵甚至巨龙等强者纷纷聚集到八神身边…… 由「哥布林」掀起的最强无双幻想故事，在此揭开序幕！\r\n\r\n\r\n\r\n[简介原文]\r\n部下からの信頼が厚いサラリーマン・八神彰は車道に飛び出した子供を庇って絶命した…はずだったが、最弱の種族 “ゴブリン”に転生していた。ゴブリンの寿命はわずか7日。しかし、転生時に与えられたスキル【人間80年】によって、先立っていくゴブリンから数々のスキルを受け継いでいく。\r\nそんなアキラのもとへ魔族やエルフ、更にはドラゴンなども集まってきて…\r\n最弱種族“ゴブリン”が巻き起こす最強無双ファンタジー、ここに開幕！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "后宫",
+        "异世界",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "5.2"
+    },
+    {
+      "id": "sorani:4759:text",
+      "kind": "text",
+      "title": "转生哥布林有问题吗？ · 简介",
+      "summary": "备受下属信赖的上班族八神彰，为保护冲向车道的孩子而丧命。不料他竟转生成了异种族「哥布林」。哥布林的寿命本该仅有短短7天，但凭借转生时获得的技能【人类80年】，他陆续继承了先行离世的哥布林们留下的技能。随后，魔族、精灵甚至巨龙等强者纷纷聚集到八神身边…… 由「哥布林」掀起的最强无双幻想故事，在此揭开序幕！\r\n\r\n\r\n\r\n[简介原文]\r\n部下からの信頼が厚いサラリーマン・八神彰は車道に飛び出した子供を庇って絶命した…はずだったが、最弱の種族 “ゴブリン”に転生していた。ゴブリンの寿命はわずか7日。しかし、転生時に与えられたスキル【人間80年】によって、先立っていくゴブリンから数々のスキルを受け継いでいく。\r\nそんなアキラのもとへ魔族やエルフ、更にはドラゴンなども集まってきて…\r\n最弱種族“ゴブリン”が巻き起こす最強無双ファンタジー、ここに開幕！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "战斗",
+        "后宫",
+        "异世界",
+        "日本",
+        "2026年"
+      ]
+    },
+    {
+      "id": "sorani:4764:video",
+      "kind": "video",
+      "title": "黑暗召唤师在地下恋爱中",
+      "summary": "クソ真面目な神官・ロニのパーティーに新しく加入してきたのは、\r\n悪魔の力を使う美しきダークサモナーの。\r\n\r\n聖と邪、人間と亜人。\r\n反発しあい犬猿の仲にあると思われた2人だったが、\r\nパーティー加入初日に朝チュンしてしまい…！？\r\n\r\n秘密の関係を抱えたまま、クセの強いパーティーメンバーと、\r\n召喚悪魔インプたちと共に旅は続く！\r\n\r\n背徳とときめきが交錯する。\r\n\r\n亜人女子×神官男子の\r\nファンタジー・ケンカップルラブコメ、開幕！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "恋爱",
+        "后宫",
+        "搞笑",
+        "异世界",
+        "肉番",
+        "日本",
+        "2026年"
+      ],
+      "durationText": "共 9 集",
+      "scoreText": "6.3"
+    },
+    {
+      "id": "sorani:4764:text",
+      "kind": "text",
+      "title": "黑暗召唤师在地下恋爱中 · 简介",
+      "summary": "クソ真面目な神官・ロニのパーティーに新しく加入してきたのは、\r\n悪魔の力を使う美しきダークサモナーの。\r\n\r\n聖と邪、人間と亜人。\r\n反発しあい犬猿の仲にあると思われた2人だったが、\r\nパーティー加入初日に朝チュンしてしまい…！？\r\n\r\n秘密の関係を抱えたまま、クセの強いパーティーメンバーと、\r\n召喚悪魔インプたちと共に旅は続く！\r\n\r\n背徳とときめきが交錯する。\r\n\r\n亜人女子×神官男子の\r\nファンタジー・ケンカップルラブコメ、開幕！",
+      "sourceID": "sorani",
+      "sourceName": "青空",
+      "tags": [
+        "奇幻",
+        "恋爱",
+        "后宫",
+        "搞笑",
+        "异世界",
+        "肉番",
+        "日本",
+        "2026年"
+      ]
+    }
+  ],
+  "skipped": []
+}

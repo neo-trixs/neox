@@ -1939,12 +1939,9 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
     @State private var showAppLogin = false
     @State private var showSettings = false
     @State private var settingsCoverID = UUID()
-    @State var tab: DYTab = {
-        let e = ProcessInfo.processInfo.environment
-        if e["DOUDUO_STARTLIVE"] == "1" { return .live }
-        if e["DOUDUO_STARTFOLLOW"] == "1" { return .follow }
-        return .recommend
-    }()
+    /// 首页只展示推荐（2026-12 用户裁决）：关注/直播页签已下线，
+    /// 旧的 DOUDUO_STARTLIVE / DOUDUO_STARTFOLLOW 调试开关一并失效。
+    @State var tab: DYTab = .recommend
     @StateObject private var live = DYLiveModel()
     /// 从推荐流点进的直播间：退出直播间就回推荐原位（不留在直播频道）
     @State private var liveFromFeed = false
@@ -2030,14 +2027,9 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             }
         }
         .overlay {
-            if railMode, !(tab == .live && (live.clean || live.entered)), !commentsOpen {
-                if tab == .live, layoutAModuleAnchor.active, feedHost.width > 1 {
-                    layoutAModuleButton.modifier(DYRailInputLock())
-                } else if tab == .live, !live.entered {
-                    rootActionRail(DYFeedRailEntry(id: "live-channel", tab: .live, actions: AnyView(liveChannelActions)), selector: true)
-                } else {
-                    rootActionRail(nil, selector: true)
-                }
+            if railMode, !commentsOpen, tab == .recommend {
+                // 首页只展示推荐：右侧功能栏只在推荐页出现（关注/直播页签已下线）。
+                rootActionRail(nil, selector: true)
             }
         }
         // 放在全部菜单栏 overlay 之后，确保发送键视觉和触摸层级都在最前。
@@ -2184,10 +2176,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 feed.items = [item]; currentID = item.id; scrollID = item.id
                 focusCurrent()
             }
-            let env0 = ProcessInfo.processInfo.environment
-            if let d = env0["DOUDUO_LIVEDELAY"], let sec = Double(d) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + sec) { tab = .live }
-            }
+            // DOUDUO_LIVEDELAY 自动跳直播已移除：首页只展示推荐。
             let env = ProcessInfo.processInfo.environment
             if let o = env["DOUDUO_OPEN"] {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
@@ -2209,7 +2198,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 try? await Task.sleep(nanoseconds: 6_000_000_000)
                 if feed.items.count > 1 { withAnimation { currentID = feed.items[1].id } }
             }
-            if env["WUWEI_DEBUG_DOUYIN_LIVE"] == "1" { tab = .live }
+            // WUWEI_DEBUG_DOUYIN_LIVE 自动跳直播已移除：首页只展示推荐。
             if env["WUWEI_DEBUG_DOUYIN_COMMENTS"] == "1" {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 showComments = true
@@ -2473,6 +2462,9 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                                DYLiveModel.log("DDLIVE swipe-back dx=\(Int(dx))")
                                selectTab(.recommend)
                            })
+            } else if tab == .mango {
+                DYMangoTab()
+                    .environment(\.dyMangoActive, tab == .mango && web == nil && !overlayOpen)
             } else if tab == .follow {
                 DYFollowFeed(bridge: bridge, insets: insets, active: tab == .follow && web == nil && !overlayOpen,
                              onAuthor: { a in authorTarget = a.author },
@@ -2568,7 +2560,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
     private func topBarRow(spacing: CGFloat, hPad: CGFloat) -> some View {
         // 触摸区左右各扩 hPad、上下各扩 14（图标与字号不动）
         HStack(spacing: spacing) {
-            ForEach(DYTab.allCases, id: \.self) { t in
+            ForEach(DYTab.visibleChannels, id: \.self) { t in
                 Button { tapChannel(t, switchTab: selectTab) } label: {
                     VStack(spacing: 3) {
                         Text(t.title)
@@ -2586,7 +2578,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("douyin.channel.\(t == .follow ? "follow" : t == .recommend ? "recommend" : "live")")
+                .accessibilityIdentifier("douyin.channel.\(t.accessibilitySlug)")
                 .accessibilityValue(t == .recommend && refreshing ? "正在刷新" : tab == t ? "已选择" : "")
             }
             // 「信息」：带字的入口，跟 tab 同款字体；未读红点独立显示
@@ -2815,7 +2807,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                      attachmentAnchor: .point(opensUpward ? .top : (edge == .trailing ? .leading : .trailing)),
                      arrowEdge: opensUpward ? .bottom : (edge == .trailing ? .trailing : .leading)) {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(DYTab.allCases, id: \.self) { target in
+                    ForEach(DYTab.visibleChannels, id: \.self) { target in
                         minimalMenuRow(target == .recommend && tab == .recommend ? "刷新推荐" : target.title,
                                        target == .recommend && tab == .recommend ? "arrow.clockwise" : target.symbol,
                                        selected: tab == target, id: "douyin.module.item.\(target)") {
@@ -3090,12 +3082,18 @@ enum DDAppVersion {
     }
 }
 
-enum DYTab: CaseIterable { case follow, recommend, live
+enum DYTab: CaseIterable { case follow, recommend, live, mango
+    /// 首页可见页签（2026-12 用户裁决）：关注 / 直播下线，只留「推荐」，并新增「瓜果」。
+    /// follow / live 的 case 保留 —— 关注流与直播间的取数、播放逻辑仍被其它入口复用，
+    /// 删 case 会连带改一大片；这里只收敛「首页可见的入口」。
+    static let visibleChannels: [DYTab] = [.recommend, .mango]
+
     var symbol: String {
         switch self {
         case .follow: "heart.fill"
         case .recommend: "play.rectangle"
         case .live: "dot.radiowaves.left.and.right"
+        case .mango: "sun.max.fill"
         }
     }
 
@@ -3104,6 +3102,17 @@ enum DYTab: CaseIterable { case follow, recommend, live
         case .follow: "关注"
         case .recommend: "推荐"
         case .live: "直播"
+        case .mango: "瓜果"
+        }
+    }
+
+    /// 页签无障碍 id 用（不能再用三元表达式，否则 mango 会落成 live）。
+    var accessibilitySlug: String {
+        switch self {
+        case .follow: "follow"
+        case .recommend: "recommend"
+        case .live: "live"
+        case .mango: "mango"
         }
     }
 }
@@ -3334,12 +3343,9 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
     @State private var showAppLogin = false
     @State private var showSettings = false
     @State private var settingsCoverID = UUID()
-    @State var tab: DYTab = {
-        let e = ProcessInfo.processInfo.environment
-        if e["DOUDUO_STARTLIVE"] == "1" { return .live }
-        if e["DOUDUO_STARTFOLLOW"] == "1" { return .follow }
-        return .recommend
-    }()
+    /// 首页只展示推荐（2026-12 用户裁决）：关注/直播页签已下线，
+    /// 旧的 DOUDUO_STARTLIVE / DOUDUO_STARTFOLLOW 调试开关一并失效。
+    @State var tab: DYTab = .recommend
     @StateObject private var live = DYLiveModel()
     /// 从推荐流点进的直播间：退出直播间就回推荐原位（不留在直播频道）
     @State private var liveFromFeed = false
@@ -3540,10 +3546,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
                 feed.items = [item]; currentID = item.id; scrollID = item.id
                 focusCurrent()
             }
-            let env0 = ProcessInfo.processInfo.environment
-            if let d = env0["DOUDUO_LIVEDELAY"], let sec = Double(d) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + sec) { tab = .live }
-            }
+            // DOUDUO_LIVEDELAY 自动跳直播已移除：首页只展示推荐。
             let env = ProcessInfo.processInfo.environment
             if let o = env["DOUDUO_OPEN"] {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
@@ -3565,7 +3568,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
                 try? await Task.sleep(nanoseconds: 6_000_000_000)
                 if feed.items.count > 1 { withAnimation { currentID = feed.items[1].id } }
             }
-            if env["WUWEI_DEBUG_DOUYIN_LIVE"] == "1" { tab = .live }
+            // WUWEI_DEBUG_DOUYIN_LIVE 自动跳直播已移除：首页只展示推荐。
             if env["WUWEI_DEBUG_DOUYIN_COMMENTS"] == "1" {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 showComments = true

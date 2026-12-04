@@ -1,0 +1,144 @@
+//
+//  DYMediaSource.swift
+//  DouDuo
+//
+//  Neo 媒体源（2026-12）：把 guoapp 站源模块（manifest.json + main.js）
+//  提取成一份**纯数据 JSON**，App 侧只负责读与展示，不在设备上跑 JS。
+//
+//  为什么不在 iOS 里跑模块 JS：guoapp 的站源用 goja（Go）跑，宿主 API 面
+//  （host.fetch / parseHtml / prepareWebMedia / 登录态…）是一整套；在 JavaScriptCore
+//  里重放这一面等于重写半个宿主，且各站风控一改就要跟着改。提取成数据后：
+//  - App 只依赖一份 JSON 契约（本文件），换源只换 JSON；
+//  - 抓取/解析跑在 scripts/extract_guoapp_sources.mjs（Node），可在 Mac / CI 上跑；
+//  - 四分类（图/文/视频/音频）由提取器映射，App 侧零业务判断。
+//
+//  数据落点（优先级从高到低）：
+//  1. Documents/media_feed.json（用户/调试可覆盖，不参与签名）
+//  2. Bundle 内置 media_feed.json（随包发布）
+//
+
+import Foundation
+
+/// 条目类型：图 / 文 / 视频 / 音频（瓜果标签下的四个分类）。
+enum DYMediaKind: String, Codable, CaseIterable, Identifiable {
+    case image
+    case text
+    case video
+    case audio
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .image: "图"
+        case .text: "文"
+        case .video: "视频"
+        case .audio: "音频"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .image: "photo.on.rectangle"
+        case .text: "doc.text"
+        case .video: "play.rectangle"
+        case .audio: "waveform"
+        }
+    }
+}
+
+/// 一条媒体条目。字段刻意留宽：不同站源能给的字段差异很大，缺省即不展示。
+struct DYMediaItem: Identifiable, Codable, Hashable {
+    let id: String
+    let kind: DYMediaKind
+    let title: String
+    var summary: String?
+    var cover: String?
+    /// 视频 / 音频的播放地址（http(s) 或 m3u8）。
+    var mediaURL: String?
+    /// 详情页 / 原站地址。
+    var pageURL: String?
+    var sourceID: String
+    var sourceName: String
+    var tags: [String] = []
+    var publishDate: String?
+    var durationText: String?
+    var scoreText: String?
+}
+
+/// 一个站源（对应 guoapp 的一个模块仓库）。
+struct DYMediaSource: Identifiable, Codable, Hashable {
+    let id: String
+    let name: String
+    var baseURL: String?
+    var adult: Bool = false
+    var capabilities: [String] = []
+}
+
+/// 整份媒体源数据。
+struct DYMediaFeed: Codable {
+    var version: Int = 1
+    var generatedAt: String?
+    var sources: [DYMediaSource] = []
+    var items: [DYMediaItem] = []
+
+    func items(kind: DYMediaKind, source: String?, query: String) -> [DYMediaItem] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return items.filter { item in
+            guard item.kind == kind else { return false }
+            if let source, item.sourceID != source { return false }
+            guard !q.isEmpty else { return true }
+            let hay = ([item.title, item.summary ?? "", item.sourceName] + item.tags).joined(separator: " ").lowercased()
+            return hay.contains(q)
+        }
+    }
+}
+
+/// 读取媒体源数据（Documents 覆盖包内）。
+enum DYMediaStore {
+    static let fileName = "media_feed.json"
+
+    static func load() -> DYMediaFeed {
+        for url in [documentsURL(), bundledURL()] {
+            guard let url else { continue }
+            do {
+                let data = try Data(contentsOf: url)
+                let feed = try JSONDecoder().decode(DYMediaFeed.self, from: data)
+                DYMangoLog.record("媒体源加载：\(url.lastPathComponent) 源 \(feed.sources.count) 条 \(feed.items.count)")
+                return feed
+            } catch {
+                DYMangoLog.record("媒体源解析失败 \(url.lastPathComponent): \(error.localizedDescription)")
+            }
+        }
+        return DYMediaFeed()
+    }
+
+    static func documentsURL() -> URL? {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
+            .appendingPathComponent(fileName)
+    }
+
+    static func bundledURL() -> URL? {
+        Bundle.main.url(forResource: "media_feed", withExtension: "json")
+    }
+}
+
+/// 媒体源日志（走既有日志通道，拿不到就静默）。
+enum DYMangoLog {
+    static func record(_ message: String) {
+        DYLiveModel.log("MANGO \(message)")
+    }
+}
+
+/// 瓜果页是否处于前台（用于暂停推荐流播放器等跨页联动）。
+private struct DYMangoActiveKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// iOS 16 兼容：不用 `@Entry` 宏，手写 EnvironmentKey。
+    var dyMangoActive: Bool {
+        get { self[DYMangoActiveKey.self] }
+        set { self[DYMangoActiveKey.self] = newValue }
+    }
+}
