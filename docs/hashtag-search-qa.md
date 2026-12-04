@@ -57,8 +57,8 @@ TEST_RUNNER_DOUDUO_TEST_DISPLAY=inner xcodebuild \
   -project neox.xcodeproj -scheme neox -configuration Debug \
   -destination 'platform=iOS Simulator,id=<DUO_UDID>' \
   -derivedDataPath build/HashtagDerivedData -parallel-testing-enabled NO \
-  -only-testing:DouDuoUITests/DouDuoUITests/testSearchClassicLayout \
-  -only-testing:DouDuoUITests/DouDuoUITests/testSearchDefaultLayout \
+  -only-testing:neoxUITests/neoxUITests/testSearchClassicLayout \
+  -only-testing:neoxUITests/neoxUITests/testSearchDefaultLayout \
   test CODE_SIGNING_ALLOWED=NO \
   > build/duo-search.log 2>&1
 ```

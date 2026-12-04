@@ -44,7 +44,7 @@
 python3 scripts/test_paging_speed.py
 xcodebuild -project neox.xcodeproj -scheme neox \
   -destination 'platform=iOS Simulator,id=<模拟器 UUID>' -jobs 2 \
-  -only-testing:DouDuoUITests/DouDuoUITests/testPagingSpeedSettingAndVerticalNavigation \
+  -only-testing:neoxUITests/neoxUITests/testPagingSpeedSettingAndVerticalNavigation \
   test CODE_SIGNING_ALLOWED=NO
 ```
 
