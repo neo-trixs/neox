@@ -58,10 +58,12 @@ struct DYHomeReselectionGuard: UIViewControllerRepresentable {
             previousDelegate = nil
         }
 
+        #if NEOX_DUO_APIS   // UITab / shouldSelectTab 是 iOS 18 才有
         func tabBarController(_ controller: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
             if tab === controller.selectedTab && tab.title == DYMainTab.home.rawValue { return rejectHomeReselection() }
             return previousDelegate?.tabBarController?(controller, shouldSelectTab: tab) ?? true
         }
+        #endif
 
         func tabBarController(_ controller: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
             if viewController === controller.selectedViewController &&

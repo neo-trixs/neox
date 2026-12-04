@@ -14,6 +14,7 @@ enum DYDuoMetrics {
     }
 
     static func hingeSplit(_ geo: GeometryProxy) -> (video: CGRect, panel: CGRect, book: Bool)? {
+        #if NEOX_DUO_APIS
         guard DYDuoMetrics.foldIsActive(geo) else { return nil }
         guard #available(iOS 27.1, *) else { return nil }
         let divisions = geo.reservedRegions(kind: .division).map {
@@ -22,17 +23,25 @@ enum DYDuoMetrics {
         guard let p = DYLiveAdaptiveLayoutEngine.hingePanes(
             bounds: CGRect(origin: .zero, size: geo.size), divisions: divisions) else { return nil }
         return (p.first, p.second, p.book)
+        #else
+        return nil
+        #endif
     }
 
     static func videoCommentPanes(_ geo: GeometryProxy) -> (video: CGRect, panel: CGRect, book: Bool)? {
+        #if NEOX_DUO_APIS
         guard let hinge = hingeSplit(geo) else { return nil }
         let panes = DYLiveAdaptiveLayoutEngine.videoCommentPanes(
             video: hinge.video, panel: hinge.panel, book: hinge.book)
         return (panes.video, panes.panel, hinge.book)
+        #else
+        return nil
+        #endif
     }
 
     /// 窗格右侧被系统遮挡区（状态栏时间/信号）占掉的宽度，最多让 120pt。
     static func trailingOcclusionInset(_ geo: GeometryProxy, pane: CGRect) -> CGFloat {
+        #if NEOX_DUO_APIS
         guard #available(iOS 27.1, *) else { return 0 }
         var inset: CGFloat = 0
         for region in geo.reservedRegions(kind: .occlusion) where region.isActive {
@@ -41,6 +50,9 @@ enum DYDuoMetrics {
             inset = max(inset, pane.maxX - f.minX)
         }
         return min(max(0, inset), 120)
+        #else
+        return 0
+        #endif
     }
 
 
@@ -106,6 +118,7 @@ enum DYDuoMetrics {
     /// A system split or floating window can still receive the display's
     /// active hinge region. Only use it to lay out an app occupying the display.
     static var canUseFoldLayout: Bool {
+        #if NEOX_DUO_APIS
         guard #available(iOS 27.1, *),
               let scene = UIApplication.shared.connectedScenes
                 .compactMap({ $0 as? UIWindowScene }).first(where: { $0.keyWindow != nil }) else { return false }
@@ -113,6 +126,9 @@ enum DYDuoMetrics {
         let display = scene.screen.coordinateSpace
         return DYLiveAdaptiveLayoutEngine.occupiesDisplay(
             scene: display.convert(space.bounds, from: space), display: display.bounds)
+        #else
+        return false
+        #endif
     }
 
     /// 折痕是否处于激活状态（半折叠）。iOS 27.1 以下恒为 false。
@@ -132,6 +148,7 @@ enum DYDuoMetrics {
     /// 顶栏左移量：合屏时前摄挖孔压在右上，整排往左让出它的宽度，避免「推荐/直播」被啃掉。
     /// 只认靠上且靠右的 occlusion；下方/居中的（如外屏下缘）不动顶栏。
     static func topBarLeftShift(_ proxy: GeometryProxy) -> CGFloat {
+        #if NEOX_DUO_APIS
         guard #available(iOS 27.1, *) else { return 0 }
         let w = proxy.size.width
         var shift: CGFloat = 0
@@ -144,6 +161,9 @@ enum DYDuoMetrics {
             }
         }
         return min(shift, 56)
+        #else
+        return 0
+        #endif
     }
 }
 
