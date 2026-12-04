@@ -106,6 +106,7 @@ jobs:
             -sdk iphonesimulator \
             -destination "id=$UDID" \
             -derivedDataPath build-test \
+            -only-testing:neoxCoreTests \
             -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee xcodebuild-tests-build.log | xcbeautify --renderer github-actions

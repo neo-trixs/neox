@@ -17,7 +17,8 @@ curl -sSL -H "Authorization: Bearer $T" \
 - `success` → 走 1
 - `failure` → 拉日志：`.../actions/jobs/<JID>/logs`，`grep ': error: '`，只修那一批，**推一次就等**
 
-⚠️ workflow 有 `cancel-in-progress: true`：**推太快会取消上一轮**，等于把编译结论弄没。一次只推一批。
+⚠️ workflow 已改成 `cancel-in-progress: false` + group 带 sha，但**别一次推多批**：
+每轮 8–15 分钟，结论比排队时间值钱。
 
 ## 1. 写盘收敛（26 处 → 0，收益最大）
 
@@ -61,86 +62,25 @@ scripts/test_naming_layers.py     # 分层收敛度（L0 阻断，其余报告�
 
 ---
 
-## 阻塞项（2026-12-04，`987dd162` step 10 红）
+## 已解决（2026-12-04 下午）：单测一条都不跑
 
-**根因已定位，不要再猜配置。** `Tab` 是 **iOS 18** 的 `TabView` 构造 API，两处调用点没有隔离：
+**真因不是「test host 卡住」，是 WebKit bug 293831：**
+部署目标 16.0 + WKWebView 桥接的 App 在 iOS 18.4+ 模拟器上 dyld 直接失败
+（`libswiftWebKit.dylib` 不在那些 runtime 里），App 起不来 ⇒ 用例一条都跑不了。
+之前的「12 分钟挂住」是同一件事的另一种表现。
 
-```
-neox/DouyinFeedView.swift:3588  Tab("我的", systemImage:"person.crop.circle", value: DYMainTab.mine)
-neox/DouyinFeedView.swift:3599  Tab("消息", …)
-neox/DouyinFeedView.swift:3607  Tab("首页", …)
-neox/DYForwardLayoutProbe.swift:20/21/24   同样三处
-```
+**现在（`dd67933`）**：CI 日志出现 `Executed 2 tests, with 0 failures` ——
+用例真跑了（不是「绿了但没跑」）。
 
-连带错误 `'buildExpression' is unavailable: this expression does not conform to 'View'`
-是这三处的下游症状 —— **修掉 `Tab` 它就消失**，不要单独去修它。
+修法（细节见 `build-pipeline.md`）：
+- `scripts/sim_runtime_choice.py` 优先挑 < 18.4 的 runtime，否则算 fallback 路径
+- `scripts/patch_xctestrun_env.py` 把 `DYLD_FALLBACK_LIBRARY_PATH` 写进 `.xctestrun`
+- `build-for-testing` / `test-without-building` 必须同一个具体 destination（同 UDID）
+- 测试链路全程 `continue-on-error` + `if: env.UDID != ''` ⇒ 再坏也不许吃 IPA
 
-为什么真机绿、模拟器红：`-destination 'generic/platform=iOS'` 那一步没编到
-`DYForwardLayoutProbe` 所在 target，而 `test` 会编全部 target。
+## 经验（这些坑都是本对话实测踩的）
 
-**修法（二选一，推荐 A）**
-
-A. iOS 16 回落（部署目标不动）：
-
-```swift
-TabView(selection: Binding(get: { mainTab }, set: { mainTab = $0 })) {
-    DYMineScreen(...).tabItem { Label("我的", systemImage: "person.crop.circle") }
-        .tag(DYMainTab.mine)
-    DYMessagesScreen(...).tabItem { Label("消息", systemImage: "bubble.left.and.bubble.right") }
-        .tag(DYMainTab.messages)
-        .badge(noticeUnread)
-    ...
-}
-```
-
-B. `#if NEOX_DUO_APIS` 包住新写法，`#else` 给 A 的旧写法，`#endif`。
-
-**判据**
-
-```sh
-xcodebuild test -project neox.xcodeproj -scheme neox -sdk iphonesimulator \
-  -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
-  -only-testing:neoxCoreTests CODE_SIGNING_ALLOWED=NO
-```
-
-绿了才算修好。绿之前**不要**搬目录、不要写经验记忆。
-
----
-
-## 单测挂起：已定位到「test host 启动」，不是用例
-
-证据链（逐步缩小，每步都是实测）：
-
-```
-1  整块 12min 超时        → 只知道「挂了」
-2  拆三步                  → 编译 success、simctl boot success（拿到 UDID）
-3  加 XCTest 30s/60s 超时   → 日志里**没有任何 Test Case 行**
-```
-
-**没有 `Test Case ... passed/failed` = 用例一行都没开始跑**，所以挂点在
-`neoxCoreTests` 拉起 test host（`neox` App）的那一步 —— App 启动后卡住。
-
-最可能的启动阻塞（按嫌疑排序，未验证）：
-1. `NeoxApp.init()` 里的 `Task { @MainActor in … DYPassportVerify / DYSessionWatch }`
-   在无网 CI 上等网络
-2. `URLCache.shared` 512MB 磁盘初始化
-3. `DYStorageFiles.cleanLeftoversAtLaunch()` 扫 caches
-
-**修法（下次直接做）**：在 App 启动早期加测试逃逸
-
-```swift
-// NeoxApp.init() 开头
-if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
-    return   // 测试不跑真实启动引导，只给 test host 一个空壳
-}
-```
-
-判据：日志出现 `Executed 3 tests, with 0 failures`。
-
-**IPA 不受影响**：`89d44b56` / `9fff1e09` 均 success，artifact 已产出。
-测试步骤是 `continue-on-error`，它红不影响打包 —— 这是有意的解耦。
-
-## 经验（这些坑都是本对话实测踩的，不要重犯）
+重犯）
 
 | # | 坑 | 判据 |
 | --- | --- | --- |
@@ -153,3 +93,6 @@ if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
 | 7 | 测试断言**绑死存储实现细节** | 只断言可观察行为；DYStore 落盘形态是它自己的事 |
 | 8 | YAML `run: \|` 里**内联多行解释器顶格会撑破 block scalar** | 用纯 shell / awk，别嵌 python heredoc |
 | 9 | `swiftc -parse` **只查语法**，不是验证 | 类型错误只有 CI 会抓；别把 parse 当绿灯 |
+| 10 | **单测「绿」不等于「跑了」** | `continue-on-error` 会把 exit 65 洗成 success；判据只看 `Executed N tests` |
+| 11 | **`simctl list devices -j` 的 devices 用 runtime id 作 key** | 设备对象没有 `runtimeIdentifier` 字段，按字段查一条都匹配不到 |
+| 12 | **测试旁路红不许吃 IPA** | 旁路步骤一律 `continue-on-error` + `if: env.UDID != ''`，否则打包被跳过 |
