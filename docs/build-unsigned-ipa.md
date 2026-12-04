@@ -2,7 +2,7 @@
 
 ## 一句话
 
-`./scripts/build_unsigned_ipa.sh` 一条命令：取 VLCKit → `xcodegen generate` → `xcodebuild -sdk iphoneos`（关签名）→ `scripts/package_unsigned.py` 出 `dist/DouDuo-…-unsigned.ipa`。没 Xcode 的机器走 CI：`.github/workflows/build-unsigned-ipa.yml`（手动触发 + 推 `main`/`ios16-port` 自动跑，产物在 Actions 的 Artifacts）。
+`./scripts/build_unsigned_ipa.sh` 一条命令：取 VLCKit → `xcodegen generate` → `xcodebuild -sdk iphoneos`（关签名）→ `scripts/package_unsigned.py` 出 `dist/neox-…-unsigned.ipa`。没 Xcode 的机器走 CI：`.github/workflows/build-unsigned-ipa.yml`（手动触发 + 推 `main`/`ios16-port` 自动跑，产物在 Actions 的 Artifacts（artifact 名 `neox-unsigned-ipa`））。
 
 ## 为什么本机（这台 Mac）编不了
 
@@ -27,7 +27,7 @@ CONFIGURATION=Debug ./scripts/build_unsigned_ipa.sh
 
 - 需要 **Xcode 26 / iOS 26 SDK** 才能编出真液态玻璃；低版本 Xcode 也能编，`DDCompat` 里 iOS 26 分支已被 `#if compiler(>=6.2)` 裁掉，自动走 `ultraThinMaterial` 降级。
 - 关闭签名（`CODE_SIGNING_ALLOWED=NO`），产物是未签名 IPA，TrollStore 直接装，或用自签工具签。
-- 产物：`dist/DouDuo-<营销版本>-build<构建号>-unsigned.ipa` + `.sha256`。
+- 产物：`dist/neox-<营销版本>-build<构建号>-unsigned.ipa` + `.sha256`（`IPA_NAME` 可改名，默认 `neox`）。
 
 ## 没有 Xcode 时（CI）
 

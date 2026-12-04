@@ -45,6 +45,10 @@
 
 <a id="下载与签名安装国内用户"></a>
 
+## 仓库 / 产物
+
+GitHub 仓库名 **neox**；CI 编出的未签名 IPA 统一命名 **`neox-<版本>-build<构建号>-unsigned.ipa`**（artifact 名 `neox-unsigned-ipa`）。
+
 ## 瓜果标签（Neo 媒体源）
 
 首页只留 **推荐 + 瓜果**：关注、直播页签下线。瓜果标签把 guoapp 站源模块在**构建期**提取成纯数据 `media_feed.json`（App 内不跑 JS），按 **图 / 文 / 视频 / 音频** 四分类展示；音频类目前没有可用源，给空状态说明。提取与字段映射见 [瓜果标签 / Neo 媒体源](docs/mango-media-source.md)。

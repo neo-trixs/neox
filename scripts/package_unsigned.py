@@ -2,6 +2,7 @@
 """Package an existing device .app without publishing or changing its build products."""
 import argparse
 import hashlib
+import os
 import plistlib
 from pathlib import Path
 import shutil
@@ -24,7 +25,9 @@ def main():
         info = plistlib.load(stream)
     if info.get('DTPlatformName') != 'iphoneos':
         parser.error('Only an iPhoneOS device build can be packaged, not a simulator build.')
-    name = f"DouDuo-{info['CFBundleShortVersionString']}-build{info['CFBundleVersion']}-unsigned.ipa"
+    # 产物名：融合源后统一叫 neox（IPA_NAME 可覆盖，便于多产品线共用同一份脚本）。
+    stem = os.environ.get('IPA_NAME') or 'neox'
+    name = f"{stem}-{info['CFBundleShortVersionString']}-build{info['CFBundleVersion']}-unsigned.ipa"
     args.output.mkdir(parents=True, exist_ok=True)
     output = args.output.resolve() / name
     if output.exists() or output.with_suffix('.ipa.sha256').exists():

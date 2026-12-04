@@ -9,11 +9,13 @@
 #   ./scripts/build_unsigned_ipa.sh              # Release
 #   CONFIGURATION=Debug ./scripts/build_unsigned_ipa.sh
 #
-# 产物：dist/DouDuo-<版本>-build<构建号>-unsigned.ipa（附 .sha256）
+# 产物：dist/neox-<版本>-build<构建号>-unsigned.ipa（附 .sha256；IPA_NAME 可改名）
 set -eu
 cd "$(dirname "$0")/.."
 
 CONFIGURATION="${CONFIGURATION:-Release}"
+IPA_NAME="${IPA_NAME:-neox}"
+export IPA_NAME
 
 if ! command -v xcodebuild >/dev/null 2>&1 || ! xcodebuild -version >/dev/null 2>&1; then
     echo "❌ 找不到可用的 Xcode（xcode-select -p 指向 Command Line Tools 不够，必须装 Xcode）" >&2
