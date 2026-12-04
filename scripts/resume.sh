@@ -22,7 +22,7 @@ fi
 
 echo "== 2. 门 =="
 FAIL=0
-for t in store_engine display_plan cancellable layer_boundary neo_brain naming_layers; do
+for t in store_engine display_plan cancellable layer_boundary neo_brain naming_layers sim_runtime; do
   if python3 "scripts/test_$t.py" >/dev/null 2>&1; then ok "$t"; else no "$t"; FAIL=1; fi
 done
 

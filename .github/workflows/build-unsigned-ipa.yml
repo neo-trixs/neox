@@ -76,17 +76,18 @@ jobs:
             -resultBundlePath build/BuildResults.xcresult \
             build 2>&1 | tee xcodebuild.log | xcbeautify --renderer github-actions
 
-      - name: 显式 boot 模拟器并锁定 UDID
+      - name: 选模拟器 + 算 dyld fallback + boot
         # ⚠ 顺序有讲究：build-for-testing 与 test-without-building 必须用**同一个具体 destination
         # （同 UDID）**。上轮 build-for-testing 用 generic/platform=iOS Simulator、test 用具体
         # UDID ⇒ 直接 exit 65（日志只有一行 Testing started，一条用例都没跑）。
+        # 挑法见 scripts/sim_runtime_choice.py：优先 < 18.4 的 runtime（WebKit bug 293831 不存在）。
         timeout-minutes: 8
         run: |
           set -x
-          xcrun simctl list devices available | grep -E "iPhone 16" | head -3
-          UDID=$(xcrun simctl list devices available | grep -E "iPhone 16" | head -1 | awk -F '[()]' '{print $2}')
-          UDID="${UDID// /}"
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          python3 scripts/sim_runtime_choice.py > sim_choice.env
+          cat sim_choice.env
+          grep -E '^(UDID|DYLD_FALLBACK_SWIFT)=' sim_choice.env >> "$GITHUB_ENV"
+          . ./sim_choice.env
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b || true
           xcrun simctl list devices | grep "$UDID" || true
@@ -107,6 +108,18 @@ jobs:
             2>&1 | tee xcodebuild-tests-build.log | xcbeautify --renderer github-actions
         env:
           UDID: ${{ env.UDID }}
+
+      - name: 注入 dyld fallback（WebKit bug 293831）
+        # 部署目标 16.0 + WKWebView 桥接 ⇒ 在 iOS 18.4+ 模拟器上 dyld 找不到
+        # /usr/lib/swift/libswiftWebKit.dylib，App 一起就 abort，用例一条都跑不了。
+        # xcodebuild 没有命令行开关传环境变量，只能写进 .xctestrun。
+        timeout-minutes: 2
+        run: |
+          set -x
+          XCTRUN="$(ls build-test/Build/Products/*.xctestrun | head -1)"
+          test -n "$XCTRUN" || { echo "❌ 没有 .xctestrun：测试靶没编出来"; exit 1; }
+          python3 scripts/patch_xctestrun_env.py \
+            "$XCTRUN" "DYLD_FALLBACK_LIBRARY_PATH=${DYLD_FALLBACK_SWIFT}"
 
       - name: 跑核心单测（真执行，不阻断打包）
         continue-on-error: true
