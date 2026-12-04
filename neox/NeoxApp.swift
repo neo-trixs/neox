@@ -147,6 +147,9 @@ final class NeoxAppDelegate: NSObject, UIApplicationDelegate {
 
 @main
 struct NeoxApp: App {
+    /// 是否跑在 XCTest 里（test host 启动时 Xcode 会注入这个环境变量）。
+    static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
     @UIApplicationDelegateAdaptor(NeoxAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(DDAppearance.key) private var appearance = DDAppearance.dark.rawValue
@@ -154,6 +157,10 @@ struct NeoxApp: App {
     @ObservedObject private var statusBar = DDStatusBarPolicy.shared
 
     init() {
+        // 单测时 test host 就是这个 App：真实启动引导会等网络、扫缓存，把用例卡在
+        // 「一行都没跑」的状态（CI 实测：日志里没有任何 Test Case 行）。
+        // 测试只需要一个能拉起 test bundle 的空壳。
+        if NeoxApp.isRunningTests { return }
         DispatchQueue.main.async { DYDebugSeed.applyIfPresent() }
         // 信息里的图片/封面都走网页：默认的 URLCache 又小又是内存为主，进聊天每次都要重新下载。
         // 放大到 512MB 磁盘（跨启动复用），能省掉大部分重复请求。
