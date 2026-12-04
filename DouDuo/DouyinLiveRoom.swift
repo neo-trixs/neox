@@ -1702,9 +1702,9 @@ struct DYLiveFeed: View {
             .frame(width: geo.size.width, height: geo.size.height)
             .clipped()
             .onAppear { syncViewport(minY: viewport.minY, maxY: viewport.maxY) }
-            .onChange(of: viewport) { _, frame in syncViewport(minY: frame.minY, maxY: frame.maxY) }
-            .onChange(of: layout.stable) { _, memory in layoutMemory = memory }
-            .onChange(of: layout.stable.decision.layout) { _, kind in
+            .ddOnChange(of: viewport) { _, frame in syncViewport(minY: frame.minY, maxY: frame.maxY) }
+            .ddOnChange(of: layout.stable) { _, memory in layoutMemory = memory }
+            .ddOnChange(of: layout.stable.decision.layout) { _, kind in
                 if !DYLiveLayoutToggle.manualApplies(active: forceImmersive, anchored: immersiveAnchor, eligible: kind) {
                     forceImmersive = false
                 }
@@ -1712,7 +1712,7 @@ struct DYLiveFeed: View {
         }
         // 进直播间：隐藏时间 / 信号（官方同款，横屏时它们会盖住右上角的在线人数）；预览时照常显示。
         // 直播页嵌在分页容器里，statusBarHidden 挂这里传不到窗口，改由根视图按 DDStatusBarPolicy 藏
-        .onChange(of: active && model.entered, initial: true) { _, hide in DDStatusBarPolicy.shared.liveRoom = hide }
+        .ddOnChange(of: active && model.entered, initial: true) { _, hide in DDStatusBarPolicy.shared.liveRoom = hide }
         .onDisappear { DDStatusBarPolicy.shared.liveRoom = false }
         .onLiveHingeChange { status in
             hingeStatus = status
@@ -1727,7 +1727,7 @@ struct DYLiveFeed: View {
             model.activate()
             if model.isFollowedCatalog, currentRoom?.liveStreams.isEmpty == true { model.playbackError = nil }
         }
-        .onChange(of: active) { _, value in
+        .ddOnChange(of: active) { _, value in
             if value {
                 followStripExpanded = false
                 model.activate()
@@ -1750,7 +1750,7 @@ struct DYLiveFeed: View {
             // 弹幕里的 [表情] 要换成官方表情图（跟评论区同一套，已加载过不会重复拉）
             Task { await DYEmojiStore.shared.load(bridge: bridge) }
         }
-        .onChange(of: model.currentID) { _, id in
+        .ddOnChange(of: model.currentID) { _, id in
             if let id, scrollID != id { scrollID = id }
             draft = ""; sendError = nil; inputFocused = false; queuedSend = nil
             presentCurrentRoom()
@@ -1774,7 +1774,7 @@ struct DYLiveFeed: View {
             }
             chat.open(id)
         }
-        .onChange(of: chat.composer) { _, state in
+        .ddOnChange(of: chat.composer) { _, state in
             switch state {
             case .ready:
                 // 排队的那句话：连通后自动发出，用户不用重新打字
@@ -1792,21 +1792,21 @@ struct DYLiveFeed: View {
             // 从网页版登录回来：隐藏页还停在登录墙，重载一次才会渲染输入框
             if chat.composer == .loginRequired { chat.refresh() }
         }
-        .onChange(of: model.entered) { _, entered in
+        .ddOnChange(of: model.entered) { _, entered in
             if entered { dismissPreviewOverlays() }
             else {
                 inputFocused = false; draft = ""; sendError = nil
                 if model.isFollowedCatalog, currentRoom?.liveStreams.isEmpty == true { presentCurrentRoom() }
             }
         }
-        .onChange(of: model.catalogResolveNonce) { _, _ in presentCurrentRoom() }
-        .onChange(of: model.isFollowedVisit) { _, followed in
+        .ddOnChange(of: model.catalogResolveNonce) { _, _ in presentCurrentRoom() }
+        .ddOnChange(of: model.isFollowedVisit) { _, followed in
             if !followed, model.rooms.isEmpty { Task { await model.load(bridge, reset: true) } }
         }
-        .onChange(of: showFollowLive) { _, shown in
+        .ddOnChange(of: showFollowLive) { _, shown in
             if shown { cancelFollowPick() }
         }
-        .onChange(of: moduleRequest) { _, request in
+        .ddOnChange(of: moduleRequest) { _, request in
             guard let request, request.token != appliedModuleToken else { return }
             appliedModuleToken = request.token
             DYLiveModel.log("DDLIVEMODULE apply \(request.action) token=\(request.token)")
@@ -1827,10 +1827,10 @@ struct DYLiveFeed: View {
                 }
             }
         }
-        .onChange(of: classicPreviewChrome) { _, _ in
+        .ddOnChange(of: classicPreviewChrome) { _, _ in
             dismissPreviewOverlays()
         }
-        .onChange(of: bridge.followSession) { _, _ in
+        .ddOnChange(of: bridge.followSession) { _, _ in
             cancelFollowPick()
             model.invalidateFollowLive()
             Task { await model.loadFollowLive(bridge) }
@@ -2316,15 +2316,15 @@ struct DYLiveFeed: View {
                                    isolationID: "\(bridge.followSession):\(room.id)",
                                    bridge: bridge, onAuthor: { liveAuthor = $0 },
                                    showsPreviewFill: classicPreviewChrome)
-                        .containerRelativeFrame([.horizontal, .vertical])
+                        .ddContainerRelativeFrame([.horizontal, .vertical])
                         .contentShape(Rectangle())
                         .accessibilityHidden(model.currentID != room.id)
                         .id(room.id)
                 }
-            }.scrollTargetLayout()
+            }.ddScrollTargetLayout()
         }
         .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $scrollID)
+        .ddScrollPosition(id: $scrollID)
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .ignoresSafeArea(.container, edges: .bottom)
@@ -2370,7 +2370,7 @@ struct DYLiveFeed: View {
                     userScrolling = false; gestureStartID = nil
                 }
             })
-        .onChange(of: scrollID) { _, id in
+        .ddOnChange(of: scrollID) { _, id in
             // 键盘把分页视口顶偏时，把位置钉回当前房间，不接受这次换台。
             if keyboardLocksPaging {
                 if id != model.currentID { pinCurrentPage() }
@@ -2423,8 +2423,8 @@ struct DYLiveFeed: View {
                         .font(.subheadline).foregroundStyle(.primary).focused($inputFocused)
                         .submitLabel(.send).onSubmit(sendComment)
                         .accessibilityIdentifier("live.chat.input")
-                        .onChange(of: inputFocused) { _, focused in if focused { emojiOpen = false } }
-                        .onChange(of: draft) { _, text in if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { queuedSend = nil } }
+                        .ddOnChange(of: inputFocused) { _, focused in if focused { emojiOpen = false } }
+                        .ddOnChange(of: draft) { _, text in if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { queuedSend = nil } }
                     Button {
                         inputFocused = false
                         withAnimation(.easeOut(duration: 0.2)) { emojiOpen.toggle() }
@@ -2799,7 +2799,7 @@ private struct DYLiveRoomPage: View {
                                 // 官方：进房后名字下面写「本场点赞」；还没收到时先用列表里的在看人数
                                 Text(stats.likeTotal.map { "\(DYLiveRoomStats.short($0))本场点赞" } ?? "\(room.viewers) 在看")
                                     .font(.caption2).monospacedDigit().lineLimit(1).fixedSize()
-                                    .contentTransition(.numericText())
+                                    .ddNumericTextTransition()
                                     .accessibilityIdentifier("live.room.likes")
                             }
                         }
@@ -2879,7 +2879,7 @@ private struct DYLiveRoomPage: View {
             if let n = stats.online {
                 Text(DYLiveRoomStats.short(n))
                     .font(.footnote.weight(.semibold)).monospacedDigit()
-                    .contentTransition(.numericText())
+                    .ddNumericTextTransition()
                     .padding(.horizontal, 10).frame(height: 30)
                     .background(Capsule().fill(.black.opacity(0.28)))
                     .accessibilityLabel("\(n) 人在线")
@@ -3485,7 +3485,7 @@ private struct DYFollowLiveSheet: View {
         .presentationDragIndicator(.visible)
 
         .task { model.reload(bridge) }
-        .onChange(of: bridge.followSession) { _, _ in
+        .ddOnChange(of: bridge.followSession) { _, _ in
             model.rooms = []
             model.reload(bridge)
         }
@@ -3544,7 +3544,7 @@ private struct DYFollowLiveSheet: View {
             }
             .padding(.vertical, DYFollowLiveSheetLayout.listVerticalPadding)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .ddScrollBounceBehavior(.basedOnSize)
         .accessibilityIdentifier("live.follow.list")
     }
 
@@ -3582,7 +3582,7 @@ private struct DYFollowFoldReader: View {
             let active = DYDuoMetrics.foldIsActive(geo)
             Color.clear
                 .onAppear { onChange(active) }
-                .onChange(of: active) { _, value in onChange(value) }
+                .ddOnChange(of: active) { _, value in onChange(value) }
         }
         .allowsHitTesting(false)
     }

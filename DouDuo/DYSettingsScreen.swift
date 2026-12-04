@@ -28,7 +28,7 @@ struct DYSettingsScreen: View {
     @AppStorage(DYVideoQuality.wifiKey) private var wifiQuality = DYVideoQuality.auto.rawValue
     @AppStorage(DYVideoQuality.cellularKey) private var cellularQuality = DYVideoQuality.auto.rawValue
     @State private var cacheBytes: Int64?
-    @State private var feedback = FCFeedbackStore.shared
+    @StateObject private var feedback = FCFeedbackStore.shared
 
     private var accent: Color { theme.accent.color(for: scheme) }
     private var ambientOn: Binding<Bool> {

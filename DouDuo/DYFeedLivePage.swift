@@ -150,7 +150,7 @@ struct DYFeedLivePage: View {
         .onTapGesture { if !ended { enter() } }
         .ignoresSafeArea()
         .onAppear { if isCurrent { start() } }
-        .onChange(of: isCurrent) { _, cur in cur ? start() : stop() }
+        .ddOnChange(of: isCurrent) { _, cur in cur ? start() : stop() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             suspendForInactivity()
         }
@@ -182,7 +182,7 @@ struct DYFeedLivePage: View {
                 restoreVolume(warm?.controller ?? player, token: t)
             }
         }
-        .onChange(of: muted) { _, m in
+        .ddOnChange(of: muted) { _, m in
             let c = warm?.controller ?? player
             if m {
                 restoreTask?.cancel(); restoreTask = nil

@@ -365,7 +365,7 @@ struct DYHoldBoost: ViewModifier {
                     .updating($holding) { value, state, _ in
                         if case .second(true, _) = value { state = true }
                     })
-            .onChange(of: holding) { _, now in now ? control.begin() : control.end() }
+            .ddOnChange(of: holding) { _, now in now ? control.begin() : control.end() }
     }
 }
 
@@ -747,7 +747,7 @@ struct PlayerPage: View {
             do { try await Task.sleep(for: .seconds(4)) } catch { return }
             offlineBadgeVisible = false
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: rateBoost) { old, new in !old && new }
+        .ddSensoryFeedback(.impact(weight: .light), trigger: rateBoost) { old, new in !old && new }
         .onAppear {
             let life = pageLife
             life.alive = true
@@ -859,40 +859,40 @@ struct PlayerPage: View {
                   stalledItem === p.currentItem else { return }
             watchdog(p)
         }
-        .onChange(of: offlineContext?.localOnly) { _, localOnly in
+        .ddOnChange(of: offlineContext?.localOnly) { _, localOnly in
             guard localOnly == true, !playingLocalFile, player != nil || vlc != nil else { return }
             teardown()
             avRetried = false
             firstFrame = false
             setup()
         }
-        .onChange(of: cleanScreen) { _, _ in
+        .ddOnChange(of: cleanScreen) { _, _ in
             guard let p = player, vlc == nil else { return }
             bindSeamlessAudio(to: p, initialPos: p.currentTime().seconds, active: isActive, playing: isPlaying)
         }
-        .onChange(of: autoPiP) { _, _ in
+        .ddOnChange(of: autoPiP) { _, _ in
             guard let p = player, vlc == nil else { return }
             bindSeamlessAudio(to: p, initialPos: p.currentTime().seconds, active: isActive, playing: isPlaying)
         }
-        .onChange(of: rateBoost) { _, on in boost?.boosting = on }
+        .ddOnChange(of: rateBoost) { _, on in boost?.boosting = on }
         // ⚠️ 不能在 current 的 setter 里直接推：setter 常在播放器时间回调里调，那个闭包捕获的是旧的 PlayerPage 副本，
         // 里面的 isActive 是挂回调时的值（预热时 = false）→ 极简模式进度环永远不动。
         // onReceive 每次都用当前这一版视图跑，且不会让 PlayerPage 整页重算。
         .onReceive(clock.$current) { _ in pushRailProgress(); syncTouchpad() }
-        .onChange(of: touchpadEngaged) { _, _ in syncTouchpad() }
-        .onChange(of: isPlaying) { _, _ in syncTouchpad(); syncScreenAwake() }
-        .onChange(of: userPaused) { _, paused in
+        .ddOnChange(of: touchpadEngaged) { _, _ in syncTouchpad() }
+        .ddOnChange(of: isPlaying) { _, _ in syncTouchpad(); syncScreenAwake() }
+        .ddOnChange(of: userPaused) { _, paused in
             DYPlaybackVisibility.shared.report(playbackID, active: isActive, userPaused: paused)
             syncScreenAwake()
         }
-        .onChange(of: isActive, initial: true) { _, active in
+        .ddOnChange(of: isActive, initial: true) { _, active in
             DYPlaybackVisibility.shared.report(playbackID, active: active, userPaused: userPaused)
             syncScreenAwake()
         }
-        .onChange(of: seeking) { _, _ in pushRailProgress() }
-        .onChange(of: seekPreview) { _, _ in if seeking { pushRailProgress() } }
-        .onChange(of: isActive) { _, active in if !active, rateBoost { handleLongPress(false) } }
-        .onChange(of: muted) { _, m in
+        .ddOnChange(of: seeking) { _, _ in pushRailProgress() }
+        .ddOnChange(of: seekPreview) { _, _ in if seeking { pushRailProgress() } }
+        .ddOnChange(of: isActive) { _, active in if !active, rateBoost { handleLongPress(false) } }
+        .ddOnChange(of: muted) { _, m in
             guard isActive else { return }
             seamAudio.setMuted(m || !DDAudioFloor.may(id))
             vlc?.mediaPlayer.audio?.isMuted = m || !DDAudioFloor.may(id)
@@ -903,7 +903,7 @@ struct PlayerPage: View {
             applyAudioFloor(phase: note.userInfo?["phase"] as? String, to: note.userInfo?["to"] as? String)
         }
         // 设置里改播放速度 = 明确要这个速度：撤掉本条的长按锁定，当前视频立刻生效
-        .onChange(of: playbackRate) { _, newRate in
+        .ddOnChange(of: playbackRate) { _, newRate in
             // 只有当前这一页自己响应：预加载的相邻页不动，滑过去时由 isActive 路径按新速度起播
             guard isActive else { return }
             if !rateBoost { lockedBoost = false }
@@ -917,10 +917,10 @@ struct PlayerPage: View {
             }
         }
         // 锁定/解锁（含锁屏控件改速度）：交给独立音频引擎即时生效
-        .onChange(of: lockedBoost) { _, _ in
+        .ddOnChange(of: lockedBoost) { _, _ in
             if vlc == nil, isPlaying, !rateBoost { seamAudio.setRate(Float(effectiveRate)) }
         }
-        .onChange(of: isActive) { _, active in
+        .ddOnChange(of: isActive) { _, active in
             playbackIsActive = active
             if active { syncTouchpad() } else { releaseTouchpad() }
             if !active { DDNowPlaying.release(playbackID, whilePlaying: false); handoffPosition = nil }
@@ -1234,7 +1234,7 @@ struct PlayerPage: View {
                 }
                 .frame(maxHeight: .infinity)
                 .onAppear { barWidth = g.size.width }
-                .onChange(of: g.size.width) { _, w in barWidth = w }
+                .ddOnChange(of: g.size.width) { _, w in barWidth = w }
             }
             .frame(height: 16 * ui)
             .padding(.horizontal, 16 * ui)

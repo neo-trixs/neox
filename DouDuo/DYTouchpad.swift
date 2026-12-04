@@ -145,7 +145,7 @@ struct DYTouchpadPane: View {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     if dy > 0 { link.player?.lockBoost() } else { link.player?.unlockBoost() }
                 })
-            .onChange(of: holding) { _, on in
+            .ddOnChange(of: holding) { _, on in
                 if on {
                     guard !seeking else { return }
                     boostOn = true; lockDone = false

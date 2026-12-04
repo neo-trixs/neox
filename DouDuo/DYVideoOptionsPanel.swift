@@ -30,7 +30,7 @@ struct DYVideoOptionsPanel: View {
                 }
             }
             .padding(.horizontal, 12)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+            .ddOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
             .contentShape(Rectangle())
             .modifier(DYPanelDismissGesture(onClose: { dismiss() }))
             ScrollView {
@@ -69,7 +69,7 @@ struct DYVideoOptionsPanel: View {
                                             .font(.subheadline.weight(abs(playbackRate - rate) < 0.01 ? .semibold : .regular))
                                             .foregroundStyle(.primary)
                                             .frame(maxWidth: .infinity, minHeight: 44)
-                                            .background(.black.opacity(abs(playbackRate - rate) < 0.01 ? 0.30 : 0.12), in: .capsule)
+                                            .background(.black.opacity(abs(playbackRate - rate) < 0.01 ? 0.30 : 0.12), in: Capsule())
                                             .contentShape(Rectangle())
                                     }
                                     .accessibilityLabel(rate == 1 ? "正常速度" : "\(rate.formatted()) 倍速")
@@ -111,8 +111,8 @@ struct DYVideoOptionsPanel: View {
                     }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top <= 1 } action: { _, atTop in listAtTop = atTop }
+            .ddScrollBounceBehavior(.basedOnSize)
+            .ddOnScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top <= 1 } action: { _, atTop in listAtTop = atTop }
             .modifier(DYPanelDismissGesture(isAtTop: listAtTop, onClose: { dismiss() }))
             .accessibilityIdentifier("douyin.options.list")
         }

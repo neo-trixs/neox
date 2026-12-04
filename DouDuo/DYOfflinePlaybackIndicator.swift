@@ -45,7 +45,7 @@ struct DYPlaybackBadge: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(.black.opacity(0.45), in: .capsule)
+        .background(.black.opacity(0.45), in: Capsule())
     }
 
     @ViewBuilder private var titleContent: some View {

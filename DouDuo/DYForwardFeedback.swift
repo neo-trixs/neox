@@ -46,7 +46,7 @@ struct DYForwardFeedbackPresentation: ViewModifier {
                 }
             }
             .animation(reduceMotion ? .easeOut(duration: 0.12) : .snappy(duration: 0.25), value: receipt?.id)
-            .sensoryFeedback(.success, trigger: receipt?.id) { _, next in next != nil }
+            .ddSensoryFeedback(.success, trigger: receipt?.id) { _, next in next != nil }
             .task(id: pending?.id) {
                 guard let pending else { return }
                 do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
@@ -58,7 +58,7 @@ struct DYForwardFeedbackPresentation: ViewModifier {
                 do { try await Task.sleep(for: .seconds(10)) } catch { return }
                 receipt = nil
             }
-            .onChange(of: isCurrent) { _, active in
+            .ddOnChange(of: isCurrent) { _, active in
                 if !active { pending = nil; receipt = nil }
             }
             .fullScreenCover(item: $chat) { receipt in
@@ -82,7 +82,7 @@ struct DYForwardSuccessBanner: View {
                 Image(systemName: receipt.contact.kind == 2 ? "person.2.circle.fill" : "person.crop.circle.fill")
                     .resizable().foregroundStyle(.secondary)
             }
-            .frame(width: 36, height: 36).clipShape(.circle).accessibilityHidden(true)
+            .frame(width: 36, height: 36).clipShape(Circle()).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Label("分享成功", systemImage: "checkmark.circle.fill")
                     .font(.headline)
@@ -95,7 +95,7 @@ struct DYForwardSuccessBanner: View {
                     .font(.headline)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minHeight: 44)
-                    .contentShape(.rect)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .foregroundStyle(Color(red: 1, green: 0.17, blue: 0.33))
@@ -109,7 +109,7 @@ struct DYForwardSuccessBanner: View {
                 RoundedRectangle(cornerRadius: 18).fill(Color(uiColor: .secondarySystemBackground))
             }
         }
-        .glassEffect(mode == DDChromeMode.duoClassic.rawValue ? .regular : .identity, in: .rect(cornerRadius: 18))
+        .ddGlassEffect(mode == DDChromeMode.duoClassic.rawValue ? .regular : .identity, in: RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("douyin.forward.success")
         .accessibilityAction(.escape, onClose)

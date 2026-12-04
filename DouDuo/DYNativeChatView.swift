@@ -219,12 +219,12 @@ struct DYNativeChatView: View {
                 .padding(.top, topInset)
             }
             // 底部留白用 contentMargins：贴底锚点按「可视区底 = 输入框上沿」算，最后一条不会钻到输入框下面
-            .contentMargins(.bottom, bottomInset, for: .scrollContent)
-            .contentMargins(.bottom, bottomInset, for: .scrollIndicators)
+            .ddContentMargins(.bottom, bottomInset, for: .scrollContent)
+            .ddContentMargins(.bottom, bottomInset, for: .scrollIndicators)
             // 首次铺内容、往后补消息、输入框长高：都贴底（往上翻页时 .sizeChanges 不跳，保持当前位置由 loadOlder 前后锚点处理）
-            .defaultScrollAnchor(.bottom)
-            .defaultScrollAnchor(.bottom, for: .initialOffset)
-            .defaultScrollAnchor(.bottom, for: .sizeChanges)
+            .ddDefaultScrollAnchor(.bottom)
+            .ddDefaultScrollAnchor(.bottom, for: .initialOffset)
+            .ddDefaultScrollAnchor(.bottom, for: .sizeChanges)
             .scrollDismissesKeyboard(.interactively)
             .overlay {
                 if model.loading && model.messages.isEmpty {
@@ -233,7 +233,7 @@ struct DYNativeChatView: View {
                     Text(e).font(.footnote).foregroundStyle(.secondary)
                 }
             }
-            .onChange(of: model.messages.last?.id) { old, _ in
+            .ddOnChange(of: model.messages.last?.id) { old, _ in
                 // 第一次出内容直接跳到底；之后来新消息才动画滚
                 if old == nil { proxy.scrollTo("bottom", anchor: .bottom) }
                 else { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("bottom", anchor: .bottom) } }
@@ -243,10 +243,10 @@ struct DYNativeChatView: View {
                 try? await Task.sleep(for: .milliseconds(120))
                 proxy.scrollTo("bottom", anchor: .bottom)
             }
-            .onChange(of: bottomInset) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
+            .ddOnChange(of: bottomInset) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
         }
         .accessibilityIdentifier("douyin.messages.chat.native")
-        .onChange(of: bottomInset, initial: true) { _, v in
+        .ddOnChange(of: bottomInset, initial: true) { _, v in
             #if DEBUG
             DYLiveModel.log("DDNATIVECHAT inset bottom=\(Int(v)) top=\(Int(topInset))")
             #endif
@@ -283,7 +283,7 @@ struct DYNativeChatView: View {
             CachedAsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: {
                 Image(systemName: "person.crop.circle.fill").resizable().scaledToFit().foregroundStyle(.secondary)
             }
-            .frame(width: 36, height: 36).clipShape(.circle)
+            .frame(width: 36, height: 36).clipShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name)
@@ -293,7 +293,7 @@ struct DYNativeChatView: View {
         CachedAsyncImage(url: DYAccountStore.shared.accounts.first(where: { $0.id == DYAccountStore.shared.currentID })?.avatar.flatMap(URL.init(string:))) { $0.resizable().scaledToFill() } placeholder: {
             Image(systemName: "person.crop.circle.fill").resizable().scaledToFit().foregroundStyle(.secondary)
         }
-        .frame(width: 36, height: 36).clipShape(.circle)
+        .frame(width: 36, height: 36).clipShape(Circle())
         .accessibilityHidden(true)
     }
 
@@ -307,7 +307,7 @@ struct DYNativeChatView: View {
                 .textSelection(.enabled)
                 .padding(.horizontal, 12).padding(.vertical, 9)
                 .background(mine ? theme.accent.color(for: scheme) : Color(.secondarySystemBackground),
-                            in: .rect(cornerRadius: 16))
+                            in: RoundedRectangle(cornerRadius: 16))
         case .sticker(let url, let w, let h):
             media(url, w: w, h: h, maxSide: 120, corner: 0)
                 .onTapGesture { if let url { onPhoto([url], 0) } }
@@ -339,7 +339,7 @@ struct DYNativeChatView: View {
                         Image(systemName: "play.fill").font(.title2).foregroundStyle(.white.opacity(0.9))
                     }
                     .frame(width: size.width, height: size.height)
-                    .clipShape(.rect(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("视频 " + title)
@@ -351,7 +351,7 @@ struct DYNativeChatView: View {
             Text("[暂不支持的消息类型，请到抖音查看]")
                 .font(.footnote).foregroundStyle(.secondary)
                 .padding(.horizontal, 12).padding(.vertical, 9)
-                .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
         }
     }
 
@@ -367,7 +367,7 @@ struct DYNativeChatView: View {
             Rectangle().fill(Color(.secondarySystemBackground))
         }
         .frame(width: size.width, height: size.height)
-        .clipShape(.rect(cornerRadius: corner))
+        .clipShape(RoundedRectangle(cornerRadius: corner))
     }
 
     static func timeLabel(_ ms: UInt64) -> String {
@@ -404,8 +404,8 @@ struct DYEncryptedImage: View {
             }
         }
         .frame(width: size.width, height: size.height)
-        .clipShape(.rect(cornerRadius: 12))
-        .contentShape(.rect)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .contentShape(Rectangle())
         .onTapGesture { if let image { onOpen(image) } }
         .task(id: url) { await load() }
         .accessibilityLabel("图片")

@@ -1,26 +1,26 @@
 import SwiftUI
 
 /// Owned by the video host so moving between displays keeps the query and results.
-@Observable @MainActor
-final class DYSearchSession: Identifiable {
+ @MainActor
+final class DYSearchSession: Identifiable, ObservableObject {
     let id = UUID()
     let initialQuery: String
-    var keyword = ""
-    var suggestions: [DYSug] = []
-    var hot: [DYHot] = []
-    var model: DYPagedModel?
-    var lastRun = ""
-    var initialized = false
+    @Published var keyword = ""
+    @Published var suggestions: [DYSug] = []
+    @Published var hot: [DYHot] = []
+    @Published var model: DYPagedModel?
+    @Published var lastRun = ""
+    @Published var initialized = false
     // Keep the host suspended through the result player's dismissal animation.
-    var presentsVideo = false
+    @Published var presentsVideo = false
     /// 分类：当前选中的标签、细分词、各分类自己的分页（切分类不重拉已拉过的）
-    var tab: DYSearchTab = .general
-    var chip: String?
-    var guide: [String] = []
-    var generalUsers: [DYSearchUser] = []
-    var users: DYSearchPager<DYSearchUser>?
-    var lives: DYSearchPager<DYLiveRoom>?
-    var videos: DYPagedModel?
+    @Published var tab: DYSearchTab = .general
+    @Published var chip: String?
+    @Published var guide: [String] = []
+    @Published var generalUsers: [DYSearchUser] = []
+    @Published var users: DYSearchPager<DYSearchUser>?
+    @Published var lives: DYSearchPager<DYLiveRoom>?
+    @Published var videos: DYPagedModel?
 
     init(query: String = "") { initialQuery = query }
 
@@ -83,7 +83,7 @@ struct DYSearchPresentation: ViewModifier {
         .background {
             GeometryReader { proxy in
                 Color.clear
-                    .onGeometryChange(for: Bool.self) { geometry in
+                    .ddOnGeometryChange(for: Bool.self) { geometry in
                         DYDuoMetrics.isDuoHardware && geometry.size.width > geometry.size.height
                             && geometry.size.width >= 700 && geometry.size.height >= 600
                     } action: { measuredSplit = $0 }
@@ -93,15 +93,15 @@ struct DYSearchPresentation: ViewModifier {
         }
         // Moving search between its pane and cover would otherwise dismiss a
         // result player presented by that search view.
-        .onChange(of: measuredSplit, initial: true) { _, measured in
+        .ddOnChange(of: measuredSplit, initial: true) { _, measured in
             if session?.presentsVideo != true { allowsSplit = measured }
         }
-        .onChange(of: session?.presentsVideo == true) { _, playing in
+        .ddOnChange(of: session?.presentsVideo == true) { _, playing in
             if !playing { allowsSplit = measuredSplit }
         }
         // Publish the available layout before opening search, so the video does
         // not briefly deactivate/reactivate and lose a user's paused state.
-        .onChange(of: allowsSplit, initial: true) { _, value in isSplit = value }
+        .ddOnChange(of: allowsSplit, initial: true) { _, value in isSplit = value }
         .fullScreenCover(isPresented: fullScreen) {
             if let session { search(session) }
         }
@@ -516,7 +516,7 @@ struct DYLoadOnScrollBottom: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onScrollPhaseChange { _, phase in if phase == .interacting { userScrolled = true } }
-            .onChange(of: lastVisible && userScrolled) { _, ready in
+            .ddOnChange(of: lastVisible && userScrolled) { _, ready in
                 guard ready else { return }
                 userScrolled = false
                 load()
@@ -542,7 +542,7 @@ struct DYSearchUserList: View {
             }
         }
         .modifier(DYLoadOnScrollBottom(lastVisible: lastVisible) { Task { await pager.loadMore() } })
-        .onChange(of: pager.items.count) { _, _ in lastVisible = false }
+        .ddOnChange(of: pager.items.count) { _, _ in lastVisible = false }
         .task { if pager.items.isEmpty { await pager.loadMore() } }
     }
 }
@@ -567,7 +567,7 @@ struct DYSearchLiveList: View {
             DYSearchFooter(loading: pager.loading, error: pager.error, empty: pager.items.isEmpty)
         }
         .modifier(DYLoadOnScrollBottom(lastVisible: lastVisible) { Task { await pager.loadMore() } })
-        .onChange(of: pager.items.count) { _, _ in lastVisible = false }
+        .ddOnChange(of: pager.items.count) { _, _ in lastVisible = false }
         .task { if pager.items.isEmpty { await pager.loadMore() } }
     }
     private func cell(_ room: DYLiveRoom) -> some View {

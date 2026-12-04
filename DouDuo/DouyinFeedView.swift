@@ -2225,7 +2225,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             feed.items[index].aiDeclaration = detail.aiDeclaration
             saveSession()
         }
-        .onChange(of: currentID) { old, new in
+        .ddOnChange(of: currentID) { old, new in
             // ⚠️ 宽屏（Duo 内屏）首次布局时 ScrollView 会把 scrollPosition 回写成 nil → 没有「当前条」→ 全部不播、上滑也不认。
             // 列表非空时把 nil 顶回上一个；刷新 / 重载会先清空列表再置 nil，不受影响。
             if new == nil, let old, feed.items.contains(where: { $0.id == old }) { currentID = old; return }
@@ -2272,9 +2272,9 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
         .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { _ in
             if DDPlayback.shared.appIsActive { saveSession() }
         }
-        .onChange(of: feed.items.map(\.id)) { _, _ in feedGrew() }
-        .onChange(of: feed.landscapeWhenWide) { _, _ in remixUpcoming() }
-        .onChange(of: feed.portraitMix) { _, _ in remixUpcoming() }
+        .ddOnChange(of: feed.items.map(\.id)) { _, _ in feedGrew() }
+        .ddOnChange(of: feed.landscapeWhenWide) { _, _ in remixUpcoming() }
+        .ddOnChange(of: feed.portraitMix) { _, _ in remixUpcoming() }
         .onReceive(DYOfflineDownloads.shared.$isOffline.removeDuplicates()) { offline in
             Task { await updateOfflineFeed(offline) }
         }
@@ -2306,7 +2306,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             DYSearchSession.transition { searchSession = nil }
             enterFeedLive(room)
         })
-        .onChange(of: showComments) { _, shown in if shown { searchSession = nil } }
+        .ddOnChange(of: showComments) { _, shown in if shown { searchSession = nil } }
         .environment(\.dyOpenSettings, { showSettings = true })
         .sheet(isPresented: $showSettings, onDismiss: {
             DDPlayback.shared.endSettingsCover(settingsCoverID)
@@ -2357,7 +2357,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             guard live.rooms.isEmpty, !Task.isCancelled else { return }
             await live.load(bridge, reset: true)
         }
-        .onChange(of: showMessages) { _, open in
+        .ddOnChange(of: showMessages) { _, open in
             if open {
                 DYMessageOpenProbe.tapped()
                 DDPlayback.shared.pauseAll(reason: .cover)   // 立即停声，不等视频页退场
@@ -2386,10 +2386,10 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             let barW: CGFloat? = panelW > 0 ? geo.size.width - panelW : nil
             flatArrangement(geo)
                 .onAppear { topNudge = nudge; topBarWidth = barW }
-                .onChange(of: nudge) { _, n in topNudge = n }
-                .onChange(of: barW) { _, v in withAnimation(.snappy) { topBarWidth = v } }
+                .ddOnChange(of: nudge) { _, n in topNudge = n }
+                .ddOnChange(of: barW) { _, v in withAnimation(.snappy) { topBarWidth = v } }
                 .onAppear { feed.screenWide = wide }
-                .onChange(of: wide) { _, w in
+                .ddOnChange(of: wide) { _, w in
                     // 转屏过程中尺寸会抖几下，稳定 0.4 秒再重排
                     let token = UUID(); wideToken = token
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
@@ -2511,22 +2511,22 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 Color.clear
                     .onAppear { insets = geo.safeAreaInsets
                     }
-                    .onChange(of: geo.safeAreaInsets) { _, v in insets = v }
+                    .ddOnChange(of: geo.safeAreaInsets) { _, v in insets = v }
             }
         }
-        .onChange(of: tab) { _, t in
+        .ddOnChange(of: tab) { _, t in
             if t == .recommend { focusCurrent() } else { preloader.clear() }
             if t != .live { live.stop() }
         }
-        .onChange(of: live.entered) { _, entered in
+        .ddOnChange(of: live.entered) { _, entered in
             guard !entered, liveFromFeed else { return }
             liveFromFeed = false
             DYLiveModel.log("DDFEEDLIVE back to recommend")
             if tab == .live { selectTab(.recommend) }
         }
-        .onChange(of: tab) { _, t in if t != .live { liveFromFeed = false } }
+        .ddOnChange(of: tab) { _, t in if t != .live { liveFromFeed = false } }
         // 沉浸模式同时藏时间 / 信号（根视图按 DDStatusBarPolicy 藏）
-        .onChange(of: immersiveOn, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }
+        .ddOnChange(of: immersiveOn, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }
         .onDisappear { DDStatusBarPolicy.shared.immersive = false }
         .fullScreenCover(isPresented: $showMine, onDismiss: { DDPlayback.shared.releaseCover() }) {
             DYMineScreen(bridge: bridge,
@@ -2845,7 +2845,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 .frame(minWidth: 170)
                 .presentationCompactAdaptation(.popover)
             }
-            .onChange(of: minimalMenuOpen) { _, open in
+            .ddOnChange(of: minimalMenuOpen) { _, open in
                 // 菜单开着时点作者，这一下会先被系统拿去关菜单；作者区不能跟着立刻消失，
                 // 否则第二下落到视频上变成暂停/播放，「要双击还不一定行」
                 if !open, chromeMode.hidesInfo { peek.hide() }
@@ -3446,7 +3446,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
             DYSearchSession.transition { searchSession = nil }
             enterFeedLive(room)
         })
-        .onChange(of: showComments) { _, shown in
+        .ddOnChange(of: showComments) { _, shown in
             if shown { searchSession = nil }
             else { captionItem = nil }
         }
@@ -3581,7 +3581,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
             feed.items[index].aiDeclaration = detail.aiDeclaration
             saveSession()
         }
-        .onChange(of: currentID) { old, new in
+        .ddOnChange(of: currentID) { old, new in
             // ⚠️ 宽屏（Duo 内屏）首次布局时 ScrollView 会把 scrollPosition 回写成 nil → 没有「当前条」→ 全部不播、上滑也不认。
             // 列表非空时把 nil 顶回上一个；刷新 / 重载会先清空列表再置 nil，不受影响。
             if new == nil, let old, feed.items.contains(where: { $0.id == old }) { currentID = old; return }
@@ -3607,7 +3607,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
             }
         }
         // 侧栏作者主页与视频并排时，划到下一条视频要换成新视频作者的主页
-        .onChange(of: commentAweme?.id) { _, _ in followAuthorPane() }
+        .ddOnChange(of: commentAweme?.id) { _, _ in followAuthorPane() }
         // 开 App 时推荐没拉到（签名还没好 / 网络抖一下）：签名一就绪立刻补拉，之后每 2 秒检查一次（补拉本身 3 秒节流）
         .onReceive(bridge.$signReady) { ok in if ok { refillIfStuck(reason: "sign") } }
         .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in refillIfStuck(reason: "timer") }
@@ -3617,9 +3617,9 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
         .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { _ in
             if DDPlayback.shared.appIsActive { saveSession() }
         }
-        .onChange(of: feed.items.map(\.id)) { _, _ in feedGrew() }
-        .onChange(of: feed.landscapeWhenWide) { _, _ in remixUpcoming() }
-        .onChange(of: feed.portraitMix) { _, _ in remixUpcoming() }
+        .ddOnChange(of: feed.items.map(\.id)) { _, _ in feedGrew() }
+        .ddOnChange(of: feed.landscapeWhenWide) { _, _ in remixUpcoming() }
+        .ddOnChange(of: feed.portraitMix) { _, _ in remixUpcoming() }
         .onReceive(DYOfflineDownloads.shared.$isOffline.removeDuplicates()) { offline in
             Task { await updateOfflineFeed(offline) }
         }
@@ -3651,7 +3651,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
         }
         .sheet(isPresented: $showAppLogin, onDismiss: { reloadAfterLogin() }) { DYAppLoginScreen() }
         .modifier(DYSessionLostAlert { showAppLogin = true })
-        .onChange(of: bridge.followSession) { _, _ in
+        .ddOnChange(of: bridge.followSession) { _, _ in
             followList.resetModel()
             followCurrentID = nil
         }
@@ -3673,7 +3673,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
             guard live.rooms.isEmpty, !Task.isCancelled else { return }
             await live.load(bridge, reset: true)
         }
-        .onChange(of: showMessages) { _, open in
+        .ddOnChange(of: showMessages) { _, open in
             if open { DYMessageOpenProbe.tapped() }
             if !open { Task { await refreshNoticeUnread() } }
         }
@@ -3722,7 +3722,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
                         .toolbarBackgroundVisibility(.hidden, for: .navigationBar, .bottomBar)
                         .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
                         .toolbarMinimizationBehavior(.never, for: .navigationBar)
-                        .scrollEdgeEffectHidden(true, for: .all)
+                        .ddScrollEdgeEffectHidden(true, for: .all)
                         // Hide the underlying native selector for compact
                         // sheets too, so dismissing comments does not restore
                         // a previously expanded tab picker over the video rail.
@@ -3755,7 +3755,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
         .toolbarColorScheme(mainTab == .home ? .dark : nil, for: .tabBar)
         // The tab container owns the system status bar when the toolbar axis changes.
         .dyCommentStatusVisibility(hidden: mainTab == .home && hidesCommentStatus)
-        .onChange(of: mainTab) { old, selected in
+        .ddOnChange(of: mainTab) { old, selected in
             saveSession()
             if selected != .home { DDPlayback.shared.pauseAll(reason: .cover) }
             else if old != .home { DDPlayback.shared.releaseCover() }   // 回首页要成对释放，否则一直算「被遮住」
@@ -3775,29 +3775,29 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
             let wide = DYFeedOrientation.playAreaIsWide(geo)
             flatArrangement(geo)
                 .onAppear { feed.screenWide = wide }
-                .onChange(of: geo.safeAreaInsets, initial: true) { _, value in
+                .ddOnChange(of: geo.safeAreaInsets, initial: true) { _, value in
                     insets = value
                     if !showComments { compactHeaderInsets = value }
                 }
-                .onGeometryChange(for: CGFloat.self) { proxy in
+                .ddOnGeometryChange(for: CGFloat.self) { proxy in
                     max(proxy.frame(in: .global).minY, proxy.safeAreaInsets.top)
                 } action: { contentTopInset = $0 }
-                .onGeometryChange(for: Bool.self) { proxy in
+                .ddOnGeometryChange(for: Bool.self) { proxy in
                     proxy.size.width >= DYDuoMetrics.legacyWideMin || (DYDuoMetrics.foldIsActive(proxy) && proxy.size.width > proxy.size.height)
                 } action: { measuredSidePanel = $0 }
                 // The author page owns the work's full-screen cover. Keep that
                 // exact presenter mounted during a fold, then move the author
                 // page only after the user dismisses the work.
-                .onChange(of: measuredSidePanel, initial: true) { _, measured in
+                .ddOnChange(of: measuredSidePanel, initial: true) { _, measured in
                     if !authorWorkOpen { supportsSidePanel = measured }
                 }
-                .onChange(of: authorWorkOpen) { _, open in
+                .ddOnChange(of: authorWorkOpen) { _, open in
                     if !open { supportsSidePanel = measuredSidePanel }
                 }
-                .onGeometryChange(for: Bool.self) { proxy in
+                .ddOnGeometryChange(for: Bool.self) { proxy in
                     DYDuoMetrics.isDuoHardware && !DYDuoMetrics.foldIsActive(proxy) && proxy.size.width > proxy.size.height
                 } action: { duoLandscape = $0 }
-                .onChange(of: wide) { _, w in
+                .ddOnChange(of: wide) { _, w in
                     // 转屏过程中尺寸会抖几下，稳定 0.4 秒再重排
                     let token = UUID(); wideToken = token
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
@@ -3978,7 +3978,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
                 .frame(width: width, height: geo.size.height, alignment: .topLeading)
                 .clipped()
             }
-            .onGeometryChange(for: CGFloat.self) { proxy in
+            .ddOnGeometryChange(for: CGFloat.self) { proxy in
                 proxy.size.width
             } action: { width in
                 if width > 1 { channelWidth = width }
@@ -4033,19 +4033,19 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
         // The video and bottom chrome reach the physical screen; add the actual
         // home-indicator inset once, inside each page, rather than twice.
         .ignoresSafeArea(.container)
-        .onChange(of: tab) { _, t in
+        .ddOnChange(of: tab) { _, t in
             if t == .recommend { focusCurrent() } else { preloader.clear() }
             if t != .live { live.stop() }
         }
-        .onChange(of: live.entered) { _, entered in
+        .ddOnChange(of: live.entered) { _, entered in
             guard !entered, liveFromFeed else { return }
             liveFromFeed = false
             DYLiveModel.log("DDFEEDLIVE back to recommend")
             if tab == .live { selectTab(.recommend) }
         }
-        .onChange(of: tab) { _, t in if t != .live { liveFromFeed = false } }
+        .ddOnChange(of: tab) { _, t in if t != .live { liveFromFeed = false } }
         // 沉浸模式（底栏按钮或更多菜单）同时藏时间 / 信号（根视图按 DDStatusBarPolicy 藏）
-        .onChange(of: statusBarImmersive, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }
+        .ddOnChange(of: statusBarImmersive, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }
         .onDisappear { DDStatusBarPolicy.shared.immersive = false }
         .navigationDestination(item: Binding(get: { supportsSidePanel ? nil : authorTarget }, set: { if !supportsSidePanel { authorTarget = $0 } })) { a in
             DYAuthorScreen(bridge: bridge, author: a, onWeb: { u in web = DYWebTarget(url: u) },
@@ -4094,7 +4094,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
             headerSearch.frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("douduo.feed")) } action: { topChrome = $0 }
+        .ddOnGeometryChange(for: CGRect.self) { $0.frame(in: .named("douduo.feed")) } action: { topChrome = $0 }
         .themeShadow(.mediaLabel)
     }
 
@@ -4419,13 +4419,13 @@ struct DYUpstreamVideoPage: View {
                 DYDanmakuBar(model: dm, focused: $danmakuFocused, onSend: sendDanmaku).padding(.bottom, max(insets.bottom, 12) + 6)
             }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: liked) { old, new in !old && new }
+        .ddSensoryFeedback(.impact(weight: .light), trigger: liked) { old, new in !old && new }
         .preference(key: DYFeedInputActivePreference.self, value: isCurrent && dm.showInput)
         .preference(key: DYFeedComposerPreference.self, value: composerEntry)
         .preference(key: DYFeedRailPreference.self, value: railEntry(fg))
         .preference(key: DYTouchpadActionsKey.self, value: isCurrent && onBack == nil ? DYTouchpadActions(id: item.id, view: AnyView(actions(fg))) : nil)
         .animation(.snappy, value: heart)
-        .onChange(of: isCurrent) { _, c in
+        .ddOnChange(of: isCurrent) { _, c in
             if !c { dm.showInput = false }
             if c, onBack == nil { DYBoostRouter.shared.adopt(boost) }
         }
@@ -4905,7 +4905,7 @@ struct DYClassicVideoPage: View {
         .overlay(alignment: .bottom) {
             if dm.showInput { DYDanmakuBar(model: dm, focused: $danmakuFocused, onSend: sendDanmaku).padding(.bottom, max(insets.bottom, 0) + 4) }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: liked) { old, new in !old && new }
+        .ddSensoryFeedback(.impact(weight: .light), trigger: liked) { old, new in !old && new }
         .dyBottomSheet(isPresented: $showShare, kind: .share) {
             DYForwardScreen(item: item, fromOfflineLibrary: usesOfflineFile,
                             onlineActionsAllowed: offlinePlayback?.onlineActionsAllowed != false)
@@ -4917,7 +4917,7 @@ struct DYClassicVideoPage: View {
             }, onWatchLater: bridge == nil ? nil : { addWatchLater() })
         }
         .onAppear { if isCurrent { publishVisible() } }
-        .onChange(of: isCurrent) { _, active in if active { publishVisible() } }
+        .ddOnChange(of: isCurrent) { _, active in if active { publishVisible() } }
         .onReceive(followStates) { states in
             followedOverride = states[item.author.secUid ?? ""] ?? states[item.author.uid ?? ""]
         }
@@ -4928,7 +4928,7 @@ struct DYClassicVideoPage: View {
             authorImage = image.map(circularAvatar)
         }
         .animation(.snappy, value: heart)
-        .onChange(of: isCurrent) { _, c in if !c { dm.showInput = false } }
+        .ddOnChange(of: isCurrent) { _, c in if !c { dm.showInput = false } }
         // 弹幕：轮到这条时才拉（一次拉整条视频的）——共用 DYDanmakuModel
         .task(id: isCurrent) { await dm.load(item, isCurrent: isCurrent, bridge: bridge) }
     }
@@ -5441,15 +5441,15 @@ struct DYCommentPanel: View {
                         Text("还没有评论").font(.footnote).foregroundStyle(.themeTextSecondary).frame(maxWidth: .infinity)
                     }
                 }
-                .scrollTargetLayout()   // 评论位置记忆要知道哪条在屏幕最上面
+                .ddScrollTargetLayout()   // 评论位置记忆要知道哪条在屏幕最上面
                 .padding(16)
             }
             .accessibilityIdentifier("douyin.comments.list")
             .modifier(DYCommentTopTracker(ids: items.map(\.id), top: $topVisibleID, paused: restoringScroll))
-            .onChange(of: pendingRestoreID) { _, id in restoreUpstreamCommentPosition(proxy, to: id) }
+            .ddOnChange(of: pendingRestoreID) { _, id in restoreUpstreamCommentPosition(proxy, to: id) }
             .scrollDismissesKeyboard(.interactively)
             .simultaneousGesture(TapGesture().onEnded { if inputFocused, !replyAutoKeyboard { inputFocused = false } })
-            .onChange(of: highlight) { _, h in
+            .ddOnChange(of: highlight) { _, h in
                 guard let h else { return }
                 withAnimation(.snappy) { proxy.scrollTo(h, anchor: .center) }
             }
@@ -5498,7 +5498,7 @@ struct DYCommentPanel: View {
             .clipped()
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("douyin.comments.panel")
-            .onGeometryChange(for: CGFloat.self) { geo in
+            .ddOnGeometryChange(for: CGFloat.self) { geo in
                 DYDuoMetrics.bottomSafeAreaOverlap(in: geo)
             } action: { bottomSafeArea = $0 }
             .task(id: aweme.id) { relatedWords = await bridge.relatedSearch(for: aweme) }
@@ -5551,7 +5551,7 @@ struct DYCommentPanel: View {
                         .padding(.trailing, trailingInset)
                         .padding(.bottom, 16)
                     }
-                    .scrollTargetLayout()
+                    .ddScrollTargetLayout()
                     .padding(.top, showsCaption ? 0 : 16)
                 }
                 .clipped()
@@ -5565,14 +5565,14 @@ struct DYCommentPanel: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .simultaneousGesture(TapGesture().onEnded { if inputFocused, !replyAutoKeyboard { inputFocused = false } })
-                .onChange(of: highlight) { _, h in
+                .ddOnChange(of: highlight) { _, h in
                     guard !showsCaption, let h else { return }
                     withAnimation(.snappy) { proxy.scrollTo(h, anchor: .center) }
                 }
             }
             .id(showsCaption)
             .transition(.identity)
-            .onChange(of: showsCaption) { _, expanded in
+            .ddOnChange(of: showsCaption) { _, expanded in
                 guard expanded else { return }
                 restoringScroll = false
                 pendingRestoreID = nil
@@ -5716,7 +5716,7 @@ struct DYCommentPanel: View {
                 .disabled(sending)
                 .accessibilityLabel("添加图片")
                 .accessibilityIdentifier("douyin.comment.image")
-                .onChange(of: pickedPhoto) { _, item in
+                .ddOnChange(of: pickedPhoto) { _, item in
                     guard let item else { return }
                     Task { await loadCommentImage(item) }
                 }
@@ -5782,10 +5782,10 @@ struct DYCommentPanel: View {
             mySec = me.secUid; myName = me.name; myAvatar = me.avatar
         }
         .task { restoreDraft() }
-        .onChange(of: draft) { _, text in DYCommentDraftStore.save(currentDraftKey, text: text) }
-        .onChange(of: replyTo?.id) { _, _ in switchDraftTarget() }
+        .ddOnChange(of: draft) { _, text in DYCommentDraftStore.save(currentDraftKey, text: text) }
+        .ddOnChange(of: replyTo?.id) { _, _ in switchDraftTarget() }
         // 选着要回复的人 / 输入框里有字：半折叠下半屏不切成触控板（DYTouchpad）
-        .onChange(of: replyTo != nil, initial: true) { _, busy in DYTouchpadHold.shared.composing = busy }
+        .ddOnChange(of: replyTo != nil, initial: true) { _, busy in DYTouchpadHold.shared.composing = busy }
         .onDisappear { DYTouchpadHold.shared.composing = false }
         .alert("这条可能已经发出去了", isPresented: Binding(get: { confirmResend != nil }, set: { if !$0 { confirmResend = nil } })) {
             Button("仍要重发") { if let id = confirmResend { Task { await deliver(id) } }; confirmResend = nil }

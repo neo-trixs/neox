@@ -66,7 +66,7 @@ struct DYOfflineDownloadScreen: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .scrollEdgeEffectHidden(true, for: .bottom)
+        .ddScrollEdgeEffectHidden(true, for: .bottom)
         .background(Color.ddBackground)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             downloadButton
@@ -74,10 +74,10 @@ struct DYOfflineDownloadScreen: View {
         .navigationTitle("离线视频")
         .navigationBarTitleDisplayMode(.inline)
         .task { await downloads.refreshRetention() }
-        .onChange(of: targetCount, initial: true) { _, count in
+        .ddOnChange(of: targetCount, initial: true) { _, count in
             if !DYOfflineDownloads.downloadCounts.contains(count) { targetCount = DYOfflineDownloads.defaultDownloadTarget }
         }
-        .onChange(of: downloading) { _, active in
+        .ddOnChange(of: downloading) { _, active in
             if !active { confirmStop = false }
         }
         .fullScreenCover(isPresented: $showLibrary, onDismiss: { DDPlayback.shared.endOfflineLibrary(libraryPresentation) }) {
@@ -171,9 +171,9 @@ struct DYOfflineDownloadScreen: View {
                     }
                 }
                 .frame(height: downloadButtonHeight)
-                .clipShape(.capsule)
-                .glassEffect(.regular.interactive(downloadButtonEnabled), in: .capsule)
-                .contentShape(.capsule)
+                .clipShape(Capsule())
+                .ddGlassEffect(.regular.interactive(downloadButtonEnabled), in: Capsule())
+                .contentShape(Capsule())
                 .opacity(downloadButtonEnabled ? 1 : 0.45)
                 .animation(reduceMotion || !downloading ? nil : .easeInOut(duration: 0.28), value: downloads.progress?.saved)
                 .accessibilityHidden(true)

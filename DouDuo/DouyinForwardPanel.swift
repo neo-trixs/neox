@@ -119,7 +119,7 @@ struct DYClassicNativeForwardPanel: View {
                                         .symbolRenderingMode(.palette)
                                         .foregroundStyle(.white, Color(red: 1, green: 0.17, blue: 0.33))
                                         .font(.system(size: 22, weight: .semibold))
-                                        .background(.black, in: .circle).offset(x: 2, y: 2)
+                                        .background(.black, in: Circle()).offset(x: 2, y: 2)
                                 }
                             }
                             .accessibilityHidden(true)
@@ -339,7 +339,7 @@ struct DYUpstreamNativeForwardPanel: View {
                                         .symbolRenderingMode(.palette)
                                         .foregroundStyle(.white, Color(red: 1, green: 0.17, blue: 0.33))
                                         .font(.system(size: 22, weight: .semibold))
-                                        .background(.black, in: .circle).offset(x: 2, y: 2)
+                                        .background(.black, in: Circle()).offset(x: 2, y: 2)
                                 }
                             }
                             .accessibilityHidden(true)

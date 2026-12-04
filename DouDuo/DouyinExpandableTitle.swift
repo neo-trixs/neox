@@ -123,7 +123,7 @@ struct DYClassicExpandableTitle: View {
             .lineLimit(expanded ? nil : 2)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .ddOnGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .accessibilityIdentifier("douyin.description")
             .environment(\.openURL, OpenURLAction { url in
                 if url == DYCaptionText.expandURL || url == DYCaptionText.actionURL {
@@ -134,7 +134,7 @@ struct DYClassicExpandableTitle: View {
                 searchHashtag(name)
                 return .handled
             })
-            .onChange(of: previewLayout, initial: true) { old, layout in
+            .ddOnChange(of: previewLayout, initial: true) { old, layout in
                 if old.text != layout.text { expanded = false }
                 truncatedText = DYCaptionText.truncated(layout.text, hashtags: layout.hashtags,
                                                         width: layout.width, pointSize: layout.pointSize, maxLines: 2)
@@ -299,11 +299,11 @@ struct DYExpandableTitle: View {
                 .lineLimit(expanded ? nil : 1)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
+                .ddOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
                 .background(alignment: .topLeading) {
                     Text(caption)
                         .fixedSize(horizontal: false, vertical: true)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+                        .ddOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
                         .hidden().accessibilityHidden(true)
                 }
                 .accessibilityIdentifier("douyin.description")

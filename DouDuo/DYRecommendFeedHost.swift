@@ -565,7 +565,7 @@ struct DYOfflineLibraryScreen: View {
     let presentation: UUID
     @Environment(\.dismiss) private var dismiss
     @State private var fallbackBridge: DouyinBridge?
-    @State private var playback: DYListPlayback?
+    @StateObject private var playback: DYListPlayback?
     @State private var initialized = false
     @State private var reloadRevision = 0
 

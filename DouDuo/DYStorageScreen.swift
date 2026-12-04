@@ -60,13 +60,13 @@ struct DYStorageScreen: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .scrollEdgeEffectHidden(true, for: .bottom)
+        .ddScrollEdgeEffectHidden(true, for: .bottom)
         .background(Color.ddBackground)
         .safeAreaInset(edge: .bottom, spacing: 0) { cleanupBar }
         .navigationTitle("储存空间")
         .navigationBarTitleDisplayMode(.inline)
         .task { await refresh() }
-        .onChange(of: downloads.storageRevision) { _, _ in
+        .ddOnChange(of: downloads.storageRevision) { _, _ in
             Task { await refresh() }
         }
         .refreshable { await refresh() }
@@ -157,7 +157,7 @@ struct DYStorageScreen: View {
                 Text(clearing ? "正在清理…" : "清理缓存")
                     .frame(maxWidth: .infinity, minHeight: 24)
             }
-            .buttonStyle(.glassProminent)
+            .ddGlassProminentButton()
             .tint(Color(red: 1, green: 59.0 / 255, blue: 48.0 / 255))
             .buttonBorderShape(.capsule)
             .controlSize(.large)

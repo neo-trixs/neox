@@ -16,7 +16,7 @@ struct DYChatHeader: View {
         }
         .frame(maxWidth: maximumWidth, alignment: .leading)
         .fixedSize(horizontal: true, vertical: true)
-        .glassEffect(onProfile == nil ? .regular : .regular.interactive(), in: .capsule)
+        .ddGlassEffect(onProfile == nil ? .regular : .regular.interactive(), in: Capsule())
         .accessibilityIdentifier("douyin.messages.chat.header")
     }
 
@@ -27,7 +27,7 @@ struct DYChatHeader: View {
             } placeholder: {
                 Image(systemName: "person.crop.circle.fill").resizable().scaledToFit()
             }
-            .frame(width: 36, height: 36).clipShape(.circle)
+            .frame(width: 36, height: 36).clipShape(Circle())
             .accessibilityHidden(true)
             Text(row.name).font(.headline).lineLimit(1)
             if let streak = row.streak { DYStreakBadge(streak: streak) }
@@ -36,6 +36,6 @@ struct DYChatHeader: View {
             }
         }
         .padding(.leading, 6).padding(.trailing, 12).padding(.vertical, 6)
-        .contentShape(.capsule)
+        .contentShape(Capsule())
     }
 }

@@ -10,7 +10,7 @@ struct DYMessageDivider: View {
     var body: some View {
         Color.clear
         .frame(width: 44)
-        .contentShape(.rect)
+        .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 2, coordinateSpace: .global)
                 .onChanged { value in

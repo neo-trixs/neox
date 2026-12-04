@@ -48,7 +48,7 @@ struct DYChatOptionsPopover: View {
                                 }
                                 .frame(minHeight: 48)
                                 .padding(.horizontal, 18).padding(.vertical, 2)
-                                .contentShape(.rect)
+                                .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .disabled(working != nil || option.disabled)

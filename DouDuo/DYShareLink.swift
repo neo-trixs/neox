@@ -94,9 +94,9 @@ struct DYSharedLinkOpener: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: scenePhase) { _, phase in if phase == .active { watcher.check() } }
+            .ddOnChange(of: scenePhase) { _, phase in if phase == .active { watcher.check() } }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in watcher.check() }
-            .onChange(of: watcher.pendingVideoID) { _, id in
+            .ddOnChange(of: watcher.pendingVideoID) { _, id in
                 guard let id else { return }
                 watcher.pendingVideoID = nil
                 Task { await open(id) }

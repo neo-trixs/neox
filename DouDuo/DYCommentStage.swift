@@ -128,24 +128,24 @@ struct DYCommentStage<Feed: View, Author: View>: View {
                     .accessibilityIdentifier("douyin.touchpad.rail")
             }
         }
-        .onChange(of: layout.resident, initial: true) { _, resident in
+        .ddOnChange(of: layout.resident, initial: true) { _, resident in
             onLayout(resident, layout.resident && layout.sideBySide)
         }
-        .onChange(of: layout.resident && layout.sideBySide, initial: true) { _, bookFold in
+        .ddOnChange(of: layout.resident && layout.sideBySide, initial: true) { _, bookFold in
             onLayout(layout.resident, bookFold)
         }
         // 折成半折叠直接是触控板，点了才出评论；评论 4 秒没碰再回触控板。换视频不复位
-        .onChange(of: padLayout, initial: true) { _, on in
+        .ddOnChange(of: padLayout, initial: true) { _, on in
             DYLiveModel.log("DDTOUCHPAD layout=\(on ? "半折叠上下分" : "其他")")
             padTimer?.cancel()
             padShown = on
         }
         // 从直播间划回视频：保持触控板
-        .onChange(of: liveHere) { _, live in
+        .ddOnChange(of: liveHere) { _, live in
             if live, padLayout { padTimer?.cancel(); padShown = true }
         }
         // 点了右侧菜单的评论键（它是 toggle）：不管开关往哪边变，都回到评论
-        .onChange(of: showComments) { _, _ in
+        .ddOnChange(of: showComments) { _, _ in
             if padShown, padLayout { withAnimation(.easeInOut(duration: 0.25)) { padShown = false }; lastTouch = Date(); armPad() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }

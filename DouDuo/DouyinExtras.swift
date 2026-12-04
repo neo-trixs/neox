@@ -1256,7 +1256,7 @@ struct DYGrid: View {
                             .padding(.horizontal, 16).padding(.vertical, 10)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .ddGlassEffect(.regular.interactive(), in: Capsule())
                     .padding(.bottom, 20)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .accessibilityIdentifier("douyin.author.jumpRecent")
@@ -1286,7 +1286,7 @@ struct DYGrid: View {
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 6).padding(.vertical, 3)
-                        .background(Color.black.opacity(0.6), in: .rect(cornerRadius: 4))
+                        .background(Color.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
                         .padding(5)
                         .accessibilityIdentifier("douyin.grid.recent")
                 }
@@ -1328,16 +1328,16 @@ private struct DYBottomYKey: PreferenceKey {
 
 /// Lives with the presentation request so a window transfer can remount the
 /// player without restoring the original grid selection or losing progress.
-@Observable @MainActor
-final class DYListPlayback {
-    var items: [DYAweme]
-    var currentID: String?
-    var resume: [String: Double] = [:]
-    var liked: Set<String>
-    var collected: Set<String>
-    var loadingMore = false
-    var loadingOlder = false
-    @ObservationIgnored private var offlineCheckpoint: DYOfflineVideoStore.PlaybackCheckpoint?
+ @MainActor
+final class DYListPlayback: ObservableObject {
+    @Published var items: [DYAweme]
+    @Published var currentID: String?
+    @Published var resume: [String: Double] = [:]
+    @Published var liked: Set<String>
+    @Published var collected: Set<String>
+    @Published var loadingMore = false
+    @Published var loadingOlder = false
+    private var offlineCheckpoint: DYOfflineVideoStore.PlaybackCheckpoint?
 
     init(items: [DYAweme], start: Int) {
         self.items = items
@@ -1402,11 +1402,11 @@ final class DYListPlayback {
 }
 
 struct DYListPlayer: View {
-    @State private var searchSession: DYSearchSession?
+    @StateObject private var searchSession: DYSearchSession?
     @State private var searchIsSplit = false
     let bridge: DouyinBridge
     let title: String
-    @State private var playback: DYListPlayback
+    @StateObject private var playback: DYListPlayback
     /// 滚动位置单独一个状态：直接绑 currentID 的话，SwiftUI 在下一条滑过中线时就把它设成当前条并开播，
     /// 画面还在往上走就已经出声了。当前条只在收尾动画停住时（DYPagingSpeedBridge.didSettle）才切。
     @State private var scrollPos: String?
@@ -1496,7 +1496,7 @@ struct DYListPlayer: View {
         #endif
         .modifier(DYSearchPresentation(bridge: bridge, session: $searchSession, isSplit: $searchIsSplit,
                                       onOpen: { showComments = false }))
-        .onChange(of: showComments) { _, shown in if shown { searchSession = nil } }
+        .ddOnChange(of: showComments) { _, shown in if shown { searchSession = nil } }
         // Full-screen works own their chrome; do not inherit the author split
         // pane's hidden rail or the home page's pinned header.
         .environment(\.duoSystemBars, true)
@@ -1508,7 +1508,7 @@ struct DYListPlayer: View {
             networkIsOffline = offline
             if offline { showComments = false }
         }
-        .onChange(of: playback.currentID) { old, new in
+        .ddOnChange(of: playback.currentID) { old, new in
             if new == nil, let old, playback.items.contains(where: { $0.id == old }) {
                 playback.currentID = old
                 return
@@ -1583,13 +1583,13 @@ struct DYListPlayer: View {
                 DYPagerStack(items: playback.items, currentID: playback.currentID, page: { item in
                     page(item, insets: insets)
                 })
-                .scrollTargetLayout()
+                .ddScrollTargetLayout()
                 .background(DYPagingSpeedBridge(ids: playback.items.map(\.id), currentID: $playback.currentID))
             }
             .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $scrollPos, anchor: .center)
+            .ddScrollPosition(id: $scrollPos, anchor: .center)
             .onAppear { scrollPos = playback.currentID }
-            .onChange(of: playback.currentID) { _, new in if scrollPos != new { scrollPos = new } }
+            .ddOnChange(of: playback.currentID) { _, new in if scrollPos != new { scrollPos = new } }
             .scrollIndicators(.hidden)
             .ignoresSafeArea()
         }
@@ -2036,7 +2036,7 @@ struct DYSearchScreen: View {
     let onAuthor: (DYAweme) -> Void
     private let onClose: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
-    @State private var state: DYSearchSession
+    @StateObject private var state: DYSearchSession
     @State private var open: DYListTarget?
 
     init(bridge: DouyinBridge, onAuthor: @escaping (DYAweme) -> Void, initialQuery: String = "",
@@ -2689,15 +2689,15 @@ struct DYMineScreen: View {
             reconcileLikesIfVisible()
         }
         .onDisappear { cancelLikeResync() }
-        .onChange(of: mineVisible) { _, visible in
+        .ddOnChange(of: mineVisible) { _, visible in
             if visible { reconcileLikesIfVisible() } else { cancelLikeResync() }
         }
-        .onChange(of: kind) { _, k in
+        .ddOnChange(of: kind) { _, k in
             manageMsg = nil; managing = false; picked = []; Self.cachedKind = k; ensure(k)
             reconcileLikesIfVisible()
         }
         .onReceive(DYLikeSyncCenter.shared.$lastChange) { _ in reconcileLikesIfVisible() }
-        .onChange(of: open?.id) { _, opened in
+        .ddOnChange(of: open?.id) { _, opened in
             if opened == nil { reconcileLikesIfVisible() }
         }
         .confirmationDialog(confirmBatch?.title ?? "", isPresented: Binding(get: { confirmBatch != nil }, set: { if !$0 { confirmBatch = nil } }),
@@ -3413,13 +3413,13 @@ struct DYFollowFeed: View {
                                         onNavigateLeft: onChannelDrag == nil ? onShowRecommendations : nil,
                                         onChannelDrag: onChannelDrag, onChannelDragEnd: onChannelDragEnd)
                     })
-                    .scrollTargetLayout()
+                    .ddScrollTargetLayout()
                     .background(DYPagingSpeedBridge(ids: m.items.map(\.id), currentID: currentID))
                 }
                 .scrollTargetBehavior(.paging)
-                .scrollPosition(id: $scrollPos, anchor: .center)
+                .ddScrollPosition(id: $scrollPos, anchor: .center)
                 .onAppear { scrollPos = currentID.wrappedValue }
-                .onChange(of: currentID.wrappedValue) { _, new in if scrollPos != new { scrollPos = new } }
+                .ddOnChange(of: currentID.wrappedValue) { _, new in if scrollPos != new { scrollPos = new } }
                 .scrollIndicators(.hidden)
                 .ignoresSafeArea()
             }
@@ -3459,14 +3459,14 @@ struct DYFollowFeed: View {
             let restored = DYFollowFeedSelection.restored(preserved: currentID.wrappedValue, ids: m.items.map(\.id))
             if currentID.wrappedValue != restored { currentID.wrappedValue = restored }
         }
-        .onChange(of: currentID.wrappedValue) { old, new in
+        .ddOnChange(of: currentID.wrappedValue) { old, new in
             if new == nil, let old, m.items.contains(where: { $0.id == old }) { currentID.wrappedValue = old; return }
             guard let i = m.items.firstIndex(where: { $0.id == new }) else { return }
             preloader.update(m.items, current: i)
             if i >= m.items.count - 4 { Task { await m.loadMore() } }
         }
         // 关注页只放关注作品。关注主播开播统一走直播页的「我的关注」。
-        .onChange(of: active) { _, a in if !a { preloader.clear() } }
+        .ddOnChange(of: active) { _, a in if !a { preloader.clear() } }
         .onReceive(DYLikeSyncCenter.shared.$lastChange) { change in
             if let change {
                 likedState[change.id] = change.liked

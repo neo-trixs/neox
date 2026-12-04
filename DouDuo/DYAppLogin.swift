@@ -58,8 +58,8 @@ struct DYAppLoginScreen: View {
                 }
             }
         }
-        .onChange(of: page.loggedIn) { _, ok in if ok { dismiss() } }
-        .onChange(of: nativeLogin.phase) { _, ph in if ph == .done { dismiss() } }
+        .ddOnChange(of: page.loggedIn) { _, ok in if ok { dismiss() } }
+        .ddOnChange(of: nativeLogin.phase) { _, ph in if ph == .done { dismiss() } }
 
         // 登录页里换 cookie 是预期内的，登录守护别弹
         .onAppear {
@@ -108,7 +108,7 @@ struct DYAppLoginScreen: View {
             .frame(maxWidth: 460)
             .frame(maxWidth: .infinity)
         }
-        .onChange(of: mode) { _, m in
+        .ddOnChange(of: mode) { _, m in
             // 切到手机号：扫码轮询停掉（两套登录会话不能同时进行）；切回扫码重新取码
             // （手机号的会话准备放到点「获取验证码」时再做：只是切过来看一眼不该清掉现有登录）
             nativeLogin.cancel()

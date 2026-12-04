@@ -122,12 +122,12 @@ enum FCFeedbackStage {
     }
 }
 
-@MainActor @Observable
-final class FCFeedbackStore {
+@MainActor
+final class FCFeedbackStore: ObservableObject {
     static let shared = FCFeedbackStore()
     private static let key = "fc.feedback.mine.v1"
-    private(set) var records: [FCFeedbackRecord] = []
-    private(set) var refreshing = false
+    @Published private(set) var records: [FCFeedbackRecord] = []
+    @Published private(set) var refreshing = false
     var unreadCount: Int { records.filter { $0.unread == true }.count }
 
     init() {
@@ -267,8 +267,8 @@ struct FCPickedMovie: Transferable {
     }
 }
 
-@MainActor @Observable
-final class FCFeedbackDraft {
+@MainActor
+final class FCFeedbackDraft: ObservableObject {
     struct Shot: Identifiable { let id = UUID(); let image: UIImage; let data: Data; let type: String }
     struct Video: Identifiable {
         var id = UUID()
@@ -285,9 +285,9 @@ final class FCFeedbackDraft {
 
     static let maxShots = 3
     static let maxVideo = 40 * 1024 * 1024
-    var shots: [Shot] = []
-    var video: Video?
-    var notice: String?
+    @Published var shots: [Shot] = []
+    @Published var video: Video?
+    @Published var notice: String?
     var busy: Bool { video?.loading == true || video?.progress != nil }
     var slotsLeft: Int { Self.maxShots - shots.count + (video == nil ? 1 : 0) }
     var videoTooBig: Bool { (video?.bytes ?? 0) > Self.maxVideo && !busy }
@@ -390,7 +390,7 @@ private let fcZH = Locale(identifier: "zh_CN")
 // MARK: - 附件区（反馈页 / 补充页共用）
 
 struct FCAttachmentSection: View {
-    @Bindable var draft: FCFeedbackDraft
+    @ObservedObject var draft: FCFeedbackDraft
     @State private var picks: [PhotosPickerItem] = []
     private let tile: CGFloat = 76
 
@@ -428,7 +428,7 @@ struct FCAttachmentSection: View {
             Text("最多 \(FCFeedbackDraft.maxShots) 张截图和 1 段视频（录屏、手机拍的都行）。超过 10MB 的视频会自动压缩。")
         }
         .listRowBackground(FCFeedbackApp.surface)
-        .onChange(of: picks) { _, items in
+        .ddOnChange(of: picks) { _, items in
             guard !items.isEmpty else { return }
             picks = []
             Task { await draft.ingest(items) }
@@ -551,7 +551,7 @@ struct FCFeedbackScreen: View {
     @State private var text = ""
     @State private var device = FCDeviceInfo.model
     @State private var system = FCDeviceInfo.system
-    @State private var draft = FCFeedbackDraft()
+    @StateObject private var draft = FCFeedbackDraft()
     @State private var attachLog = true
     @State private var logBytes: Int?
     @State private var sending = false
@@ -717,7 +717,7 @@ struct FCTextBox: View {
                 .scrollContentBackground(.hidden)
                 .foregroundStyle(FCFeedbackApp.textPrimary)
                 .accessibilityIdentifier("fc.feedback.text")
-                .onChange(of: text) { _, v in if v.count > 2000 { text = String(v.prefix(2000)) } }
+                .ddOnChange(of: text) { _, v in if v.count > 2000 { text = String(v.prefix(2000)) } }
         }
     }
 }
@@ -778,7 +778,7 @@ private struct FCFeedbackDone: View {
 // MARK: - 我的反馈
 
 struct FCMyFeedbackScreen: View {
-    @State private var store = FCFeedbackStore.shared
+    @StateObject private var store = FCFeedbackStore.shared
 
     var body: some View {
         List {
@@ -916,7 +916,7 @@ struct FCFeedbackStatusPill: View {
 
 private struct FCFeedbackDetail: View {
     let id: String
-    @State private var store = FCFeedbackStore.shared
+    @StateObject private var store = FCFeedbackStore.shared
     @State private var supplementing = false
     private var record: FCFeedbackRecord? { store.records.first { $0.id == id } }
 
@@ -998,7 +998,7 @@ private struct FCFeedbackDetail: View {
 private struct FCSupplementScreen: View {
     let record: FCFeedbackRecord
     @State private var text = ""
-    @State private var draft = FCFeedbackDraft()
+    @StateObject private var draft = FCFeedbackDraft()
     @State private var attachLog = true
     @State private var sending = false
     @State private var upload: Double?

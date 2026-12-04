@@ -55,7 +55,7 @@ struct DYFeedPager<Page: View>: View {
             }
             .scrollTargetBehavior(.paging)
             .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.always)
+            .ddScrollBounceBehavior(.always)
             .ignoresSafeArea()
         }
         .background(Color.black.ignoresSafeArea())
@@ -79,18 +79,18 @@ struct DYFeedPager<Page: View>: View {
             mounted = window(around: currentID)
             jumpToken &+= 1
         }
-        .onChange(of: currentID) { _, id in
+        .ddOnChange(of: currentID) { _, id in
             if let id { DDAudioFloor.commit(id, via: "current") }
             if let id, !mounted.contains(id) { mounted.append(id) }
             scheduleShift()
             jumpToken &+= 1
         }
-        .onChange(of: items.map(\.id)) { _, _ in
+        .ddOnChange(of: items.map(\.id)) { _, _ in
             if let id = currentID, !mounted.contains(id) { mounted.append(id) }
             scheduleShift()
             jumpToken &+= 1
         }
-        .onChange(of: scrollID) { _, id in
+        .ddOnChange(of: scrollID) { _, id in
             guard let id, id == currentID else { return }
             jumpToken &+= 1
         }

@@ -177,11 +177,11 @@ struct DYImageGallery: View {
             prefetchTask?.cancel()
             audio.teardown()
         }
-        .onChange(of: isActive) { _, active in
+        .ddOnChange(of: isActive) { _, active in
             audio.sync(url: musicURL, active: active, muted: muted)
             if active { prefetch() }
         }
-        .onChange(of: muted) { _, m in
+        .ddOnChange(of: muted) { _, m in
             audio.sync(url: musicURL, active: isActive, muted: m)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in

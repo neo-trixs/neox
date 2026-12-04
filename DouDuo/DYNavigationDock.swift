@@ -104,19 +104,19 @@ struct DYSystemTabBar: ViewModifier {
             content.toolbarVisibility(.hidden, for: .tabBar)
                 .toolbarVerticalBehavior(.disabled)
                 .toolbarBackgroundVisibility(.hidden, for: .bottomBar)
-                .safeAreaPadding(.bottom, hidden || owner == nil ? 0 : DYClassicBottomBarHeight)
-                .onChange(of: hidden, initial: true) { _, h in
+                .ddSafeAreaPadding(.bottom, hidden || owner == nil ? 0 : DYClassicBottomBarHeight)
+                .ddOnChange(of: hidden, initial: true) { _, h in
                     if let owner { DYClassicBarState.shared.set(owner, hidden: h) }
                 }
         } else { content }
     }
 }
 
-@MainActor @Observable
-final class DYClassicBarState {
+@MainActor
+final class DYClassicBarState: ObservableObject {
     static let shared = DYClassicBarState()
-    private(set) var hidden: Set<DYMainTab> = []
-    var immersive = false
+    @Published private(set) var hidden: Set<DYMainTab> = []
+    @Published var immersive = false
     func set(_ tab: DYMainTab, hidden h: Bool) {
         if h { hidden.insert(tab) } else { hidden.remove(tab) }
     }
@@ -124,11 +124,11 @@ final class DYClassicBarState {
 
 let DYClassicBottomBarHeight: CGFloat = 50
 
-@MainActor @Observable
-final class DYPlaybackVisibility {
+@MainActor
+final class DYPlaybackVisibility: ObservableObject {
     static let shared = DYPlaybackVisibility()
-    private(set) var paused = false
-    @ObservationIgnored private var owner: UUID?
+    @Published private(set) var paused = false
+    private var owner: UUID?
     func report(_ id: UUID, active: Bool, userPaused: Bool) {
         if active {
             owner = id
@@ -140,10 +140,10 @@ final class DYPlaybackVisibility {
     }
 }
 
-@MainActor @Observable
-final class DYImmersiveState {
+@MainActor
+final class DYImmersiveState: ObservableObject {
     static let shared = DYImmersiveState()
-    var on = false
+    @Published var on = false
 }
 
 struct DYImmersiveExitButton: View {
@@ -373,7 +373,7 @@ struct DYNativeVideoActions: View {
             if verticalEdge == nil, let onBack {
                 standaloneControls(onBack)
                     .buttonStyle(.plain)
-                    .glassEffect(.regular, in: .capsule)
+                    .ddGlassEffect(.regular, in: Capsule())
                     .padding(.leading, 8)
                     .padding(.top, 8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -411,7 +411,7 @@ struct DYNativeVideoActions: View {
                         actions.share
                     }
                     .padding(.vertical, 5)
-                    .glassEffect(.regular, in: .capsule)
+                    .ddGlassEffect(.regular, in: Capsule())
                     .environment(\.colorScheme, .dark)
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("douyin.video.actions")

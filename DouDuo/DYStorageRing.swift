@@ -43,7 +43,7 @@ struct DYStorageRing: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
                 .frame(width: diameter - 2 * lineWidth - 8)
-                .contentTransition(reduceMotion ? .identity : .numericText())
+                .ddNumericTextTransition(enabled: !reduceMotion)
         }
         .frame(width: diameter, height: diameter)
         .accessibilityElement(children: .ignore)

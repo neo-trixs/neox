@@ -21,7 +21,7 @@ struct DYChatComposer: View {
                 }
                     .font(.footnote)
                     .padding(.horizontal, 14).padding(.vertical, 8)
-                    .glassEffect(.regular, in: .capsule)
+                    .ddGlassEffect(.regular, in: Capsule())
                     .accessibilityIdentifier("douyin.messages.composer.error")
             }
             if emojiOpen {
@@ -39,7 +39,7 @@ struct DYChatComposer: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 9).frame(height: 32)
                         .background(Capsule().fill(Color.white.opacity(0.12)))
-                        .contentShape(.rect)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .padding(.leading, 8)
@@ -65,22 +65,22 @@ struct DYChatComposer: View {
             }
             .padding(.trailing, 8)
             .frame(minHeight: 44)
-            .glassEffect(.regular, in: .capsule)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { model.height = $0 }
+            .ddGlassEffect(.regular, in: Capsule())
+            .ddOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { model.height = $0 }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("douyin.messages.composer")
         }
         .animation(.easeOut(duration: 0.15), value: focused)
         .animation(.easeOut(duration: 0.2), value: emojiOpen)
-        .onChange(of: active) { _, active in if !active { focused = false; emojiOpen = false } }
-        .onChange(of: focused) { _, focused in
+        .ddOnChange(of: active) { _, active in if !active { focused = false; emojiOpen = false } }
+        .ddOnChange(of: focused) { _, focused in
             model.isEditing = focused
             if focused { emojiOpen = false }
         }
         .task(id: emojiOpen) {
             if emojiOpen, let bridge { await DYEmojiStore.shared.load(bridge: bridge) }
         }
-        .onChange(of: pickedPhoto) { _, item in
+        .ddOnChange(of: pickedPhoto) { _, item in
             guard let item else { return }
             Task { await loadPhoto(item) }
         }
@@ -110,7 +110,7 @@ struct DYChatComposer: View {
                 if photoLoading { ProgressView() }
                 else { Image("MessageAttachment").resizable().scaledToFit().frame(width: 28, height: 28) }
             }
-            .frame(width: 40, height: 44).contentShape(.rect)
+            .frame(width: 40, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("发送图片")
@@ -142,7 +142,7 @@ struct DYChatComposer: View {
                     Image("MessageEmoji").resizable().scaledToFit().frame(width: 28, height: 28)
                 }
             }
-            .frame(width: 40, height: 44).contentShape(.rect)
+            .frame(width: 40, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(emojiOpen ? "收起表情" : "表情")
@@ -156,7 +156,7 @@ struct DYChatComposer: View {
             Task { await model.perform(action) }
         } label: {
             Image(image).resizable().scaledToFit().frame(width: size, height: size)
-                .frame(width: 40, height: 44).contentShape(.rect)
+                .frame(width: 40, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -180,7 +180,7 @@ private struct DYChatEmojiPanel: View {
                             Image(uiImage: img).resizable().scaledToFit()
                                 .frame(width: 30, height: 30)
                                 .frame(maxWidth: .infinity, minHeight: 40)
-                                .contentShape(.rect)
+                                .contentShape(Rectangle())
                         }
                     }
                     .buttonStyle(.plain)
@@ -195,15 +195,15 @@ private struct DYChatEmojiPanel: View {
         .overlay(alignment: .bottomTrailing) {
             Button(action: onDelete) {
                 Image(systemName: "delete.left").font(.system(size: 18, weight: .regular))
-                    .frame(width: 52, height: 36).contentShape(.rect)
+                    .frame(width: 52, height: 36).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .glassEffect(.regular, in: .capsule)
+            .ddGlassEffect(.regular, in: Capsule())
             .padding(8)
             .accessibilityLabel("删除")
             .accessibilityIdentifier("douyin.messages.composer.emoji.delete")
         }
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .ddGlassEffect(.regular, in: RoundedRectangle(cornerRadius: 20))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("douyin.messages.composer.emojiPanel")
     }
@@ -225,7 +225,7 @@ private struct DYChatPhotoConfirm: View {
             Image(uiImage: image)
                 .resizable().scaledToFit()
                 .frame(maxWidth: .infinity, maxHeight: 220)
-                .clipShape(.rect(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
             HStack(spacing: 12) {
                 Button(role: .cancel, action: onCancel) { Text("取消").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).controlSize(.large)

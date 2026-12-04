@@ -622,7 +622,7 @@ struct DYLiveChatOverlay: View {
                 }
                 if m.count > 1 {
                     Text("×\(m.count)").font(.system(size: 15, weight: .heavy).italic()).foregroundStyle(Self.giftColor)
-                        .contentTransition(.numericText())
+                        .ddNumericTextTransition()
                 }
             }
         case .emoji:

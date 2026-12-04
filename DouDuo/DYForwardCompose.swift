@@ -29,7 +29,7 @@ struct DYForwardCompose: View {
                         .overlay { Image(systemName: "play.rectangle").foregroundStyle(.secondary) }
                 }
                 .frame(width: 64, height: 84)
-                .clipShape(.rect(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
                 .accessibilityLabel("待分享作品")
             }
             Button {
@@ -44,7 +44,7 @@ struct DYForwardCompose: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .foregroundStyle(.white)
-                .background(Color(red: 1, green: 0.17, blue: 0.33), in: .rect(cornerRadius: 12))
+                .background(Color(red: 1, green: 0.17, blue: 0.33), in: RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(.plain)
             .disabled(sending || requiresVerification)

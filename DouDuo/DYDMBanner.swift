@@ -374,16 +374,16 @@ struct DYDMBannerModifier: ViewModifier {
         }
         .animation(DYDMBannerPolicy.animates(reduceMotion: reduceMotion) ? .easeOut(duration: 0.25) : nil, value: center.visible)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: offlineDownloads.banner?.id)
-        .onChange(of: messagesVisible) { _, open in
+        .ddOnChange(of: messagesVisible) { _, open in
             if open { center.dismiss() }
         }
-        .onChange(of: scenePhase) { _, phase in
+        .ddOnChange(of: scenePhase) { _, phase in
             if phase != .active {
                 center.cancelDirect()
                 center.dismiss()
             }
         }
-        .onChange(of: cache.scopeGeneration) { _, _ in
+        .ddOnChange(of: cache.scopeGeneration) { _, _ in
             center.cancelDirect()
             center.dismiss()
         }
@@ -402,8 +402,8 @@ private struct DYDMBannerRefreshMotion: ViewModifier {
         content
             .scaleEffect(reduceMotion ? 1 : scale, anchor: .center)
             .offset(x: reduceMotion ? 0 : offset)
-            .onChange(of: pulse) { _, new in play(new) }
-            .onChange(of: reduceMotion) { _, _ in rest() }
+            .ddOnChange(of: pulse) { _, new in play(new) }
+            .ddOnChange(of: reduceMotion) { _, _ in rest() }
     }
 
     private func rest() {

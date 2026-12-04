@@ -209,7 +209,7 @@ struct DouDuoApp: App {
                 #endif
             }
             .onAppear { DDAppearance.applyToWindows(appearance) }
-            .onChange(of: appearance) { _, value in DDAppearance.applyToWindows(value) }
+            .ddOnChange(of: appearance) { _, value in DDAppearance.applyToWindows(value) }
             .statusBarHidden(statusBar.hidden)
             #if DEBUG
             .overlay(alignment: .topLeading) { DDAppearanceStateProbe() }
@@ -228,7 +228,7 @@ struct DouDuoApp: App {
         }
         // 退到后台 / 锁屏：短视频按「后台播放」停声。直播走同一条恢复，是否出声看「后台直播声音」。
         // 回到前台会先经过 inactive。这里如果当成后台，会把刚刚恢复的直播立刻停掉。
-        .onChange(of: scenePhase) { _, phase in
+        .ddOnChange(of: scenePhase) { _, phase in
             #if DEBUG
             LocalVideoLaunch.log("DDSCENE phase=\(String(describing: phase))")
             #endif
@@ -278,7 +278,7 @@ struct DYOfflineAutomaticDownload: ViewModifier {
             guard !Task.isCancelled, activeTarget != nil else { return }
             downloads.startAutomatic(candidateSource: candidateSource)
         }
-        .onChange(of: enabled) { _, enabled in
+        .ddOnChange(of: enabled) { _, enabled in
             if !enabled { downloads.stopAutomatic() }
         }
     }

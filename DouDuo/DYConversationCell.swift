@@ -47,7 +47,7 @@ struct DYConversationCell: View {
             Rectangle().fill(.separator).frame(height: 0.5)
                 .padding(.leading, compact ? 8 : 76).padding(.trailing, compact ? 8 : 16)
         }
-        .contentShape(.rect)
+        .contentShape(Rectangle())
     }
 
     private var avatar: some View {
@@ -57,7 +57,7 @@ struct DYConversationCell: View {
             Image(systemName: "person.crop.circle.fill").resizable().scaledToFit()
                 .foregroundStyle(.secondary)
         }
-        .frame(width: 48, height: 48).clipShape(.circle)
+        .frame(width: 48, height: 48).clipShape(Circle())
         .overlay(alignment: .bottomTrailing) {
             if followsMe { DYFollowingHeart().offset(x: 3, y: 3) }
         }
@@ -68,7 +68,7 @@ struct DYConversationCell: View {
         if !row.badge.isEmpty {
             Text(row.badge).font(.caption2.weight(.bold)).foregroundStyle(.white)
                 .padding(.horizontal, 6).padding(.vertical, 2)
-                .background(.red, in: .capsule)
+                .background(.red, in: Capsule())
         }
     }
 }

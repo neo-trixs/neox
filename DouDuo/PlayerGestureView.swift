@@ -299,8 +299,8 @@ struct PlayerGestureView: UIViewRepresentable {
 #if DEBUG
 /// UI regression evidence for a hold that might start and end within one drag.
 /// Excluded from the installable Release app.
-@Observable final class DYGestureDiagnostics {
+ final class DYGestureDiagnostics: ObservableObject {
     static let shared = DYGestureDiagnostics()
-    var boostStarts = 0
+    @Published var boostStarts = 0
 }
 #endif

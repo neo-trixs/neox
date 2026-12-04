@@ -315,7 +315,7 @@ struct DYFeedLiveVideo: View {
         .opacity(controller.videoSize.width > 0 ? 1 : 0)
         .allowsHitTesting(false)
         .onAppear { if controller.videoSize.width > 0 { onFirstFrame() } }
-        .onChange(of: controller.videoSize.width > 0) { _, has in if has { onFirstFrame() } }
+        .ddOnChange(of: controller.videoSize.width > 0) { _, has in if has { onFirstFrame() } }
     }
 }
 

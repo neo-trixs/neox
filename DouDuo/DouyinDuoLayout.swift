@@ -253,8 +253,8 @@ struct DYRailInputLock: ViewModifier {
             .disabled(inactive)
             .allowsHitTesting(!inactive)
             .onAppear { keyboard.reconcile() }
-            .onChange(of: scenePhase) { _, phase in if phase == .active { keyboard.reconcile() } }
-            .onChange(of: keyboard.visible) { _, _ in keyboard.reconcile() }
+            .ddOnChange(of: scenePhase) { _, phase in if phase == .active { keyboard.reconcile() } }
+            .ddOnChange(of: keyboard.visible) { _, _ in keyboard.reconcile() }
     }
 }
 
@@ -323,7 +323,7 @@ private struct DYRailReservedNudgeBox<Content: View>: View {
             // Measure the unshifted wrapper so our own translation cannot cause feedback.
             .background {
                 Color.clear
-                    .onGeometryChange(for: CGSize.self) { proxy in
+                    .ddOnGeometryChange(for: CGSize.self) { proxy in
                         DYReservedNudge.offset(in: proxy, railEdge: railEdge, layoutDirection: layoutDirection, verticalSpace: verticalSpace)
                     } action: { new in
                         if hypot(new.width - nudge.width, new.height - nudge.height) > 0.5 { nudge = new }
@@ -780,7 +780,7 @@ struct DYCommentPlayerLayout<Video: View>: View {
     /// 默认 / 简洁 / 极简：同一套评论几何，没有系统导航栏；简介照旧原地展开
     private var sharedBody: some View {
         playerLayout
-            .onChange(of: showComments) { _, shown in if shown { openedCommentsManually = true } }
+            .ddOnChange(of: showComments) { _, shown in if shown { openedCommentsManually = true } }
     }
 
     private var horizontalCommentStatus: Bool {
@@ -806,7 +806,7 @@ struct DYCommentPlayerLayout<Video: View>: View {
                 captionItem = item
                 showComments = true
             })
-            .onChange(of: showComments) { _, shown in
+            .ddOnChange(of: showComments) { _, shown in
                 if shown { openedCommentsManually = true }
                 else { captionItem = nil }
             }
@@ -861,7 +861,7 @@ struct DYCommentPlayerLayout<Video: View>: View {
                 }
             }
             .modifier(DYStandaloneBarPolicy(classic: usesClassicLayout))
-            .onChange(of: layout.resident && layout.sideBySide, initial: true) { _, bookFold in
+            .ddOnChange(of: layout.resident && layout.sideBySide, initial: true) { _, bookFold in
                 bookFoldComments = bookFold
             }
             .animation(!searchPresented && layout.sideBySide ? .snappy : nil, value: showComments)
@@ -891,7 +891,7 @@ extension View {
         else { self }
     }
     @ViewBuilder func dyPanelGlass<S: Shape>(in shape: S) -> some View {
-        if #available(iOS 26.0, *) { self.glassEffect(.regular, in: shape) }
+        if #available(iOS 26.0, *) { self.ddGlassEffect(.regular, in: shape) }
         else { self.background(.ultraThinMaterial, in: shape) }
     }
 }
@@ -916,7 +916,7 @@ struct DYScrollTopObserver: ViewModifier {
     @Binding var atTop: Bool
     @ViewBuilder func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
-            content.onScrollGeometryChange(for: Bool.self) { geo in
+            content.ddOnScrollGeometryChange(for: Bool.self) { geo in
                 geo.contentOffset.y + geo.contentInsets.top <= 1
             } action: { _, top in atTop = top }
         } else {
@@ -956,7 +956,7 @@ struct DYHingeStateRoot: ViewModifier {
                              DYDuoMetrics.isDuoHardware && (closed || (fullyOpen && compactWindow)))
                 .environment(\.dyDuoLandscapeWindow,
                              DYDuoMetrics.isDuoHardware && fullyOpen && !compactWindow)
-                .onGeometryChange(for: Bool.self) { geo in
+                .ddOnGeometryChange(for: Bool.self) { geo in
                     // Use the app window, including half-width Split View panes.
                     let insets = geo.safeAreaInsets
                     let width = geo.size.width + insets.leading + insets.trailing
@@ -979,12 +979,12 @@ struct DYHingeStateRoot: ViewModifier {
 
 
 /// 窗口安全区缓存：body 只读缓存；真正去窗口取值放到下一轮主线程，有变化才写回（触发重画）。
-@MainActor @Observable
-final class DYWindowInsets {
+@MainActor
+final class DYWindowInsets: ObservableObject {
     static let shared = DYWindowInsets()
-    private(set) var insets = UIEdgeInsets.zero
-    @ObservationIgnored private var pending = false
-    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @Published private(set) var insets = UIEdgeInsets.zero
+    private var pending = false
+    private var observers: [NSObjectProtocol] = []
 
     private init() {
         let nc = NotificationCenter.default

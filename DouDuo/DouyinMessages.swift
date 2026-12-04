@@ -675,7 +675,7 @@ struct DYMessagesScreen: View {
         NavigationStack {
             GeometryReader { safeGeometry in
                 messageContent
-                    .onChange(of: safeGeometry.safeAreaInsets.top, initial: true) { _, value in messageTopInset = value }
+                    .ddOnChange(of: safeGeometry.safeAreaInsets.top, initial: true) { _, value in messageTopInset = value }
                     .onAppear { if startsOnMine, mineContent != nil { showingMine = true } }
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("douyin.messages.root")
@@ -717,7 +717,7 @@ struct DYMessagesScreen: View {
                         }
                     }
                     .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-                    .scrollEdgeEffectHidden(true, for: .all)
+                    .ddScrollEdgeEffectHidden(true, for: .all)
                     .toolbar {
                         // iOS 27.1+ 简洁/极简：返回 / 分类 / 更多 / 我的 全在自绘右侧栏（messageRail），样式和位置跟视频页右侧栏一致。
                         // 经典模式：系统竖栏本身有 我的/消息/首页 Tab，再画一根栏会叠在同一列 →
@@ -757,7 +757,7 @@ struct DYMessagesScreen: View {
                     ProgressView()
                     Text("正在打开“\(forwardedShare.contact.name)”")
                 }
-                .padding(24).glassEffect(.regular, in: .rect(cornerRadius: 20))
+                .padding(24).ddGlassEffect(.regular, in: RoundedRectangle(cornerRadius: 20))
             }
         }
         .alert("暂未打开会话", isPresented: $shareOpenFailed) {
@@ -805,7 +805,7 @@ struct DYMessagesScreen: View {
                 do { try await Task.sleep(for: .seconds(composer.isEditing ? 2 : 1)) } catch { return }
             }
         }
-        .onChange(of: navigation.chatID) { _, id in
+        .ddOnChange(of: navigation.chatID) { _, id in
             if id == nil { composer.disconnect(); nativeChat.close(); composerAttach?.cancel(); composerAttach = nil; composerAttachFailed = nil }
         }
         .onAppear {
@@ -826,12 +826,12 @@ struct DYMessagesScreen: View {
                 }
             }
         }
-        .onChange(of: cache.accountScope) { _, scope in composer.setAccountScope(scope) }
+        .ddOnChange(of: cache.accountScope) { _, scope in composer.setAccountScope(scope) }
         .onAppear {
             if let row = selectedChat { navigation.openChat(row.id, from: navigation.category) }
             else if navigation.isChat { _ = navigation.back() }
         }
-        .onChange(of: cache.directRouteID) { _, id in
+        .ddOnChange(of: cache.directRouteID) { _, id in
             if let id {
                 navigation.openChat(id, from: nil)
             } else if navigation.isChat, cache.selectedChat == nil {
@@ -936,7 +936,7 @@ struct DYMessagesScreen: View {
                 do { try await Task.sleep(for: .seconds(2)) } catch { return }
             }
         }
-        .onChange(of: navigation.detail) { old, current in
+        .ddOnChange(of: navigation.detail) { old, current in
             // 只有真正退出分类才标已读；打开视频/作者弹层不算退出分类。
             guard old != current, case .category(let route) = old else { return }
             let seen = viewedGroups.removeValue(forKey: route) ?? []
@@ -990,7 +990,7 @@ struct DYMessagesScreen: View {
                             // 否则页头（含「去登录」）被导航栏盖住、点不到。
                             mineContent
                                 .environment(\.dyMineVisible, showingMine)
-                                .safeAreaPadding(.top, messageTopInset)
+                                .ddSafeAreaPadding(.top, messageTopInset)
                                 .padding(edge == .leading ? .leading : .trailing, reserve)
                                 .opacity(showingMine ? 1 : 0)
                                 .allowsHitTesting(showingMine)
@@ -1073,9 +1073,9 @@ struct DYMessagesScreen: View {
                     }
                 }
                 .clipped()
-                .onChange(of: split, initial: true) { _, value in sidebarVisible = value }
-                .onChange(of: listWidth, initial: true) { _, value in sidebarWidth = value }
-                .onChange(of: geo.size, initial: true) { _, size in
+                .ddOnChange(of: split, initial: true) { _, value in sidebarVisible = value }
+                .ddOnChange(of: listWidth, initial: true) { _, value in sidebarWidth = value }
+                .ddOnChange(of: geo.size, initial: true) { _, size in
                     messageSize = size
                 }
                 .onHingeChange { _, context in isHalfFolded = context.hinge?.status == .partiallyOpen }
@@ -1104,7 +1104,7 @@ struct DYMessagesScreen: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .ddGlassEffect(.regular.interactive(), in: Circle())
                 .disabled(openingChat != nil)
                 .accessibilityLabel("返回")
                 .accessibilityIdentifier(!showingMine && navigation.hasDetail ? "douyin.messages.back" : "douyin.messages.close")
@@ -1122,14 +1122,14 @@ struct DYMessagesScreen: View {
                 }
                 .padding(.vertical, 8)
                 .frame(width: Self.railWidth)
-                .glassEffect(.regular, in: .capsule)
+                .ddGlassEffect(.regular, in: Capsule())
             } else {
                 // 「我的」页：「账号」放在分类组的位置，整组高度跟信息页四个分类一样（空着占位），
                 // 两页栏高一致，返回键不上下跳
                 VStack(spacing: theme.media.actionItemSpacing) {
                     railButton(icon: "person.2.circle", title: "账号", selected: false, badge: 0,
                                id: "douyin.mine.accounts") { NotificationCenter.default.post(name: .dyOpenAccounts, object: nil) }
-                    .glassEffect(.regular, in: .capsule)
+                    .ddGlassEffect(.regular, in: Capsule())
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, 8)
@@ -1152,7 +1152,7 @@ struct DYMessagesScreen: View {
                 }
                     .padding(.vertical, 6)
                     .frame(width: Self.railWidth)
-                    .glassEffect(.regular, in: .capsule)
+                    .ddGlassEffect(.regular, in: Capsule())
             }
         }
         // 跟视频页右侧栏同一套避让：状态栏（时间/信号环）显示时是系统遮挡区，
@@ -1199,7 +1199,7 @@ struct DYMessagesScreen: View {
                                 .font(.system(size: 9, weight: .bold)).monospacedDigit()
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 4).padding(.vertical, 1.5)
-                                .background(theme.status.danger.color(for: scheme), in: .capsule)
+                                .background(theme.status.danger.color(for: scheme), in: Capsule())
                                 .offset(x: 8, y: -3)
                         } else if dot {
                             Circle().fill(theme.status.danger.color(for: scheme))
@@ -1237,7 +1237,7 @@ struct DYMessagesScreen: View {
                     .accessibilityHidden(!navigation.hasDetail)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
-            .onChange(of: geo.size, initial: true) { _, value in
+            .ddOnChange(of: geo.size, initial: true) { _, value in
                 messageSize = value
                 // 记住真实尺寸：下次关闭信息页时网页按这个尺寸留在后台，回来不用整页重排
                 DYChatWebSession.shared.noteMessagesSize(value)
@@ -1381,7 +1381,7 @@ struct DYMessagesScreen: View {
                     .presentationCompactAdaptation(.popover)
                 }
             }
-            .onChange(of: showChatOptions) { _, showing in
+            .ddOnChange(of: showChatOptions) { _, showing in
                 if !showing, let web = chatModel.web, let id = navigation.chatID {
                     Task { await DYChatWebBridge.closeOptions(web, id: id) }
                 }
@@ -1820,17 +1820,17 @@ struct DYMessagesScreen: View {
                     }
                 }
                     .padding(.horizontal, 16).padding(.vertical, 12)
-                    .glassEffect(.regular, in: .capsule)
+                    .ddGlassEffect(.regular, in: Capsule())
                     .padding(.bottom, composer.bottomInset + chatKeyboardOverlap)
                     .accessibilityIdentifier("douyin.messages.composer.connecting")
             }
             if composer.isConnected(to: navigation.chatID) {
                 DYChatComposer(model: composer, active: navigation.isChat && openingChat == nil, bridge: bridge)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { composerBarHeight = $0 }
+                    .ddOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { composerBarHeight = $0 }
                     .padding(.horizontal, 16).padding(.bottom, composer.bottomInset + chatKeyboardOverlap)
             }
         }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chatPaneFrame = $0 }
+        .ddOnGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chatPaneFrame = $0 }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { noteKeyboard($0) }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { noteKeyboard($0, hidden: true) }
         .accessibilityElement(children: .contain)
@@ -1958,7 +1958,7 @@ struct DYMessagesScreen: View {
                 .listRowBackground(Color.clear)
             }
             .listStyle(.plain)
-            .scrollEdgeEffectHidden(true, for: .all)
+            .ddScrollEdgeEffectHidden(true, for: .all)
             .scrollContentBackground(.hidden)
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("douyin.messages.list")
@@ -2001,7 +2001,7 @@ struct DYMessagesScreen: View {
                 .padding(.vertical, 12)
             }
             // 横向 ScrollView 默认会铺进安全区（Duo 侧栏下面），裁回内容框
-            .scrollClipDisabled(false)
+            .ddScrollClipDisabled(false)
             .clipped()
         }
     }
@@ -2050,7 +2050,7 @@ struct DYMessagesScreen: View {
         }
         .padding(.vertical, 8)
         .frame(width: Self.railWidth)
-        .glassEffect(.regular, in: .capsule)
+        .ddGlassEffect(.regular, in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("douyin.messages.rail")
     }
@@ -2066,7 +2066,7 @@ struct DYMessagesScreen: View {
                     .presentationCompactAdaptation(.popover)
                 }
             }
-            .onChange(of: showChatOptions) { _, showing in
+            .ddOnChange(of: showChatOptions) { _, showing in
                 if !showing, let web = chatModel.web, let id = navigation.chatID {
                     Task { await DYChatWebBridge.closeOptions(web, id: id) }
                 }
@@ -2109,12 +2109,12 @@ struct DYMessagesScreen: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(selected ? theme.accent.color(for: scheme) : Color.primary)
                 .frame(width: 44, height: 44)
-                .contentShape(.rect)
+                .contentShape(Rectangle())
                 .overlay(alignment: .topTrailing) {
                     if badge > 0 {
                         Text(badge > 99 ? "99+" : String(badge)).font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
                             .padding(.horizontal, 4).padding(.vertical, 1.5)
-                            .background(theme.accent.color(for: scheme), in: .capsule)
+                            .background(theme.accent.color(for: scheme), in: Capsule())
                             .offset(x: 2, y: 2)
                     }
                 }
@@ -2130,12 +2130,12 @@ struct DYMessagesScreen: View {
             VStack(spacing: 7) {
                 Image(systemName: icon).font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white).frame(width: 34, height: 34)
-                    .background(tint, in: .circle)
+                    .background(tint, in: Circle())
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
                             Text(badge > 99 ? "99+" : String(badge)).font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
                                 .padding(.horizontal, 4).padding(.vertical, 2)
-                                .background(theme.accent.color(for: scheme), in: .capsule)
+                                .background(theme.accent.color(for: scheme), in: Capsule())
                                 .offset(x: 8, y: -4)
                         }
                     }
@@ -2144,7 +2144,7 @@ struct DYMessagesScreen: View {
                     .foregroundStyle(navigation.category == route ? theme.accent.color(for: scheme) : .primary)
             }
             .frame(maxWidth: .infinity, minHeight: 58)
-            .contentShape(.rect)
+            .contentShape(Rectangle())
         }
         .accessibilityIdentifier("douyin.messages.\(route)")
         .accessibilityValue(badge > 0 ? "\(badge) 条未读" : "")
@@ -2308,7 +2308,7 @@ struct DYNoticeListScreen: View {
             #endif
         }
         .task(id: isActive) { if isActive { await emojiStore.load(bridge: bridge) } }
-        .onChange(of: isActive) { _, active in
+        .ddOnChange(of: isActive) { _, active in
             activationGeneration += 1
             if !active { replyFocused = false }
         }
@@ -2673,7 +2673,7 @@ struct DYNoticeListScreen: View {
                             text.lineLimit(3).fixedSize(horizontal: false, vertical: true).hidden()
                                 .background(GeometryReader { cut in
                                     Color.clear.onAppear { markTruncated(n.id, full.size.height > cut.size.height + 1) }
-                                        .onChange(of: full.size.height) { _, h in markTruncated(n.id, h > cut.size.height + 1) }
+                                        .ddOnChange(of: full.size.height) { _, h in markTruncated(n.id, h > cut.size.height + 1) }
                                 })
                         })
                 }
@@ -4730,7 +4730,7 @@ private struct DYChatWorkPlayer: View {
     let bridge: DouyinBridge
     let play: DYMessagePlay
     @ObservedObject var chat: DYNativeChatModel
-    @State private var playback: DYListPlayback
+    @StateObject private var playback: DYListPlayback
     @State private var resolved: Set<String>
     @State private var failed: Set<String> = []
     @State private var toast: String?
@@ -4756,7 +4756,7 @@ private struct DYChatWorkPlayer: View {
                     .allowsHitTesting(false)
             }
         }
-        .onChange(of: playback.currentID) { _, new in
+        .ddOnChange(of: playback.currentID) { _, new in
             if let new { resolveAround(new) }
         }
         .onAppear { if let id = playback.currentID { resolveAround(id) } }
@@ -4826,7 +4826,7 @@ struct DYForwardPresentation: ViewModifier {
     @State private var showing = false
     func body(content: Content) -> some View {
         content.environment(\.dyForwardAction, { showing = true })
-            .onChange(of: showing) { _, visible in onVisibilityChanged?(visible) }
+            .ddOnChange(of: showing) { _, visible in onVisibilityChanged?(visible) }
             .fullScreenCover(isPresented: $showing) {
                 DYForwardScreen(item: item, fromOfflineLibrary: fromOfflineLibrary).presentationBackground(.clear)
             }
