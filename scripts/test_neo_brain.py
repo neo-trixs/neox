@@ -21,4 +21,11 @@ for banned in ["UserDefaults", "Task {", "DispatchQueue"]:
     code = "\n".join(l for l in SRC.split("\n") if not l.strip().startswith("//"))
     assert banned not in code, "大脑层不许 %s（职责在 DYStore / DYCancellable）" % banned
 
+MANGO = (ROOT / "neox" / "DYMangoTab.swift").read_text(encoding="utf-8")
+assert "@Environment(\\.neoBrain)" in MANGO, "瓜果页要从环境取大脑，不直接取引擎"
+mango_code = "\n".join(l for l in MANGO.split("\n") if not l.strip().startswith("//"))
+for banned in ["DYRecommendEngine.shared", "rec.absorb", "rec.rank"]:
+    assert banned not in mango_code, "瓜果页不许再直接碰 %s（注释里提不算）" % banned
+assert "brain.absorbSearch" in MANGO and "brain.rank(" in MANGO and "brain.tabs(" in MANGO
+
 print("ok neo brain")

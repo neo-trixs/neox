@@ -17,8 +17,9 @@ struct DYMangoTab: View {
     @State private var sourceID: String?
     @State private var query = ""
     @State private var detail: DYMediaItem?
-    /// neox 核心推荐：标签权重来自「浏览选择 + 搜索 X」，反过来给这条融合流排序
-    @ObservedObject private var rec = DYRecommendEngine.shared
+    /// Neo 大脑：标签权重来自「浏览选择 + 搜索 X」，反过来给这条融合流排序。
+    /// 视图只认大脑，不直接碰 DYRecommendEngine.shared（换实现/测试塞假大脑都不动这里）。
+    @Environment(\.neoBrain) private var brain
 
     private var columns: [GridItem] {
         let count = hSize == .regular ? 4 : 2
@@ -31,17 +32,17 @@ struct DYMangoTab: View {
 
     /// 先按 kind / 来源 / 搜索词过滤，再交给推荐引擎按兴趣排序（选中标签时只留该标签）。
     private var currentItems: [DYMediaItem] {
-        rec.rank(baseItems, topic: topicTab)
+        brain.rank(baseItems)
     }
 
     private var topicTab: DYTopicTab? {
-        guard let sel = rec.selected else { return nil }
+        guard let sel = brain.selectedTopic else { return nil }
         return topicTabs.first { $0.id == sel }
     }
 
     /// 标签条：画像里够格的标签排前面，不足时用当前源的高频标签补位（冷启动）。
     private var topicTabs: [DYTopicTab] {
-        rec.rankedTabs(seed: DYRecommendEngine.seedTags(from: feed.items))
+        brain.tabs(seed: DYRecommendEngine.seedTags(from: feed.items))
     }
 
     var body: some View {
@@ -49,10 +50,12 @@ struct DYMangoTab: View {
             VStack(alignment: .leading, spacing: 12) {
                 header
                 if !topicTabs.isEmpty {
-                    DYTopicBar(tabs: topicTabs, selected: $rec.selected) { t in
+                    DYTopicBar(tabs: topicTabs, selected: Binding(
+                        get: { brain.selectedTopic },
+                        set: { brain.selectedTopic = $0 })) { t in
                         // 显式点选 = 最强信号，直接熔进画像
-                        rec.absorbPick(t.title)
-                        rec.selected = t.id
+                        brain.absorbPick(t.title)
+                        brain.selectedTopic = t.id
                     }
                 }
                 kindPicker
@@ -70,9 +73,9 @@ struct DYMangoTab: View {
             DYMediaDetail(item: item)
         }
         // 搜索 X 也是兴趣来源：提交即吸收（不打断输入，不清空列表）
-        .onSubmit(of: .search) { rec.absorbSearch(query) }
+        .onSubmit(of: .search) { brain.absorbSearch(query) }
         .ddOnChange(of: detail?.id) { _, _ in
-            if let detail { rec.absorbBrowse(detail, completion: 0.8) }
+            if let detail { brain.absorbBrowse(detail, completion: 0.8, liked: false) }
         }
     }
 
