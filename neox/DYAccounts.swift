@@ -22,14 +22,30 @@ final class DYAccountStore: ObservableObject {
     /// 当前登录的账号 uid（只是记录，真实登录态以 cookie 为准）
     @Published private(set) var currentID: String?
 
+    /// 旧存储：两个裸 UserDefaults key（迁移来源，读写都走 index 后清掉）
     private static let listKey = "douduo_accounts_v1"
     private static let currentKey = "douduo_account_current_v1"
+    /// 新存储：一个 key 存整份索引 —— 账号列表和 currentID 必须同进同出，
+    /// 分两个 key 会在「写完列表、没写 currentID」的间隙产生不一致状态。
+    private static let indexKey = "neox.accounts.index"
+
+    private struct Index: Codable {
+        var accounts: [DYSavedAccount]
+        var currentID: String?
+    }
     private static let service = "me.rrmm.neox.accounts"
 
     init() {
-        if let d = UserDefaults.standard.data(forKey: Self.listKey),
-           let a = try? JSONDecoder().decode([DYSavedAccount].self, from: d) { accounts = a }
-        currentID = UserDefaults.standard.string(forKey: Self.currentKey)
+        if let index = DYStore.shared.load(Self.indexKey, as: Index.self) {
+            accounts = index.accounts
+            currentID = index.currentID
+        } else {
+            // 一次性迁移：读旧的两个裸 key（读侧与写侧同批改，不留半迁移状态）
+            if let d = UserDefaults.standard.data(forKey: Self.listKey),
+               let a = try? JSONDecoder().decode([DYSavedAccount].self, from: d) { accounts = a }
+            currentID = UserDefaults.standard.string(forKey: Self.currentKey)
+            if !accounts.isEmpty || currentID != nil { persist() }
+        }
     }
 
     #if DEBUG
@@ -206,8 +222,10 @@ final class DYAccountStore: ObservableObject {
     }
 
     private func persist() {
-        if let d = try? JSONEncoder().encode(accounts) { UserDefaults.standard.set(d, forKey: Self.listKey) }
-        UserDefaults.standard.set(currentID, forKey: Self.currentKey)
+        DYStore.shared.save(Index(accounts: accounts, currentID: currentID), key: Self.indexKey)
+        // 迁移完成后清旧 key：留着会在下次冷启动的回落分支里复活旧数据
+        UserDefaults.standard.removeObject(forKey: Self.listKey)
+        UserDefaults.standard.removeObject(forKey: Self.currentKey)
     }
 
     // MARK: cookie
