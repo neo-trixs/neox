@@ -748,12 +748,9 @@ extension UIColor {
 }
 #endif
 
-// MARK: - iOS 版本隔离（部署目标 16.0，CI SDK 18.5）
+// MARK: - iOS 18 隔离（toolbarBackgroundVisibility）
 
 extension View {
-    @ViewBuilder func ddPresentationBackground(_ color: Color) -> some View {
-        if #available(iOS 16.4, *) { self.presentationBackground(color) } else { self }
-    }
     @ViewBuilder func ddToolbarBackgroundVisibilityHidden() -> some View {
         if #available(iOS 18.0, *) { self.toolbarBackgroundVisibility(.hidden, for: .navigationBar) } else { self }
     }

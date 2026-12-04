@@ -20,6 +20,8 @@ struct DYMangoTab: View {
     /// Neo 大脑：标签权重来自「浏览选择 + 搜索 X」，反过来给这条融合流排序。
     /// 视图只认大脑，不直接碰 DYRecommendEngine.shared（换实现/测试塞假大脑都不动这里）。
     @Environment(\.neoBrain) private var brain
+    /// 标签条选中态：本地持有，避免对 @Environment 拿到的 get-only 协议属性赋值
+    @State private var selectedTopic: String?
 
     private var columns: [GridItem] {
         let count = hSize == .regular ? 4 : 2

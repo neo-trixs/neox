@@ -3715,7 +3715,7 @@ struct DYForwardScreen: View {
             }
         }
         .onAppear { model.pickerStyle = pickerStyle(avatar: avatar, height: height); model.applyPicker() }
-        .onChange(of: scheme) { model.pickerStyle = pickerStyle(avatar: avatar, height: height); model.applyPicker() })
+        .ddOnChange(of: scheme) { model.pickerStyle = pickerStyle(avatar: avatar, height: height); model.applyPicker() })
     }
     private func pickerStyle(avatar: CGFloat, height: CGFloat) -> [String: Any] {
         let traits = UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light)
