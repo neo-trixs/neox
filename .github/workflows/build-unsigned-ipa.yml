@@ -17,8 +17,10 @@ on:
     branches: [main, ios16-port]
 
 concurrency:
-  group: ipa-${{ github.ref }}
-  cancel-in-progress: true
+  # 按 sha 分组 + 不取消：之前 cancel-in-progress 把前一轮的编译结论吞掉过两次，
+  # 导致「11 个错误修完却不知道对不对」。结论比排队时间重要。
+  group: ipa-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   ipa:
@@ -47,6 +49,9 @@ jobs:
         if: steps.vlckit-cache.outputs.cache-hit != 'true'
         run: ./scripts/fetch-vlckit.sh
 
+      - name: 安装 xcbeautify
+        run: which xcbeautify || brew install xcbeautify
+
       - name: 生成 Xcode 工程
         run: xcodegen generate
 
@@ -66,7 +71,21 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
-            build | tee xcodebuild.log
+            -resultBundlePath build/BuildResults.xcresult \
+            build 2>&1 | tee xcodebuild.log | xcbeautify --renderer github-actions
+
+      - name: 编译测试靶（不阻断，先拿信号）
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project neox.xcodeproj \
+            -scheme neox \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build-test \
+            CODE_SIGNING_ALLOWED=NO \
+            build-for-testing 2>&1 | tee xcodebuild-tests.log | xcbeautify --renderer github-actions
 
       - name: 打包未签名 IPA（neox）
         env:
@@ -84,6 +103,8 @@ jobs:
           path: |
             dist/*.ipa
             dist/*.sha256
+            build/BuildResults.xcresult
+            xcodebuild-tests.log
           if-no-files-found: error
 
       - name: 失败时上传编译日志
