@@ -56,9 +56,9 @@ PRIVATE="false"
 
 EXISTING="$(api GET "/repos/$OWNER/$REPO" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("full_name") or "")')"
 if [ -n "$EXISTING" ]; then
-    echo "→ 仓库已存在：$EXISTING（跳过建仓）"
+    echo "→ 仓库已存在：${EXISTING}（跳过建仓）"
 else
-    echo "→ 建仓 $OWNER/$REPO（private=$PRIVATE）"
+    echo "→ 建仓 $OWNER/${REPO}（private=${PRIVATE}）"
     api POST /user/repos "$(printf '{"name":"%s","private":%s,"description":"neox · 融合媒体源（瓜果）+ 未签名 IPA 流水线","auto_init":false}' "$REPO" "$PRIVATE")" \
         | python3 -c 'import json,sys; d=json.load(sys.stdin); print("   ", d.get("html_url") or d.get("message"))'
 fi
@@ -76,7 +76,7 @@ git remote set-url origin "https://github.com/$OWNER/$REPO.git" 2>/dev/null || g
 git fetch -q origin 2>/dev/null || true
 git branch -q -u origin/main 2>/dev/null || true
 
-echo "→ 触发 $WORKFLOW（push 通常已经自动跑了，这里再兜一次）"
+echo "→ 触发 ${WORKFLOW}（push 通常已经自动跑了，这里再兜一次）"
 api POST "/repos/$OWNER/$REPO/actions/workflows/$WORKFLOW/dispatches" '{"ref":"main"}' >/dev/null \
     && echo "   已触发" || echo "   触发失败（可能已在跑，正常）"
 

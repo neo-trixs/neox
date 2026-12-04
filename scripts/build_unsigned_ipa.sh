@@ -53,7 +53,7 @@ xcodebuild \
     build | tee xcodebuild.log
 
 APP="build/Build/Products/${CONFIGURATION}-iphoneos/${APP_NAME}.app"
-[ -d "$APP" ] || { echo "❌ 没找到 $APP（看 xcodebuild.log）" >&2; exit 1; }
+[ -d "$APP" ] || { echo "❌ 没找到 ${APP}（看 xcodebuild.log）" >&2; exit 1; }
 
 echo "→ 打包未签名 IPA…"
 python3 scripts/package_unsigned.py "$APP" dist
