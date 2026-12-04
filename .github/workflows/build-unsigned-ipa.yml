@@ -74,6 +74,21 @@ jobs:
             -resultBundlePath build/BuildResults.xcresult \
             build 2>&1 | tee xcodebuild.log | xcbeautify --renderer github-actions
 
+      - name: 诊断：两种构建的编译配置差异（不阻断）
+        # 15ef2c91 的 step 9（真机）绿、step 10（模拟器 test）红，
+        # 报的是 iOS 16.4/18 版本号错误，而 NEOX_DUO_APIS 在 project.yml 里是关的。
+        # 不猜哪个配置不同 —— 把两次的 showBuildSettings 打出来对比。
+        continue-on-error: true
+        run: |
+          for cfg in "iphoneos|generic/platform=iOS" "iphonesimulator|platform=iOS Simulator,name=iPhone 16,OS=latest"; do
+            sdk="${cfg%%|*}"; dst="${cfg#*|}"
+            echo "===== sdk=$sdk ====="
+            xcodebuild -showBuildSettings -project neox.xcodeproj -scheme neox \
+              -sdk "$sdk" -destination "$dst" 2>/dev/null \
+              | grep -E "IPHONEOS_DEPLOYMENT_TARGET|SWIFT_ACTIVE_COMPILATION_CONDITIONS|SWIFT_VERSION|ENABLE_TESTABILITY|ONLY_ACTIVE_ARCH" \
+              | sed -E 's/^ +//' | sort -u
+          done
+
       - name: 跑核心单测（真执行，阻断）
         # 之前是 build-for-testing + continue-on-error：只编译不执行，
         # 「测试能编」被当成「测试通过」。现在只有 neoxCoreTests 真跑、失败就红；
