@@ -58,3 +58,49 @@ scripts/test_naming_layers.py     # 分层收敛度（L0 阻断，其余报告�
 2. **`#if compiler(>=6.2)` 是错判据**：CI 的 Swift ≥6.2 但 SDK 只有 iOS 18.5/26，符号不存在照样编不过。
    iOS 26/27 API 一律用 `#if NEOX_DUO_APIS`（默认不定义）。
 3. **本机无 iOS SDK**：`swiftc -parse` 只查语法，类型错误只有 CI 会抓。别把 parse 当验证。
+
+---
+
+## 阻塞项（2026-12-04，`987dd162` step 10 红）
+
+**根因已定位，不要再猜配置。** `Tab` 是 **iOS 18** 的 `TabView` 构造 API，两处调用点没有隔离：
+
+```
+neox/DouyinFeedView.swift:3588  Tab("我的", systemImage:"person.crop.circle", value: DYMainTab.mine)
+neox/DouyinFeedView.swift:3599  Tab("消息", …)
+neox/DouyinFeedView.swift:3607  Tab("首页", …)
+neox/DYForwardLayoutProbe.swift:20/21/24   同样三处
+```
+
+连带错误 `'buildExpression' is unavailable: this expression does not conform to 'View'`
+是这三处的下游症状 —— **修掉 `Tab` 它就消失**，不要单独去修它。
+
+为什么真机绿、模拟器红：`-destination 'generic/platform=iOS'` 那一步没编到
+`DYForwardLayoutProbe` 所在 target，而 `test` 会编全部 target。
+
+**修法（二选一，推荐 A）**
+
+A. iOS 16 回落（部署目标不动）：
+
+```swift
+TabView(selection: Binding(get: { mainTab }, set: { mainTab = $0 })) {
+    DYMineScreen(...).tabItem { Label("我的", systemImage: "person.crop.circle") }
+        .tag(DYMainTab.mine)
+    DYMessagesScreen(...).tabItem { Label("消息", systemImage: "bubble.left.and.bubble.right") }
+        .tag(DYMainTab.messages)
+        .badge(noticeUnread)
+    ...
+}
+```
+
+B. `#if NEOX_DUO_APIS` 包住新写法，`#else` 给 A 的旧写法，`#endif`。
+
+**判据**
+
+```sh
+xcodebuild test -project neox.xcodeproj -scheme neox -sdk iphonesimulator \
+  -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+  -only-testing:neoxCoreTests CODE_SIGNING_ALLOWED=NO
+```
+
+绿了才算修好。绿之前**不要**搬目录、不要写经验记忆。
