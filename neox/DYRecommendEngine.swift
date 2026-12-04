@@ -305,20 +305,14 @@ final class DYRecommendEngine: ObservableObject {
 
     // MARK: - 持久化
 
+    /// 读走 DYStore（Postbox 式单写者仓库），不再自己开 UserDefaults。
     private static func loadProfile(key: String) -> DYInterestProfile {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let p = try? JSONDecoder().decode(DYInterestProfile.self, from: data) else {
-            return DYInterestProfile()
-        }
-        return p
+        DYStore.shared.load(key, as: DYInterestProfile.self) ?? DYInterestProfile()
     }
 
+    /// 写走 DYStore 事务：同一窗口内多次吸收只落最后一次，避免高频滑动把盘拖死。
     private func save() {
-        let snapshot = profile
-        DispatchQueue.main.async { [defaultsKey] in
-            guard let data = try? JSONEncoder().encode(snapshot) else { return }
-            UserDefaults.standard.set(data, forKey: defaultsKey)
-        }
+        DYStore.shared.save(profile, key: defaultsKey)
     }
 
     /// 调试/「清空兴趣」用
