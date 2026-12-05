@@ -175,21 +175,6 @@ struct DYForwardMenu: View {
     }
 }
 
-/// 诊断：从首页点「消息」到信息页出现在屏幕上用了多久（DDMSGOPEN tap→appear）
-@MainActor enum DYMessageOpenProbe {
-    private static var tapAt: CFTimeInterval = 0
-    private static var builtAt: CFTimeInterval = 0
-    static func tapped() { tapAt = CACurrentMediaTime(); builtAt = 0 }
-    /// body 第一次被算的时刻（在动画开始前）：tap→built 就是我们自己的准备成本
-    static func built() { if tapAt > 0, builtAt == 0 { builtAt = CACurrentMediaTime() } }
-    static func appeared() {
-        guard tapAt > 0 else { return }
-        let b = builtAt > 0 ? Int((builtAt - tapAt) * 1000) : -1
-        DYLiveModel.log("DDMSGOPEN tap→built=\(b)ms tap→appear=\(Int((CACurrentMediaTime() - tapAt) * 1000))ms")
-        tapAt = 0
-    }
-}
-
 /// 常驻聊天网页里的视频、语音：离开会话或关掉信息页时一律停掉（网页自己放的视频不归原生播放器管）。
 @MainActor enum DYChatMedia {
     static let pauseJS = "document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}});true"
