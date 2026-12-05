@@ -9,7 +9,7 @@
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = (ROOT / "neox" / "DYCancellable.swift").read_text(encoding="utf-8")
+SRC = (ROOT / "neox" / "Core" / "DYCancellable.swift").read_text(encoding="utf-8")
 
 # 逻辑镜像
 class Cancellable:

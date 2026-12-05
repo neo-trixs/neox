@@ -12,7 +12,7 @@
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = (ROOT / "neox" / "DYDisplayPlan.swift").read_text(encoding="utf-8")
+SRC = (ROOT / "neox" / "Core" / "DYDisplayPlan.swift").read_text(encoding="utf-8")
 
 # 逻辑镜像（与 Swift 同算法）
 def plan(old, new):

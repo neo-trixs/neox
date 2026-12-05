@@ -9,7 +9,7 @@
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-STORE = (ROOT / "neox" / "DYStore.swift").read_text(encoding="utf-8")
+STORE = (ROOT / "neox" / "Core" / "DYStore.swift").read_text(encoding="utf-8")
 ENGINE = (ROOT / "neox" / "DYRecommendEngine.swift").read_text(encoding="utf-8")
 
 # 1. 单写者
