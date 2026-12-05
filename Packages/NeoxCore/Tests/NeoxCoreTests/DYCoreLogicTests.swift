@@ -208,15 +208,18 @@ import Testing
 
 @Test func testSaveAndLoadTextRoundTrip() {
     let name = "test_text_\(UUID().uuidString).txt"
+    // 文本落盘也排在写队列上 —— 不 flush 就读，读到的是上一轮（这里就是 nil）
     DYStore.shared.saveText("你好\n世界", name: name)
-    #expect((DYStore.shared.loadText(name: name)) == ("你好\n世界"))
+    DYStore.shared.flush()
+    #expect((DYStore.shared.loadText(name)) == ("你好\n世界"))
     DYStore.shared.saveText("", name: name)
-    #expect((DYStore.shared.loadText(name: name)) == (""))
+    DYStore.shared.flush()
+    #expect((DYStore.shared.loadText(name)) == (""))
 }
 
 /// 不存在的文件名读回 nil，不许崩
 @Test func testLoadTextReturnsNilForMissingFile() {
-    #expect((DYStore.shared.loadText(name: "nope_\(UUID().uuidString).txt")) == nil)
+    #expect((DYStore.shared.loadText("nope_\(UUID().uuidString).txt")) == nil)
 }
 
 /// 通知名是「key 派生」的：同一个 key 两次拿到同一个 name，不同 key 不同
@@ -228,5 +231,5 @@ import Testing
 /// 文件 URL 必须落在 neox-store 目录下（单一真源，不许各自挑目录）
 @Test func testFileURLStaysInNeoxStoreDirectory() {
     let url = DYStore.shared.fileURL("x.bin")
-    #expect(url.path.contains("/neox-store/"), url.path)
+    #expect(url.path.contains("/neox-store/"), "\(url.path)")
 }
