@@ -86,10 +86,12 @@ final class DYStoreTests: XCTestCase {
     }
 
     /// 文件型条目（浏览记录这类大块数据）也能往返。
+    /// 注意：文件落盘也排在同一条写队列上，验之前必须 flush —— 这是 DYStore 的契约，不是测试的将就。
     func testFileRoundTrip() {
         let name = "neox-tests-file.json"
         let payload = [1, 2, 3]
         DYStore.shared.saveFile(payload, name: name, area: .caches)
+        DYStore.shared.flush()
         XCTAssertEqual(DYStore.shared.loadFile(name, area: .caches, as: [Int].self), payload)
         XCTAssertEqual(DYStore.shared.loadText(name, area: .caches), "[1,2,3]")
     }
