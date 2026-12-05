@@ -155,4 +155,79 @@ final class DYCoreLogicTests: XCTestCase {
         XCTAssertFalse(FCDeviceNames.table.isEmpty)
         XCTAssertFalse(FCDeviceNames.table.contains { $0.key.isEmpty || $0.value.isEmpty })
     }
+
+    // MARK: - DYStreamPlan：预取窗口的边界（补覆盖率，钉语义）
+
+    /// offset 不在任何已缓存窗口里 ⇒ 允许到 horizon
+    func testAllowedEndFallsBackToHorizon() {
+        XCTAssertEqual(DYStreamPlan.allowedEnd(for: 0, horizon: 5_000_000, windows: [1_000_000..<2_000_000]), 5_000_000)
+    }
+
+    /// offset 落在已缓存窗口里 ⇒ 至少允许到这个窗口的尾（本地已有，不该被 horizon 卡住）
+    func testAllowedEndExtendsToCoveringWindow() {
+        XCTAssertEqual(DYStreamPlan.allowedEnd(for: 1_500_000, horizon: 1_600_000, windows: [1_000_000..<2_000_000]), 2_000_000)
+    }
+
+    /// 跳转窗口：起点落在窗口里就不给（已经在下这一段了），否则给一个以起点为开头的窗口
+    func testJumpWindowIsCenteredAndIdempotent() {
+        let shape = DYStreamPlan.Shape(total: 10_000_000, mediaStart: 0, duration: 100)
+        let window = DYStreamPlan.jumpWindow(from: 2_000_000, shape: shape)
+        XCTAssertLessThanOrEqual(window.lowerBound, 2_000_000)
+        XCTAssertGreaterThan(window.upperBound, 2_000_000)
+        XCTAssertEqual(DYStreamPlan.jumpWindow(from: window.lowerBound, shape: shape), window)
+    }
+
+    /// 已经喂得够远（buffered 超过前瞻）就不再追加预算
+    func testTopUpNoOpWhenAlreadyFedEnough() {
+        let shape = DYStreamPlan.Shape(total: 10_000_000, mediaStart: 0, duration: 30)
+        XCTAssertEqual(DYStreamPlan.topUp(base: 3_000_000, fedEnd: 4_000_000, buffered: 60, shape: shape, cellular: false), 3_000_000)
+    }
+
+    /// 喂得不够时追加，但绝不越过 total
+    func testTopUpExtendsButNeverPastTotal() {
+        let shape = DYStreamPlan.Shape(total: 2_000_000, mediaStart: 0, duration: 30)
+        let out = DYStreamPlan.topUp(base: 100_000, fedEnd: 1_900_000, buffered: 1, shape: shape, cellular: true)
+        XCTAssertGreaterThan(out, 100_000)
+        XCTAssertLessThanOrEqual(out, shape.total)
+    }
+
+    /// Shape 的换算：码率 = (total - mediaStart) / duration；duration 太小时按 60s 兜底
+    func testShapeBytesPerSecondAndOffset() {
+        let shape = DYStreamPlan.Shape(total: 6_000_000, mediaStart: 1_000_000, duration: 10)
+        XCTAssertEqual(shape.bytesPerSecond, 500_000, accuracy: 1)
+        XCTAssertEqual(shape.offset(at: 0), 1_000_000)
+        XCTAssertEqual(shape.offset(at: 2), 2_000_000)
+        XCTAssertEqual(shape.offset(at: -5), 1_000_000, "负秒数按 0 处理")
+        XCTAssertEqual(shape.offset(at: 1_000), shape.total, "超出时长钉在 total")
+
+        let tiny = DYStreamPlan.Shape(total: 6_000_000, mediaStart: 0, duration: 0)
+        XCTAssertEqual(tiny.bytesPerSecond, 100_000, accuracy: 1, "duration<=0.5 时按 60s 兜底")
+    }
+
+    // MARK: - DYStore：文件与通知（补覆盖率）
+
+    func testSaveAndLoadTextRoundTrip() {
+        let name = "test_text_\(UUID().uuidString).txt"
+        DYStore.shared.saveText("你好\n世界", name: name)
+        XCTAssertEqual(DYStore.shared.loadText(name: name), "你好\n世界")
+        DYStore.shared.saveText("", name: name)
+        XCTAssertEqual(DYStore.shared.loadText(name: name), "")
+    }
+
+    /// 不存在的文件名读回 nil，不许崩
+    func testLoadTextReturnsNilForMissingFile() {
+        XCTAssertNil(DYStore.shared.loadText(name: "nope_\(UUID().uuidString).txt"))
+    }
+
+    /// 通知名是「key 派生」的：同一个 key 两次拿到同一个 name，不同 key 不同
+    func testChangedNotificationIsDerivedFromKey() {
+        XCTAssertEqual(DYStore.changedNotification("a"), DYStore.changedNotification("a"))
+        XCTAssertNotEqual(DYStore.changedNotification("a"), DYStore.changedNotification("b"))
+    }
+
+    /// 文件 URL 必须落在 neox-store 目录下（单一真源，不许各自挑目录）
+    func testFileURLStaysInNeoxStoreDirectory() {
+        let url = DYStore.shared.fileURL("x.bin")
+        XCTAssertTrue(url.path.contains("/neox-store/"), url.path)
+    }
 }
