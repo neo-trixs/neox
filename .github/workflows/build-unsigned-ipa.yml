@@ -155,11 +155,16 @@ jobs:
           # 不加 2>/dev/null：出错要看得到。忽略生成的源码与测试自身。
           xcrun llvm-cov report "$XCTEST" -instr-profile "$PROFDATA" \
             -ignore-filename-regex '(\.build/|Tests/|\.swiftpm/)' | tee coverage.txt
-          TOTAL="$(grep -E '^TOTAL' coverage.txt | awk '{print $(NF-1)}' | tr -d '%' || true)"
-          echo "行覆盖 ${TOTAL:-未知}%"
+          # TOTAL 行的列顺序：Filename Regions MissedRegions RegionCover Functions
+          # MissedFunctions FunctionsCover Lines MissedLines LineCover ... ⇒ 行覆盖率是第 10 列
+          TOTAL="$(grep -E '^TOTAL' coverage.txt | awk '{print $10}' | tr -d '%' || true)"
+          FUNCS="$(grep -E '^TOTAL' coverage.txt | awk '{print $7}' | tr -d '%' || true)"
+          echo "行覆盖 ${TOTAL:-未知}%  函数覆盖 ${FUNCS:-未知}%"
           {
-            echo "### NeoxCore 行覆盖：${TOTAL:-未知}%"
+            echo "### NeoxCore 覆盖：行 ${TOTAL:-未知}% / 函数 ${FUNCS:-未知}%"
+            echo '```'
             grep -E '^TOTAL' coverage.txt || true
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "${TOTAL}" ] && python3 -c "import sys; sys.exit(0 if float('${TOTAL}') >= 50 else 1)"; then
             echo "✓ 达到 50% 判据"
