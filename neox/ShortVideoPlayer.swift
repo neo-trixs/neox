@@ -5,11 +5,6 @@ import MediaPlayer
 import NeoxCore
 
 /// 谁触发了这次全局暂停。失焦、后台和 App 内覆盖层不是同一件事。
-enum DDPlaybackPauseReason: Equatable {
-    case inactive
-    case background
-    case cover
-}
 
 /// 全局播放登记表：App 进后台/失焦时由 App 层直接通知所有播放器，
 /// 比依赖视图的 onReceive 稳（视图可能还没渲染、或被 LazyVStack 回收）。
@@ -325,9 +320,6 @@ final class PageLife {
 }
 
 /// 长按加速的触发时长。原来 0.5 秒，用户反馈比抖音原版慢、不跟手（issue #4），改 0.3。
-enum DYBoostTiming {
-    static let holdSeconds: Double = 0.3
-}
 
 /// 简洁/极简模式的右侧栏画在首页最外层，拿不到每一页自己的 DYBoostControl。
 /// 当前这一页把自己的控制登记到这里：根层的入口按钮按住可加速，整列按钮跟着淡出（issue #4）。
@@ -2482,8 +2474,6 @@ struct PlayerPage: View {
 
 
 #if DEBUG
-enum DDLaunch { static let t0 = Date() }
-/// 调试：播放状态写进 Documents/ddlog.txt，真机上用 devicectl copy 拉回来看
 func ddWrite(_ s: String) {
     let line = "\(Date()) \(s)\n"
     DDLogWriter.queue.async { DDLogWriter.append(line) }
@@ -2628,9 +2618,6 @@ extension AVPlayer {
 
 /// 回到前台的续播规则：只有「被后台/失焦打断」才自动续播。
 /// 用户自己按的暂停是明确意图，不能被生命周期回调覆盖。
-enum DYResumePolicy {
-    static func shouldResumeAfterBackground(userPaused: Bool) -> Bool { !userPaused }
-}
 
 
 /// 诊断：长按加速/松手前后 1 秒的掉帧与播放器状态（DDBOOST）
