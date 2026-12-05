@@ -374,3 +374,9 @@ private func enterJSON(status: Int = 2, includeH264: Bool = true, encrypted: Boo
     #expect(stats.code == 0)
     #expect(stats.hasList && stats.list == 3 && stats.kept == 2 && stats.dropped == 1 && stats.parsed)
 }
+
+
+@Test func previewInsetsPublicInit() {
+    let insets = DYLivePreviewInsets(top: 85, leading: 18, trailing: 18)
+    #expect(insets.top == 85 && insets.leading == 18 && insets.trailing == 18)
+}

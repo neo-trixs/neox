@@ -509,6 +509,11 @@ public struct DYLivePreviewInsets: Equatable {
     public var top: CGFloat
     public var leading: CGFloat
     public var trailing: CGFloat
+    public init(top: CGFloat, leading: CGFloat, trailing: CGFloat) {
+        self.top = top
+        self.leading = leading
+        self.trailing = trailing
+    }
 }
 
 /// 推荐 / 专区列表下发的直播流几乎都是 H.265：FLV 链接是 `_hd5.flv` 一类、HLS 也标 `VCodec=h265`。
