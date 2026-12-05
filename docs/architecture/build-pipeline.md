@@ -57,6 +57,38 @@ job 直接红 —— 纯逻辑层混进 UI 依赖，是「以后再也压不下�
 代价要说清楚：包边界的类型必须 `public`，app 侧引用它的 5 个文件要 `import NeoxCore`。
 这是唯一一次性的开销，换来的是增量编译与「不需要模拟器」的单测。
 
+## 一·七、两处流水线调优的实测（T1 缓存 / T2 条件化）
+
+### T1：DerivedData 改滚动缓存
+
+原 key 用 `hashFiles(所有源码)` —— 每次提交换 key ⇒ `cache-hit` **永远 false**，
+只能靠 `restore-keys` 前缀兜底。改成 key 带 `run_id`（每轮存一份新的）+ 前缀恢复，
+再把 `ModuleCache.noindex` 一并纳入：
+
+| | 编译 |
+|---|---:|
+| 改之前（同规模源码改动轮） | 210s ~ 235s |
+| 改之后（纯 CI 改动轮，源码未变） | **122s** |
+| 改之后（源码改动轮） | 171s |
+
+缓存只缓存 Intermediates（.o / .swiftmodule），**不缓存 Products** —— 产物永远本轮现出，不会拿到陈的 app。
+
+### T2：模拟器链路条件化（`scope` job）
+
+新增 6 秒的 `scope` job 算「该不该跑模拟器测试」，`tests` 用 `needs` + `if` 挂上去：
+
+| 改动碰到 | tests 跑不跑 |
+|---|---|
+| `neoxCoreTests/` `neoxTests/` `neoxUITests/` `Packages/` `project.yml` `neox/NeoxApp.swift` `neox/DYAccounts.swift` | 跑 |
+| 只改视图 / 文档 / 流水线 | **跳过** |
+| 手动 `workflow_dispatch`、取不到 base、首推、强推 | 一定跑（宁可多跑，不许假绿） |
+
+**实测（只改 .github 的那一轮）**：总墙钟 **2m49s** —— `scope` 6s、`core-package` 41s、`ipa` 165s（编译 122s）、`tests` skipped。
+同一条流水线在串行时代是 11m33s。
+
+⚠ 别把这 2m49s 当常态：它对应「源码没变」的最优情况。改了源码的轮次仍是 ipa 4~5min，
+碰到账号/测试/包边界的轮次还会把 tests（6~7min）拉起来（并行跑，墙钟取最大）。
+
 ## 二、三步测试结构（为什么必须拆三步）
 
 | 步 | 命令 | 这一步证明什么 | 超时 |
