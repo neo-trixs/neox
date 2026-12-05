@@ -47,13 +47,11 @@ targets:
         PRODUCT_NAME: neox
         # VLCKit 部分接口出错直接抛 ObjC 异常，Swift 接不住，靠 DDObjCCatch 兜
         SWIFT_OBJC_BRIDGING_HEADER: neox/neox-Bridging-Header.h
-        # 实测（run 47456205088）：Release 默认是 wholemodule（整模块一次前端调用），
-        # 拆文件的后果是编译从 191s 涨到 280s —— 多出来的全是「同一份 import/声明
-        # 被重解析 N 次」，一点并行都没有。切 singlefile 才能让 171 个文件并行编译：
-        # 代价是跨文件优化退化到单文件粒度（运行时几乎无感，但体积可能略变）。
-        # 这一行是**两态实验**：若 singlefile 不快，就删掉它，不要留着当装饰。
-        # 实验：本次轮次量 wholemodule（对照 singlefile）
-        SWIFT_COMPILATION_MODE: wholemodule
+        # 编译模式定案（T4，两态实测，同一棵树 214 文件）：
+        #   wholemodule（默认）：编译 238~268s，IPA 20.0MB
+        #   singlefile        ：编译 208~235s，IPA 23.0MB（跨文件优化退化）
+        # 差距在噪声内（±10%），但体积差 15% ⇒ 用默认 WMO，不写这行。
+        # 拆文件的价值是可维护性，不是并行 —— 这条结论见 docs/architecture/giant-file-split.md。
         INFOPLIST_KEY_CFBundleDisplayName: neox
         # Mac 桌面版走 Mac Catalyst（= iPad 版代码直接跑在 macOS 上）：
         # 39 个 UIKit 文件、24 处 UIViewRepresentable 全部复用，不写 NSViewRepresentable 双份。
@@ -139,8 +137,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.neox.mac
         PRODUCT_NAME: neox
         SWIFT_OBJC_BRIDGING_HEADER: neox/neox-Bridging-Header.h
-        # 实验：本次轮次量 wholemodule（对照 singlefile）
-        SWIFT_COMPILATION_MODE: wholemodule
+        SWIFT_COMPILATION_MODE: singlefile
         TARGETED_DEVICE_FAMILY: "2"
         GENERATE_INFOPLIST_FILE: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
