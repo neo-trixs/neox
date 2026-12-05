@@ -146,20 +146,25 @@ jobs:
         run: |
           set -x
           BIN="$(swift build --package-path Packages/NeoxCore --show-bin-path)"
-          PROFDATA="$BIN/codecov/default.profdata"
-          XCTEST="$(ls "$BIN"/NeoxCorePackageTests.xctest/Contents/MacOS/* 2>/dev/null | head -1)"
-          test -f "$PROFDATA" || { echo "::error::没有 profdata，覆盖率没生成"; exit 1; }
-          test -n "$XCTEST" || { echo "::error::找不到测试可执行文件"; exit 1; }
+          PROFDATA="$(find "$BIN" -name '*.profdata' | head -1)"
+          XCTEST="$(find "$BIN" -name '*.xctest' -maxdepth 2 | head -1)/Contents/MacOS/$(basename "$(find "$BIN" -name '*.xctest' -maxdepth 2 | head -1)" .xctest)"
+          echo "bin=$BIN"; echo "profdata=$PROFDATA"; echo "xctest=$XCTEST"; ls -d "$BIN"/*.xctest 2>/dev/null || true
+          if [ ! -f "$PROFDATA" ] || [ ! -x "$XCTEST" ]; then
+            echo "::error::覆盖率输入缺失（profdata 或测试可执行文件）"; exit 1
+          fi
+          # 不加 2>/dev/null：出错要看得到。忽略生成的源码与测试自身。
           xcrun llvm-cov report "$XCTEST" -instr-profile "$PROFDATA" \
-            "$BIN/NeoxCore.build" 2>/dev/null | tee coverage.txt || true
-          # 总行覆盖率（TOTAL 行最后一列）
-          TOTAL="$(grep -E '^TOTAL' coverage.txt | awk '{print $(NF-1)}' | tr -d '%')"
-          echo "**NeoxCore 行覆盖：${TOTAL}%**" >> "$GITHUB_STEP_SUMMARY"
-          echo "行覆盖 ${TOTAL}%"
+            -ignore-filename-regex '(\.build/|Tests/|\.swiftpm/)' | tee coverage.txt
+          TOTAL="$(grep -E '^TOTAL' coverage.txt | awk '{print $(NF-1)}' | tr -d '%' || true)"
+          echo "行覆盖 ${TOTAL:-未知}%"
+          {
+            echo "### NeoxCore 行覆盖：${TOTAL:-未知}%"
+            grep -E '^TOTAL' coverage.txt || true
+          } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "${TOTAL}" ] && python3 -c "import sys; sys.exit(0 if float('${TOTAL}') >= 50 else 1)"; then
             echo "✓ 达到 50% 判据"
           else
-            echo "::warning::核心模块行覆盖低于 50% 判据（当前 ${TOTAL}%）—— 不阻断，但要补用例"
+            echo "::warning::核心模块行覆盖低于 50%（当前 ${TOTAL:-未知}%）—— 不阻断，但这是补用例的清单"
           fi
 
       - name: 硬边界：纯逻辑层不许 import UI 框架
