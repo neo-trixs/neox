@@ -209,14 +209,14 @@ final class DYCoreLogicTests: XCTestCase {
     func testSaveAndLoadTextRoundTrip() {
         let name = "test_text_\(UUID().uuidString).txt"
         DYStore.shared.saveText("你好\n世界", name: name)
-        XCTAssertEqual(DYStore.shared.loadText(name: name), "你好\n世界")
+        XCTAssertEqual(DYStore.shared.loadText(name), "你好\n世界")
         DYStore.shared.saveText("", name: name)
-        XCTAssertEqual(DYStore.shared.loadText(name: name), "")
+        XCTAssertEqual(DYStore.shared.loadText(name), "")
     }
 
     /// 不存在的文件名读回 nil，不许崩
     func testLoadTextReturnsNilForMissingFile() {
-        XCTAssertNil(DYStore.shared.loadText(name: "nope_\(UUID().uuidString).txt"))
+        XCTAssertNil(DYStore.shared.loadText("nope_\(UUID().uuidString).txt"))
     }
 
     /// 通知名是「key 派生」的：同一个 key 两次拿到同一个 name，不同 key 不同
