@@ -64,6 +64,8 @@ public enum DYFollowLiveClassify {
 
 /// 推荐直播与「从关注列表点进的单一直播间」之间的切换。不保存房间正文。
 public struct DYLiveVisit: Equatable {
+    /// 逐成员初始化器是 internal，模块边界外要构造就得显式给一个。
+    public init() {}
     private(set) var roomIDs: [String] = []
     private(set) var currentID: String?
     private(set) var zoneID: String?
@@ -239,10 +241,10 @@ public struct DYFollowMetadataCache {
 
 /// 关注直播元数据只属于当前这一次登录会话。代际由 `reload` 推进；未登录只下毒，避免界面反复重拉。
 public struct DYFollowSessionCache {
-    private(set) var generation = 0
+    public private(set) var generation = 0
     private var cache: DYFollowMetadataCache
     private var listGeneration: Int?
-    private(set) var listEpoch = 0
+    public private(set) var listEpoch = 0
     private var roomKey: (webRid: String, generation: Int)?
     private var loggedOut = false
 
@@ -332,6 +334,8 @@ public enum DYFollowAvatarPolicy {
 }
 
 public struct DYFollowSelection {
+    /// 逐成员初始化器是 internal，模块边界外要构造就得显式给一个。
+    public init() {}
     private(set) var token = 0
     private(set) var roomID: String?
     private(set) var detailWebRids: [String] = []
@@ -504,6 +508,8 @@ public struct DYLivePreviewInsets: Equatable {
 ///
 /// 这里只记「哪间换过、换成了什么、还要不要等」，不碰网络和播放器，便于脚本单测。
 public struct DYLiveH264Upgrade<Room> {
+    /// 内部状态全是私有的，模块边界外只能 new 一个空的开始用。
+    public init() {}
     public enum Next: Equatable {
         /// 直接播：不需要换，或已经试过（成功的版本由 `upgraded` 取）
         case play
