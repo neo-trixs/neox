@@ -1,6 +1,7 @@
 import Foundation
 import WebKit
 import SwiftUI
+#if DEBUG
 
 /// Foreground DM monitoring for in-app notifications.
 enum DYDMProbe {
@@ -1249,3 +1250,19 @@ struct DYChatWebSurface: UIViewRepresentable {
         func unbind(_ view: UIView) { DYChatWebSession.shared.detachMessages(view) }
     }
 }
+
+#else
+// Release 里只保留「被生产代码引用的那四个开关 + 一个桥入口」的空实现。
+// 为什么不是整块删：DYDMProbe 是排查私信/通知链路的唯一现场（1,251 行），
+// 但 Release 不该为它付编译与二进制体积。生产侧只问「开没开」，这里一律答「没开」。
+enum DYDMProbe {
+    static var enabled: Bool { false }
+    static var blocksFixture: Bool { false }
+    static var directEnabled: Bool { false }
+    static var shapeEnabled: Bool { false }
+}
+
+enum DYDMProbeBridge {
+    static func consume(_ body: String, message: WKScriptMessage) -> Bool { false }
+}
+#endif

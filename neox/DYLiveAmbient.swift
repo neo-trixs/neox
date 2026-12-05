@@ -1,3 +1,6 @@
+#if canImport(VLCKitSPM)
+// Mac Catalyst / macOS：VLCKit 装不进来（没有 macCatalyst slice），
+// 整个文件不参与编译，改由 neox/VLCStubMac.swift 提供同名替身。
 import SwiftUI
 import CoreImage
 import UIKit
@@ -139,3 +142,4 @@ final class DYLiveAmbientView: UIView {
         return ci.createCGImage(out, from: small.extent)
     }
 }
+#endif

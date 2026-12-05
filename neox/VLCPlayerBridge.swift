@@ -1,3 +1,6 @@
+#if canImport(VLCKitSPM)
+// Mac Catalyst / macOS：VLCKit 装不进来（没有 macCatalyst slice），
+// 整个文件不参与编译，改由 neox/VLCStubMac.swift 提供同名替身。
 import SwiftUI
 import AVKit
 import AVFoundation
@@ -885,3 +888,4 @@ enum VLCPlayerCensus {
         return _starts.filter { now - $0 < stuckAfter }.count
     }
 }
+#endif

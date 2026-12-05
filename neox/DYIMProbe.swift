@@ -1,6 +1,8 @@
 import Foundation
 import WebKit
 
+#if DEBUG
+
 /// 私信网页只读诊断（仅 DEBUG 包）：观察官方网页私信的数据从哪来、消息带不带 ID 和发送状态。
 ///
 /// 只观察，不改网页行为、不调用任何写接口、不点任何按钮：
@@ -190,3 +192,11 @@ enum DYIMProbe {
 })();
 """#
 }
+
+#else
+// Release：只留一个空 install（生产侧唯一用法是「装诊断脚本」，不装即可）。
+enum DYIMProbe {
+    static var enabled: Bool { false }
+    static func install(in cfg: WKWebViewConfiguration) {}
+}
+#endif

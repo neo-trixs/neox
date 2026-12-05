@@ -1,6 +1,8 @@
 import Foundation
 import WebKit
 
+#if DEBUG
+
 /// 登录凭证密钥一致性探针。
 ///
 /// 抖音网页登录后，安全 SDK 在本页 localStorage 存一套密钥（security-sdk/s_sdk_crypt_sdk 等），
@@ -52,3 +54,11 @@ enum DYKeyStateProbe {
         }
     }
 }
+
+#else
+// Release：谁按键不该被记录 —— install 空实现，log 保持可赋值（NeoxApp 会接一行日志转发）。
+enum DYKeyStateProbe {
+    nonisolated(unsafe) static var log: (String) -> Void = { _ in }
+    @MainActor static func install(in cfg: WKWebViewConfiguration, tag: String) {}
+}
+#endif
