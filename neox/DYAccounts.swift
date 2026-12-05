@@ -2,6 +2,7 @@ import Foundation
 import Security
 import SwiftUI
 import WebKit
+import NeoxCore
 
 @MainActor
 final class DYAccountStore: ObservableObject {

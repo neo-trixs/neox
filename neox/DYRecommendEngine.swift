@@ -19,6 +19,7 @@
 
 import Foundation
 import SwiftUI
+import NeoxCore
 
 /// 一个推荐标签：推荐页顶部标签条的一项。
 struct DYTopicTab: Identifiable, Hashable {

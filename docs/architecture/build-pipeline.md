@@ -28,6 +28,26 @@ xcodebuild 编排。两条链路本来就没有数据依赖（测试不读 IPA�
 两个 job 各自缓存：`Vendor/VLCKit`（同 key 复用）、`build/Build/Intermediates.noindex`
 （`restore-keys` 只做部分命中，命不中就是全量编，不会错）。
 
+## 一·六、第三条链路：`core-package`（纯逻辑层，`swift test`，不碰模拟器）
+
+纯逻辑（`DYStore` / `DYDisplayPlan` / `DYCancellable`）已经搬进 `Packages/NeoxCore` 这个 SPM 包，
+CI 里是一个独立 job，直接 `swift test --package-path Packages/NeoxCore`：
+
+| 链路 | 跑什么 | 两态实测 |
+|---|---|---|
+| `ipa` | Release 真机编译 + 打包上传 | **3m08s**（编译 146s），artifact 就绪 |
+| `tests` | 模拟器 build-for-testing + 跑核心单测 | **8m36s**（测试靶 139s + 跑测 314s）—— 关键路径 |
+| `core-package` | macOS 上 `swift test`，无模拟器、无 dyld 变通 | 秒级（`swift build` 本地 0.6s 增量） |
+
+**为什么值得单独一条链路**：模拟器跑同一批用例要 5min14s，其中几乎没有时间花在用例本身，
+而是 boot、install、dyld 变通和 test host 启动。纯逻辑测试不需要 App 活着。
+
+这条链路还顺手当**边界门**：`NeoxCore/Sources` 里一旦出现 `import UIKit|SwiftUI|WebKit`，
+job 直接红 —— 纯逻辑层混进 UI 依赖，是「以后再也压不下去」的开头。
+
+代价要说清楚：包边界的类型必须 `public`，app 侧引用它的 5 个文件要 `import NeoxCore`。
+这是唯一一次性的开销，换来的是增量编译与「不需要模拟器」的单测。
+
 ## 二、三步测试结构（为什么必须拆三步）
 
 | 步 | 命令 | 这一步证明什么 | 超时 |

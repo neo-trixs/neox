@@ -30,3 +30,7 @@ Local.xcconfig
 .env.*
 !.env.example
 *.dl_secret
+
+# SPM 本地构建产物（NeoxCore 包）
+Packages/NeoxCore/.build/
+Packages/NeoxCore/.swiftpm/

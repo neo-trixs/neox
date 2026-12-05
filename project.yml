@@ -7,6 +7,11 @@ options:
 packages:
   VLCKitSPM:
     path: Vendor/VLCKit
+  # 纯逻辑层（DYStore / DYDisplayPlan / DYCancellable）做成 SPM 包：
+  # 它能在 macOS 上 `swift test`（不用模拟器），CI 里单测从 5min14s 掉到秒级；
+  # 同时是一条硬边界 —— 这个包不许 import UIKit/SwiftUI。
+  NeoxCore:
+    path: Packages/NeoxCore
 settings:
   base:
     MARKETING_VERSION: 2.0.8
@@ -30,6 +35,7 @@ targets:
       - path: neox
     dependencies:
       - package: VLCKitSPM
+      - package: NeoxCore
     settings:
       base:
         # 产品线改名 neox：桌面名、可执行名、包名一起换（旧版 me.rrmm.douduo 可并存安装，数据不互通）

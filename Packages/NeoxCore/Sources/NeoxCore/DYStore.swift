@@ -19,8 +19,8 @@ import Foundation
 
 /// 一个可以进事务的编码值（Postbox 的 `PostboxCoding` 在 neox 里的最小等价物）。
 public struct DYStoreValue {
-    let data: Data
-    init<T: Encodable>(_ value: T) {
+public let data: Data
+public init<T: Encodable>(_ value: T) {
         data = (try? JSONEncoder().encode(value)) ?? Data()
     }
 }
@@ -39,8 +39,8 @@ public final class DYStoreTransaction {
     }
 
     private var removals: Set<String> = []
-    var writes: [String: Data] { pending }
-    var deletes: Set<String> { removals }
+public var writes: [String: Data] { pending }
+public var deletes: Set<String> { removals }
 }
 
 /// 单写者的本地状态仓库。

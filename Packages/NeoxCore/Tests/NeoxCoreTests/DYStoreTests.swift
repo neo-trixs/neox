@@ -1,5 +1,5 @@
 import XCTest
-@testable import neox
+@testable import NeoxCore
 
 /// DYStore 的单写者 / 事务 / 广播语义。
 ///

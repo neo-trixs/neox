@@ -1,5 +1,5 @@
 import XCTest
-@testable import neox
+@testable import NeoxCore
 
 /// DYDisplayPlan 的 diff 语义。
 ///

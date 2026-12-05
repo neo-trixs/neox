@@ -120,6 +120,38 @@ jobs:
           path: xcodebuild.log
           if-no-files-found: ignore
 
+  core-package:
+    # 纯逻辑层（NeoxCore 包）：macOS 上直接 `swift test`，不碰模拟器、不需要 dyld fallback。
+    # 两态实测：同样是这些用例，走模拟器要 5min14s（含 boot 与 WebKit bug 变通），走这个 job 是秒级。
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 纯逻辑层单测（swift test，无模拟器）
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          swift test --package-path Packages/NeoxCore 2>&1 | tee core-package-test.log
+          grep -E 'Executed [0-9]+ test|Test Suite .* (passed|failed)' core-package-test.log | tail -10
+
+      - name: 硬边界：纯逻辑层不许 import UI 框架
+        run: |
+          set -x
+          if grep -rnE '^import (UIKit|SwiftUI|WebKit|AVFoundation|Photos)' Packages/NeoxCore/Sources; then
+            echo "::error::NeoxCore 混进了 UI 依赖 —— 这一层必须能在 macOS 上跑"
+            exit 1
+          fi
+          echo "✓ NeoxCore 无 UI 依赖"
+
+      - name: 上传日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neox-core-package-log
+          path: core-package-test.log
+          if-no-files-found: ignore
+
   tests:
     # 旁路 job：这条链路的红不许吃掉上面的 IPA（两边本来就是独立的 job）。
     runs-on: macos-15

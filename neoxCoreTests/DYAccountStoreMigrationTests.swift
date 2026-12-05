@@ -1,4 +1,5 @@
 import XCTest
+import NeoxCore
 @testable import neox
 
 /// 覆盖 P2 第一批里没被测过的那条分支：旧两 key → index 的迁移。

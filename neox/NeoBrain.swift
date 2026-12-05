@@ -12,6 +12,7 @@
 
 import Foundation
 import SwiftUI
+import NeoxCore
 
 /// 核心大脑接口：视图只认这四个动作，不认具体引擎。
 @MainActor

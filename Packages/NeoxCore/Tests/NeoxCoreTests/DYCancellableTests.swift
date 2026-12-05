@@ -1,5 +1,5 @@
 import XCTest
-@testable import neox
+@testable import NeoxCore
 
 /// DYCancellable 的取消语义：一次取消、迟挂即取消、任务结束自动摘挂。
 final class DYCancellableTests: XCTestCase {

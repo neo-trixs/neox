@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import NeoxCore
 
 /// 「看过的视频不再推荐」。
 /// 推荐页每划到一条就记下 id；之后推荐接口再推这条（重启、刷新、换一批之后也一样）直接跳过。

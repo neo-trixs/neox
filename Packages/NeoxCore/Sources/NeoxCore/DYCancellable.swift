@@ -16,26 +16,26 @@
 import Foundation
 
 /// 一组可取消工作的句柄容器。
-final class DYCancellable: @unchecked Sendable {
+public final class DYCancellable: @unchecked Sendable {
     private let lock = NSLock()
     private var tasks: [UUID: Task<Void, Never>] = [:]
     private var disposed = false
 
-    init() {}
+public init() {}
 
-    var isDisposed: Bool {
+public var isDisposed: Bool {
         lock.lock(); defer { lock.unlock() }
         return disposed
     }
 
-    var count: Int {
+public var count: Int {
         lock.lock(); defer { lock.unlock() }
         return tasks.count
     }
 
     /// 挂一个任务；若容器已 dispose，任务会被立刻取消并返回 false。
     @discardableResult
-    func attach(_ task: Task<Void, Never>) -> Bool {
+public func attach(_ task: Task<Void, Never>) -> Bool {
         let id = UUID()
         lock.lock()
         if disposed {
@@ -55,7 +55,7 @@ final class DYCancellable: @unchecked Sendable {
 
     /// 起一个任务并挂上（调用方不用再管 Task 字段）。
     @discardableResult
-    func run(_ body: @escaping @Sendable () async -> Void) -> Bool {
+public func run(_ body: @escaping @Sendable () async -> Void) -> Bool {
         attach(Task(operation: body))
     }
 
@@ -67,7 +67,7 @@ final class DYCancellable: @unchecked Sendable {
 
     /// 取消当前全部任务，但**不**进入 disposed：句柄可继续用。
     /// 视图里「换参数就重起任务」的语义靠它 —— dispose 是终态，重起会一律被拒。
-    func cancelAll() {
+public func cancelAll() {
         lock.lock()
         let all = tasks
         tasks.removeAll()
@@ -76,7 +76,7 @@ final class DYCancellable: @unchecked Sendable {
     }
 
     /// 取消全部并进入 disposed：之后 attach 一律立刻取消。可重复调用。
-    func dispose() {
+public func dispose() {
         lock.lock()
         disposed = true
         let all = tasks

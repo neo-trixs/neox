@@ -15,8 +15,8 @@
 import Foundation
 
 /// 一份列表更新计划（幂等的纯函数产物）。
-struct DYDisplayPlan<ID: Hashable> {
-    enum Operation: Equatable {
+public struct DYDisplayPlan<ID: Hashable> {
+    public enum Operation: Equatable {
         case delete(ID)
         /// 插到 target 下标（应用顺序：先删、再插、再更新、最后 move）
         case insert(ID, at: Int)
@@ -25,16 +25,16 @@ struct DYDisplayPlan<ID: Hashable> {
         case move(ID, to: Int)
     }
 
-    let operations: [Operation]
+public let operations: [Operation]
 
-    var isEmpty: Bool { operations.isEmpty }
-    var deletes: [ID] { operations.compactMap { if case let .delete(id) = $0 { return id } else { return nil } } }
-    var inserts: [ID] { operations.compactMap { if case let .insert(id, _) = $0 { return id } else { return nil } } }
-    var updates: [ID] { operations.compactMap { if case let .update(id) = $0 { return id } else { return nil } } }
-    var moves: [(ID, Int)] { operations.compactMap { if case let .move(id, to) = $0 { return (id, to) } else { return nil } } }
+public var isEmpty: Bool { operations.isEmpty }
+public var deletes: [ID] { operations.compactMap { if case let .delete(id) = $0 { return id } else { return nil } } }
+public var inserts: [ID] { operations.compactMap { if case let .insert(id, _) = $0 { return id } else { return nil } } }
+public var updates: [ID] { operations.compactMap { if case let .update(id) = $0 { return id } else { return nil } } }
+public var moves: [(ID, Int)] { operations.compactMap { if case let .move(id, to) = $0 { return (id, to) } else { return nil } } }
 
     /// 算计划。`isEqual` 只比较「同一 id 的内容有没有变」；id 相等但内容变了发 update。
-    static func make<Item>(
+public static func make<Item>(
         old: [Item],
         new: [Item],
         id: (Item) -> ID,
@@ -81,9 +81,9 @@ struct DYDisplayPlan<ID: Hashable> {
     }
 }
 
-extension DYDisplayPlan where ID: Comparable {
+public extension DYDisplayPlan where ID: Comparable {
     /// 调试用：一行摘要（日志/门里核对）
-    var summary: String {
+public var summary: String {
         "del=\(deletes.count) ins=\(inserts.count) upd=\(updates.count) mov=\(moves.count)"
     }
 }
