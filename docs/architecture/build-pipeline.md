@@ -37,7 +37,16 @@ CI 里是一个独立 job，直接 `swift test --package-path Packages/NeoxCore`
 |---|---|---|
 | `ipa` | Release 真机编译 + 打包上传 | **3m08s**（编译 146s），artifact 就绪 |
 | `tests` | 模拟器 build-for-testing + 跑核心单测 | **8m36s**（测试靶 139s + 跑测 314s）—— 关键路径 |
-| `core-package` | macOS 上 `swift test`，无模拟器、无 dyld 变通 | 秒级（`swift build` 本地 0.6s 增量） |
+| `core-package` | macOS 上 `swift test`，无模拟器、无 dyld 变通 | **52s（其中用例 0.6s，16 条）** |
+
+三条链路同时跑（run 47464918237，全绿）：
+
+| job | 耗时 | 说明 |
+|---|---:|---|
+| `core-package` | 52s | 16 条纯逻辑用例，0.6s 跑完，其余是装包与编译 |
+| `ipa` | 265s（4m25s） | 编译 210s + 打包 11s —— **交付物 4 分半就绪** |
+| `tests` | 379s | 现在是关键路径：模拟器测试靶 101s + 跑测 223s |
+| **总墙钟** | **6m23s** | 串行版同规模要 11m33s |
 
 **为什么值得单独一条链路**：模拟器跑同一批用例要 5min14s，其中几乎没有时间花在用例本身，
 而是 boot、install、dyld 变通和 test host 启动。纯逻辑测试不需要 App 活着。
