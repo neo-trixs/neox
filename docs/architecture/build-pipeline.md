@@ -59,6 +59,13 @@ job 直接红 —— 纯逻辑层混进 UI 依赖，是「以后再也压不下�
 `Sources/NeoxCore` 的行覆盖。本机同一棵树实测 **54.46%（507/931）**，两态都验过：
 `--threshold 90` ⇒ 退出码 1 并点名最差的 5 个文件；`--threshold 50` ⇒ 退出码 0。
 
+合计口径：这一步会同时把逐文件表写进 job summary、把 `coverage.txt` 挂到 artifact
+（`neox-core-package-log`）。上一版（`7839ae4`）只 warning 不阻断，而且用
+`ls "$BIN"/NeoxCorePackageTests.xctest` 找测试可执行文件——包名是 `NeoxCoreTests`，
+再叠一个 `|| true`，于是 TOTAL 取空、永远走 warning 分支：**数其实没测出来也不会红**。
+现在读数直接来自 SwiftPM 导出的 llvm-cov JSON（`swift test --show-codecov-path`），
+拿不到产物就报错退出，口径与本机逐位一致。
+
 覆盖率之所以能谈，是因为用例换成了 **Swift Testing**：本机只有 Command Line Tools 时
 XCTest.framework 不存在，`swift test` 在编译期就死（`unable to resolve module dependency:
 'XCTest'`）—— 也就是说在这之前，"本机量覆盖率"根本不成立。同一批断言换框架后，
