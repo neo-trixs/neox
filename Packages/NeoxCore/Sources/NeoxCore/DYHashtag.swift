@@ -3,8 +3,8 @@ import Foundation
 /// Caption fallback and platform-provided tag names share the same matching rules.
 public enum DYHashtag {
 public struct Match {
-        let name: String
-        let range: Range<String.Index>
+        public let name: String
+        public let range: Range<String.Index>
     }
 
     private static let pattern = try? NSRegularExpression(pattern: #"[#＃]([\p{L}\p{M}\p{N}_\p{So}\x{200D}\x{FE0F}]+)"#)

@@ -72,17 +72,24 @@ public static func isComplete(_ ranges: [Range<Int64>], total: Int64) -> Bool {
     // MARK: 允许下载到哪
 
 public struct Shape: Equatable {
-        var total: Int64
-        /// 画面数据起点（moov 在前时 = ftyp + moov 之后）；未知时按 0
-        var mediaStart: Int64
-        var duration: Double
+        /// struct 的逐成员初始化器是 internal —— 外面（app / 测试）要构造就得显式给一个。
+        public init(total: Int64, mediaStart: Int64, duration: Double) {
+            self.total = total
+            self.mediaStart = mediaStart
+            self.duration = duration
+        }
 
-        var bytesPerSecond: Double {
+        public var total: Int64
+        /// 画面数据起点（moov 在前时 = ftyp + moov 之后）；未知时按 0
+        public var mediaStart: Int64
+        public var duration: Double
+
+        public var bytesPerSecond: Double {
             let d = duration > 0.5 ? duration : 60
             return Double(max(total - mediaStart, 1)) / d
         }
 
-        func offset(at seconds: Double) -> Int64 {
+        public func offset(at seconds: Double) -> Int64 {
             let t = max(0, seconds)
             return min(total, mediaStart + Int64(bytesPerSecond * t))
         }

@@ -25,7 +25,7 @@ public static let resolveJS = #"""
     const find = () => {
       const found = [];
       for (const e of document.querySelectorAll('[data-e2e="conversation-item"]')) {
-        let f = e[Object.keys(e).find(key => key.startsWith('__reactFiber'))], c;
+        public let f = e[Object.keys(e).find(key => key.startsWith('__reactFiber'))], c;
         for (let i=0; f && i<8; i++, f=f.return) {
           if (f.memoizedProps?.conversation) { c=f.memoizedProps.conversation; break; }
         }
