@@ -68,39 +68,30 @@ def run_tests_with_coverage() -> tuple[bool, str]:
     return False, last
 
 
-def codecov_paths() -> tuple[Path, Path]:
-    """`swift test --show-codecov-path` 给出 json 路径；同目录下就是 profdata。"""
+def codecov_json() -> Path:
+    """`swift test --show-codecov-path` 给出 llvm-cov 导出的 JSON 路径。
+
+    直接读它而不是自己拼 llvm-cov 命令，有两个原因（CI 第一次就是栽在这里）：
+      1) 可执行文件的位置随工具链变 —— 本机 CLT 是 `.build/out/Products/Debug/…`，
+         CI 的 Xcode 工具链不是；第一版按 `.build/**/NeoxCoreTests.xctest` 去 glob，
+         在 runner 上直接「找不到可执行文件」红掉。
+      2) 这份 JSON 就是 llvm-cov export 的产物，包含同样的 lines.covered/count/percent。
+    """
     completed = run(["swift", "test", "--show-codecov-path", "--package-path", str(PACKAGE)])
-    json_path = Path(ANSI.sub("", completed.stdout).strip())
-    profdata = json_path.parent / "default.profdata"
-    return json_path, profdata
-
-
-def test_binary() -> Path:
-    found = sorted(PACKAGE.glob(".build/**/NeoxCoreTests.xctest/Contents/MacOS/NeoxCoreTests"))
-    if not found:
-        raise SystemExit("找不到 NeoxCoreTests 可执行文件 —— 先跑一次 swift test")
-    return found[0]
+    path = Path(ANSI.sub("", completed.stdout).strip())
+    if not path.exists():
+        raise SystemExit(f"没有覆盖率产物：{path}\n先跑一次带 --enable-code-coverage 的 swift test")
+    return path
 
 
 def coverage_rows() -> list[dict]:
-    _, profdata = codecov_paths()
-    binary = test_binary()
-    completed = run(
-        ["xcrun", "llvm-cov", "export", str(binary), f"-instr-profile={profdata}", SOURCES,
-         "-summary-only", "-format=text"],
-        cwd=PACKAGE,
-    )
-    text = ANSI.sub("", completed.stdout)
-    if completed.returncode != 0:
-        raise SystemExit(f"llvm-cov 失败：\n{text}\n{completed.stderr}")
-    data = json.loads(text)
+    data = json.loads(codecov_json().read_text())
     rows = []
     for entry in data["data"][0]["files"]:
-        summary = entry["summary"]["lines"]
         name = entry["filename"]
         if "Sources/NeoxCore/" not in name:
             continue
+        summary = entry["summary"]["lines"]
         rows.append(
             {
                 "file": name.split("Sources/NeoxCore/")[-1],
@@ -109,6 +100,8 @@ def coverage_rows() -> list[dict]:
                 "percent": summary["percent"],
             }
         )
+    if not rows:
+        raise SystemExit("覆盖率产物里没有 Sources/NeoxCore 的文件 —— 口径变了，别当成 0 行通过")
     return sorted(rows, key=lambda r: (r["percent"], r["file"]))
 
 
