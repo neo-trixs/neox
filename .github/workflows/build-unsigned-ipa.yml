@@ -62,12 +62,18 @@ jobs:
         timeout-minutes: 3
         run: xcodegen generate
 
-      - name: 恢复 DerivedData（增量编译）
-        # 只复用构建中间产物，不复用 Products 之外的结论：命不中就是全量编，不会错。
+      - name: 恢复 DerivedData（滚动缓存，增量编译）
+        # 为什么 key 里带 run_id（滚动缓存）：原来的 key 用 hashFiles(所有源码) —— 每次提交都换 key，
+        # 于是 env 里的 cache-hit 永远是 false，只能靠 restore-keys 前缀兜底，命中率看运气。
+        # 现在每次运行都**存一份新的**、下次**必然**能恢复上一次的中间产物 ⇒ 只要没改到那个文件，
+        # 它就不重编。只缓存 Intermediates（.o / .swiftmodule），不缓存 Products —— 产物永远本轮现出。
+        id: dd-cache
         uses: actions/cache@v4
         with:
-          path: build/Build/Intermediates.noindex
-          key: dd-release-${{ hashFiles('neox/**/*.swift', 'neox/Models/**/*.swift', 'project.yml', 'Vendor/**') }}
+          path: |
+            build/Build/Intermediates.noindex
+            build/Build/ModuleCache.noindex
+          key: dd-release-${{ github.run_id }}
           restore-keys: |
             dd-release-
 
