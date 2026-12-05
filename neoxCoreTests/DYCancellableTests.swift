@@ -38,6 +38,23 @@ final class DYCancellableTests: XCTestCase {
         XCTAssertTrue(box.isDisposed)
     }
 
+    /// cancelAll：取消当前任务、句柄仍可继续用（视图「换参数就重起」靠它，dispose 是终态）。
+    func testCancelAllCancelsTasksButKeepsHandleUsable() async {
+        let box = DYCancellable()
+        let first = Task<Void, Never> { try? await Task.sleep(nanoseconds: 30_000_000_000) }
+        box.attach(first)
+
+        box.cancelAll()
+
+        XCTAssertTrue(first.isCancelled, "cancelAll 要 cancel 掉现有任务")
+        XCTAssertEqual(box.count, 0)
+        XCTAssertFalse(box.isDisposed, "cancelAll 不是终态")
+
+        let second = Task<Void, Never> { try? await Task.sleep(nanoseconds: 30_000_000_000) }
+        XCTAssertTrue(box.attach(second), "cancelAll 之后还能挂新任务")
+        second.cancel()
+    }
+
     /// 任务跑完自动摘挂：handle 的 count 自己回到 0，不靠调用方清理。
     func testTaskDetachesItselfOnCompletion() async throws {
         let box = DYCancellable()

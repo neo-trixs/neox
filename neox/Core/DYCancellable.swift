@@ -65,6 +65,16 @@ final class DYCancellable: @unchecked Sendable {
         lock.unlock()
     }
 
+    /// 取消当前全部任务，但**不**进入 disposed：句柄可继续用。
+    /// 视图里「换参数就重起任务」的语义靠它 —— dispose 是终态，重起会一律被拒。
+    func cancelAll() {
+        lock.lock()
+        let all = tasks
+        tasks.removeAll()
+        lock.unlock()
+        for (_, task) in all { task.cancel() }
+    }
+
     /// 取消全部并进入 disposed：之后 attach 一律立刻取消。可重复调用。
     func dispose() {
         lock.lock()

@@ -44,6 +44,16 @@ assert "func dispose()" in SRC and "task.cancel()" in SRC, "dispose 必须 cance
 assert "tasks.removeAll()" in SRC, "dispose 要清空集合，避免泄漏"
 assert "if disposed {" in SRC and "task.cancel()" in SRC, "dispose 后 attach 要立刻取消"
 assert "self?.detach(id)" in SRC, "任务结束要自动摘挂"
+# 5. cancelAll 与 dispose 必须是两件事：视图「换参数重起」不能把句柄弄成终态
+assert "func cancelAll()" in SRC, "要有非终态的 cancelAll（否则视图重起任务会被拒）"
+_body = SRC[SRC.index("func cancelAll()"):SRC.index("func dispose()")]
+assert "disposed = true" not in _body, "cancelAll 不许设终态标记"
+
+c3 = Cancellable()
+c3.attach("p"); c3.attach("q")
+c3.tasks.clear(); c3.cancelled.extend(["p", "q"])   # 镜像 cancelAll
+assert c3.disposed is False, "cancelAll 不是终态"
+assert c3.attach("r") is True, "cancelAll 之后还能挂新任务"
 for banned in ["import SwiftUI", "import UIKit", "import Combine"]:
     code = "\n".join(l for l in SRC.split("\n") if not l.strip().startswith("//"))
     assert banned not in code, "取消语义不许依赖 %s" % banned

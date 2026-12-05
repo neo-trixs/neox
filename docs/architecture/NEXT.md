@@ -28,30 +28,45 @@ curl -sSL -H "Authorization: Bearer $T" \
 - 一批 3–5 对，改完 `python3 scripts/test_naming_layers.py`，L3 写盘数必须下降。
 - 起点建议：`DYAccounts.swift`（2 处，读写都在同文件，最容易对成对）。
 
-## 2. 核心件下迁 `neox/Core/`
+## 2. 核心件下迁 `neox/Core/` ✅ 已做（`ba1a2bf`）
 
-`DYStore.swift` / `DYDisplayPlan.swift` / `DYCancellable.swift` → `neox/Core/`。
-xcodegen 源根是 `neox/`，目录自动进工程；搬完 `xcodegen generate` + 全量 `swiftc -parse` + 查引用。
+`DYStore.swift` / `DYDisplayPlan.swift` / `DYCancellable.swift` 已在 `neox/Core/`。
+三道门读的路径已跟着改（`test_store_engine.py` / `test_display_plan.py` / `test_cancellable.py`）。
+以后再搬文件：先 grep `scripts/*.py` 里的路径，门是写死文件名的。
 
 ## 3. L3 三条压到 0 后翻阻断
 
-`scripts/test_naming_layers.py` 现在只阻断 L0 两条。视图直取引擎(2) / 写盘(26) / 裸 Task?(9) 压到 0 后同样翻成 `assert`。
+`scripts/test_naming_layers.py` 现在只阻断 L0 两条。视图直取引擎(2) / 写盘(26) / 裸 Task?(12) 压到 0 后同样翻成 `assert`。
 
 ## 4. 两个引擎还零调用点
 
 - `DYDisplayPlan` → 接 `DYFeedPager`（**最后做**：碰滚动偏移+播放器+预缓存，必须真机验）
-- `DYCancellable` → 替换视图里 9 个 `@State private var ...: Task<`
+- `DYCancellable` → 替换视图里 12 个 `@State private var ...: Task<`
+  - 已经补好它缺的那一块：`cancelAll()`（非终态，句柄可复用），否则「换参数就重起」会被 `dispose` 一律拒掉。
+  - 接线模板：`@State private var work = DYCancellable()`；重起 = `work.cancelAll(); work.run { … }`；
+    页面消失 = `work.dispose()`；**不许**再用 `Task { … }` 直接塞 `@State`。
 
 ## 门清单（当前全绿）
 
 ```
 scripts/test_store_engine.py      # DYStore 单写者/合并/广播/迁移收口
 scripts/test_display_plan.py      # diff 计划 7 组（含「应用后逐位等于新列表」）
-scripts/test_cancellable.py       # 取消语义 4 组
-scripts/test_layer_boundary.py    # 模型只 Foundation / DYAweme 位置
+scripts/test_cancellable.py       # 取消语义：dispose 终态 / cancelAll 非终态 / 迟挂即取消 / 自动摘挂
+scripts/test_layer_boundary.py    # 模型只 Foundation / 模型必须在 Models/（新违规即红，历史 11 条记账）
 scripts/test_neo_brain.py         # 大脑协议+组合+注入+瓜果页不直取引擎
 scripts/test_naming_layers.py     # 分层收敛度（L0 阻断，其余报告）
+scripts/test_sim_runtime.py       # 模拟器挑选与 dyld fallback（WebKit bug 293831）
 ```
+
+## 已交付这一轮（2026-12-05 上午）
+
+| 提交 | 事情 | 判据 |
+| --- | --- | --- |
+| `cd955ef` | 巨文件拆完后两道门还指着旧路径 → 改成扫整个视图层；顺手把 3 个模型下迁 `Models/` | 本地 7/7；CI 编译过 |
+| `76ea21d` | P4 核心单测 4 组（DYStore / DYDisplayPlan / DYCancellable / 推荐纯函数） | CI `Executed 24 tests`（1 条是测试自己漏 flush，`d384db4` 已修） |
+| `61796ba` | P3-1：流水线拆两个并行 job | ipa job 3m08s 出 IPA（原 10m 内串行）；tests job 8m36s 独立 |
+| `ba1a2bf` | L1 核心件下迁 `neox/Core/` | 7/7 + 全量 parse 0 error |
+| 本轮末尾 | `DYCancellable.cancelAll()`（非终态）—— 接视图前必须先有它 | 门 `test_cancellable.py` + Swift 用例 5 条 |
 
 ## 纪律（踩过的坑）
 
