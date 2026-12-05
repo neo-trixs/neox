@@ -1,4 +1,5 @@
 import XCTest
+import NeoxCore
 
 final class DYShareLinkTests: XCTestCase {
     func testLongVideoLink() {
