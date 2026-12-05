@@ -37,6 +37,12 @@ targets:
         PRODUCT_NAME: neox
         # VLCKit 部分接口出错直接抛 ObjC 异常，Swift 接不住，靠 DDObjCCatch 兜
         SWIFT_OBJC_BRIDGING_HEADER: neox/neox-Bridging-Header.h
+        # 实测（run 47456205088）：Release 默认是 wholemodule（整模块一次前端调用），
+        # 拆文件的后果是编译从 191s 涨到 280s —— 多出来的全是「同一份 import/声明
+        # 被重解析 N 次」，一点并行都没有。切 singlefile 才能让 171 个文件并行编译：
+        # 代价是跨文件优化退化到单文件粒度（运行时几乎无感，但体积可能略变）。
+        # 这一行是**两态实验**：若 singlefile 不快，就删掉它，不要留着当装饰。
+        SWIFT_COMPILATION_MODE: singlefile
         INFOPLIST_KEY_CFBundleDisplayName: neox
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
