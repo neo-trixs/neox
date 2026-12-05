@@ -158,8 +158,43 @@ jobs:
           path: core-package-test.log
           if-no-files-found: ignore
 
+  scope:
+    # 判断「要不要跑模拟器链路」的便宜 job（10s）。纯逻辑测试已经由 core-package（40s）兜住，
+    # 模拟器链路只额外证明两件事：App 起得来、账号/存储迁移在真 App 里仍然对。
+    # 这两件事的输入只有极少数文件 —— 改动没碰到它们时，没必要付 6~7 分钟的模拟器钱。
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 判断范围
+        id: decide
+        run: |
+          set -eu
+          if [ "${{ github.event_name }}" != "push" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "手动触发 ⇒ 跑"; exit 0
+          fi
+          base="${{ github.event.before }}"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "无 base（首推/强推）⇒ 跑"; exit 0
+          fi
+          git fetch -q --depth=1 origin "$base" 2>/dev/null || { echo "run=true" >> "$GITHUB_OUTPUT"; echo "取不到 base ⇒ 跑"; exit 0; }
+          files="$(git diff --name-only "$base" "${{ github.sha }}" || true)"
+          echo "--- 本次改动 $(echo "$files" | grep -c . || true) 个文件 ---"; echo "$files" | head -40
+          if echo "$files" | grep -qE '^(neoxCoreTests/|neoxTests/|neoxUITests/|Packages/|project\.yml|neox/NeoxApp\.swift|neox/DYAccounts\.swift)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "⇒ 命中相关路径，跑模拟器链路"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "⇒ 只改了视图/文档/流水线，跳过模拟器链路"
+          fi
+
   tests:
     # 旁路 job：这条链路的红不许吃掉上面的 IPA（两边本来就是独立的 job）。
+    needs: scope
+    if: needs.scope.outputs.run == 'true'
     runs-on: macos-15
     timeout-minutes: 45
     steps:
