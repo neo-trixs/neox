@@ -1,6 +1,4 @@
-import SwiftUI
-import WebKit
-import CryptoKit
+import Foundation
 
 
 struct DYConversationRow: Identifiable, Codable, Equatable {

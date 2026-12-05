@@ -23,5 +23,10 @@ for k, v in report.items():
     print("  %-22s %s" % (k, v))
 # 已达标的两条改成阻断（其余仍是报告）
 assert report["L0 违规 import"] == 0, "L0 模型不许 import UI 框架"
-assert "struct DYAweme" not in (ROOT / "neox" / "DouyinFeedView.swift").read_text(encoding="utf-8"), "模型不许留在视图文件"
+_view_src = "\n".join(
+    f.read_text(encoding="utf-8")
+    for f in NEOX.rglob("*.swift")
+    if (NEOX / "Models") not in f.parents
+)
+assert "struct DYAweme" not in _view_src, "模型不许留在视图文件"
 print("ok naming layers (L0 + 模型位置阻断，其余报告)")
