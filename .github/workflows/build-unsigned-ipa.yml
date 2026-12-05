@@ -4,6 +4,12 @@ name: build-unsigned-ipa
 # （SDK 的 Swift 模块与 CLT 的 Swift 编译器版本不匹配，`swiftc` 直接报
 #  "this SDK is not supported by the compiler"）。CI 的 macOS runner 带真 Xcode，
 # 因此「调用 iOS SDK 打包」落在这一条流水线上。
+#
+# 两个 job 并行（P3 第一步，纯结构调整）：
+#   ipa   —— Release 真机编译 + 打包上传（交付物，必须绿）
+#   tests —— 模拟器 build-for-testing + 跑 neoxCoreTests（旁路，红了不许吃 IPA）
+# 之前串行：编译 3m50s + 测试靶 2m20s + 跑测 2m33s ≈ 9-10min。
+# 拆并行后墙钟 ≈ max(交付链路, 测试链路)，实测见各 run 的 step 时间。
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +31,7 @@ concurrency:
 jobs:
   ipa:
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +62,15 @@ jobs:
         timeout-minutes: 3
         run: xcodegen generate
 
+      - name: 恢复 DerivedData（增量编译）
+        # 只复用构建中间产物，不复用 Products 之外的结论：命不中就是全量编，不会错。
+        uses: actions/cache@v4
+        with:
+          path: build/Build/Intermediates.noindex
+          key: dd-release-${{ hashFiles('neox/**/*.swift', 'neox/Models/**/*.swift', 'project.yml', 'Vendor/**') }}
+          restore-keys: |
+            dd-release-
+
       - name: 编译（真机架构，关闭签名）
         timeout-minutes: 35
         env:
@@ -76,12 +91,68 @@ jobs:
             -resultBundlePath build/BuildResults.xcresult \
             build 2>&1 | tee xcodebuild.log | xcbeautify --renderer github-actions
 
+      - name: 打包未签名 IPA（neox）
+        timeout-minutes: 5
+        env:
+          CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
+          IPA_NAME: neox
+          APP_NAME: neox
+        run: |
+          python3 scripts/package_unsigned.py \
+            "build/Build/Products/${CONFIGURATION}-iphoneos/${APP_NAME}.app" dist
+
+      - name: 上传 IPA
+        timeout-minutes: 10
+        uses: actions/upload-artifact@v4
+        with:
+          name: neox-unsigned-ipa
+          path: |
+            dist/*.ipa
+            dist/*.sha256
+            build/BuildResults.xcresult
+          if-no-files-found: error
+
+      - name: 失败时上传编译日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
+
+  tests:
+    # 旁路 job：这条链路的红不许吃掉上面的 IPA（两边本来就是独立的 job）。
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 取 VLCKit（测试靶也链它，同 key 复用缓存）
+        uses: actions/cache@v4
+        id: vlckit-cache
+        with:
+          path: Vendor/VLCKit/VLCKit-all.xcframework
+          key: vlckit-3.6.0
+
+      - name: 下载 VLCKit
+        if: steps.vlckit-cache.outputs.cache-hit != 'true'
+        run: ./scripts/fetch-vlckit.sh
+
+      - name: 安装 xcbeautify
+        run: which xcbeautify || brew install xcbeautify
+
+      - name: 生成 Xcode 工程
+        timeout-minutes: 3
+        run: xcodegen generate
+
       - name: 选模拟器 + 算 dyld fallback + boot
         # ⚠ 顺序有讲究：build-for-testing 与 test-without-building 必须用**同一个具体 destination
         # （同 UDID）**。上轮 build-for-testing 用 generic/platform=iOS Simulator、test 用具体
         # UDID ⇒ 直接 exit 65（日志只有一行 Testing started，一条用例都没跑）。
         # 挑法见 scripts/sim_runtime_choice.py：优先 < 18.4 的 runtime（WebKit bug 293831 不存在）。
-        # continue-on-error：这一步的任何失败都不许吃掉 IPA —— 测试是旁路，不是交付物。
         continue-on-error: true
         timeout-minutes: 8
         run: |
@@ -126,7 +197,7 @@ jobs:
           python3 scripts/patch_xctestrun_env.py \
             "$XCTRUN" "DYLD_FALLBACK_LIBRARY_PATH=${DYLD_FALLBACK_SWIFT}"
 
-      - name: 跑核心单测（真执行，不阻断打包）
+      - name: 跑核心单测（真执行）
         if: env.UDID != ''
         continue-on-error: true
         # 上轮实测：这步在模拟器上挂住 12 分钟不返回（continue-on-error 救不了「不返回」）。
@@ -166,33 +237,28 @@ jobs:
           xcrun xcresulttool get test-results summary \
             --path build/TestResults.xcresult 2>&1 | head -60 || echo '(无 xcresult)'
 
-      - name: 打包未签名 IPA（neox）
-        timeout-minutes: 5
-        env:
-          CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
-          IPA_NAME: neox
-          APP_NAME: neox
+      # 判据只看这两样：用例条数 + 失败条数（「绿了但没跑」曾被 continue-on-error 洗白过）。
+      - name: 单测账本（落 artifact，供人核对）
+        if: always()
+        timeout-minutes: 2
         run: |
-          python3 scripts/package_unsigned.py \
-            "build/Build/Products/${CONFIGURATION}-iphoneos/${APP_NAME}.app" dist
+          {
+            echo "sha: ${{ github.sha }}"
+            echo "candidates:"
+            grep -E 'Executed [0-9]+ test' xcodebuild-tests.log 2>/dev/null || echo "(没有 Executed 行 → 用例没跑)"
+            echo "failures:"
+            grep -cE ' error: |\*\* TEST FAILED \*\*' xcodebuild-tests.log 2>/dev/null || true
+          } > test-ledger.txt
+          cat test-ledger.txt
 
-      - name: 上传 IPA
-        timeout-minutes: 10
+      - name: 上传测试日志与结果
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: neox-unsigned-ipa
+          name: neox-core-test-log
           path: |
-            dist/*.ipa
-            dist/*.sha256
-            build/BuildResults.xcresult
-            build/TestResults.xcresult
             xcodebuild-tests.log
-          if-no-files-found: error
-
-      - name: 失败时上传编译日志
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: xcodebuild-log
-          path: xcodebuild.log
+            xcodebuild-tests-build.log
+            test-ledger.txt
+            build/TestResults.xcresult
           if-no-files-found: ignore

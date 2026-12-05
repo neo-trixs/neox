@@ -2,21 +2,31 @@
 
 > `8763be7` 之后实测写下的。谁改 `.github/workflows/build-unsigned-ipa.yml` 前先读这篇。
 
-## 一、一份产物、一条旁路
+## 一、一份产物、两条并行链路
 
 ```
 push / workflow_dispatch
         │
-        ├─ 主链（必须绿）──→ dist/neox-<ver>-build<N>-unsigned.ipa  （artifact: neox-unsigned-ipa）
+        ├─ job: ipa   （必须绿）──→ dist/neox-<ver>-build<N>-unsigned.ipa（artifact: neox-unsigned-ipa）
         │
-        └─ 旁路（continue-on-error，失败只丢结论不丢 IPA）
-                              └─ 核心单测真执行
+        └─ job: tests （旁路）───→ neoxCoreTests 真跑 + test-ledger.txt（artifact: neox-core-test-log）
 ```
 
-**不变量：测试链路任何一步红，IPA 仍必须产出。** 为此旁路上的每一步都带
-`continue-on-error: true`，且下游步骤带 `if: env.UDID != ''`（选不到模拟器就整段跳过，
-而不是让 job 停在半步）。违反这条的代价是：`5763be7` 把选模拟器做成了硬失败，
-那次 run 一条 IPA 都没出（回归）。
+**不变量：测试链路任何一步红，IPA 仍必须产出。** 在 `cd955ef` 之前这条靠
+「同一个 job 里 `continue-on-error` + `if: env.UDID != ''`」保证；现在再加一层结构保证：
+两个 job 互不作为依赖，测试 job 整个挂掉也只是它自己的红。
+
+（历史教训：`5763be7` 把选模拟器做成硬失败，那次 run 一条 IPA 都没出。）
+
+### 一·五、为什么拆两个 job（P3 第一步，纯结构调整）
+
+串行的账单（`772f53b` 实测，同一 runner）：编译 235s + build-for-testing 137s +
+跑测 253s + 其余 ~50s ≈ 11min。其中跑测 253s 里用例只花 0.03s —— 全是模拟器起落和
+xcodebuild 编排。两条链路本来就没有数据依赖（测试不读 IPA，IPA 不等测试），
+所以并行后墙钟 ≈ `max(ipa, tests)` 而不是两者之和。
+
+两个 job 各自缓存：`Vendor/VLCKit`（同 key 复用）、`build/Build/Intermediates.noindex`
+（`restore-keys` 只做部分命中，命不中就是全量编，不会错）。
 
 ## 二、三步测试结构（为什么必须拆三步）
 
@@ -81,6 +91,14 @@ neox (24214) … Test crashed with signal abrt before starting test execution
 | 2026-12-04 15:00 | `3da300d6` | 0 条 | 25m52s（含 showBuildSettings 对比步） |
 | 2026-12-04 15:52 | `24a096c4` | 0 条（真因首次打出） | 15m04s |
 | 2026-12-04 16:40 | `dd67933` | **2 条真跑通** | ~9m50s |
+| 2026-12-05 09:42 | `772f53b`（四个巨文件拆完） | 2 条 | 10m40s（编译 235s / 测试靶 137s / 跑测 253s） |
+
+### 编译时间这条线（拆文件不换收益，先看清楚）
+
+Release 走 singlefile（WMO）编译模式，**拆文件不会让 Release 编译变快**：
+`757c858`（拆 DouyinFeedView）与 `772f53b`（四个都拆完）的编译步都是 ~235s。
+要真的把编译时间压下来只有两条：模块化（SPM 多 target 并行 + 增量）或减少代码量
+（P2 把只用于调试的探针剔出 Release）。先把两条链路并行化拿到确定收益，再动这两条。
 
 省时间的两刀：删掉 `showBuildSettings` 对比步（结论已进本文）、
 `build-for-testing` 加 `-only-testing:neoxCoreTests`（不再编 6 个 UI 测试文件）。
