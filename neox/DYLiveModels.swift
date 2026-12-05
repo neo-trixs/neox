@@ -60,7 +60,7 @@ enum DYLiveBackgroundSound {
     static let storageKey = "douyin_live_background_sound_v1"
 }
 
-private enum DYLiveCategoryKind {
+enum DYLiveCategoryKind {
     case featured, gameZones
     case partition(DYLiveZone)
 }
