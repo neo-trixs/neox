@@ -56,6 +56,7 @@ scripts/test_layer_boundary.py    # 模型只 Foundation / 模型必须在 Model
 scripts/test_neo_brain.py         # 大脑协议+组合+注入+瓜果页不直取引擎
 scripts/test_naming_layers.py     # 分层收敛度（L0 阻断，其余报告）
 scripts/test_sim_runtime.py       # 模拟器挑选与 dyld fallback（WebKit bug 293831）
+scripts/test_core_coverage.py     # NeoxCore 行覆盖 ≥50%（swift test --enable-code-coverage + llvm-cov）
 ```
 
 ## 已交付这一轮（2026-12-05 上午）

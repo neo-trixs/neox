@@ -54,6 +54,16 @@ CI 里是一个独立 job，直接 `swift test --package-path Packages/NeoxCore`
 这条链路还顺手当**边界门**：`NeoxCore/Sources` 里一旦出现 `import UIKit|SwiftUI|WebKit`，
 job 直接红 —— 纯逻辑层混进 UI 依赖，是「以后再也压不下去」的开头。
 
+同一条链路现在还有第二条判据：**行覆盖率 ≥ 50%**（`scripts/test_core_coverage.py`，T9）。
+它自己跑带 `--enable-code-coverage` 的 `swift test`，再用 `llvm-cov` 按文件汇总
+`Sources/NeoxCore` 的行覆盖。本机同一棵树实测 **54.46%（507/931）**，两态都验过：
+`--threshold 90` ⇒ 退出码 1 并点名最差的 5 个文件；`--threshold 50` ⇒ 退出码 0。
+
+覆盖率之所以能谈，是因为用例换成了 **Swift Testing**：本机只有 Command Line Tools 时
+XCTest.framework 不存在，`swift test` 在编译期就死（`unable to resolve module dependency:
+'XCTest'`）—— 也就是说在这之前，"本机量覆盖率"根本不成立。同一批断言换框架后，
+71 条用例 0.4 秒跑完。
+
 代价要说清楚：包边界的类型必须 `public`，app 侧引用它的 5 个文件要 `import NeoxCore`。
 这是唯一一次性的开销，换来的是增量编译与「不需要模拟器」的单测。
 
