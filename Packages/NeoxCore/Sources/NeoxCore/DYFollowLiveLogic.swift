@@ -31,6 +31,16 @@ public struct DYFollowLiveStats: Equatable, Decodable {
     public var kept: Int
     public var dropped: Int
     public var parsed: Bool
+
+    public init(http: Int, code: Int?, hasList: Bool, list: Int, kept: Int, dropped: Int, parsed: Bool) {
+        self.http = http
+        self.code = code
+        self.hasList = hasList
+        self.list = list
+        self.kept = kept
+        self.dropped = dropped
+        self.parsed = parsed
+    }
 }
 
 public enum DYFollowLiveKind: String, Equatable {

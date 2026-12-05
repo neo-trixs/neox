@@ -366,3 +366,11 @@ private func enterJSON(status: Int = 2, includeH264: Bool = true, encrypted: Boo
     let rebuilt = try! JSONSerialization.data(withJSONObject: json)
     #expect(DYLiveEnterStreams.parse(rebuilt) == nil, "没有房间 id 的解析结果没法用，返回 nil")
 }
+
+
+@Test func statsPublicInitExposesEveryField() {
+    let stats = DYFollowLiveStats(http: 200, code: 0, hasList: true, list: 3, kept: 2, dropped: 1, parsed: true)
+    #expect(stats.http == 200)
+    #expect(stats.code == 0)
+    #expect(stats.hasList && stats.list == 3 && stats.kept == 2 && stats.dropped == 1 && stats.parsed)
+}
