@@ -194,7 +194,7 @@ enum DYIMProbe {
 }
 
 #else
-// Release：只留一个空 install（生产侧唯一用法是「装诊断脚本」，不装即可）。
+// Release：生产侧唯一用法是「往 WKWebView 装诊断脚本」，不装即可。
 enum DYIMProbe {
     static var enabled: Bool { false }
     static func install(in cfg: WKWebViewConfiguration) {}

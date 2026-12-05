@@ -56,7 +56,7 @@ enum DYKeyStateProbe {
 }
 
 #else
-// Release：谁按键不该被记录 —— install 空实现，log 保持可赋值（NeoxApp 会接一行日志转发）。
+// Release：不记录按键来源。install 空实现；log 保持可赋值（NeoxApp 会接一行转发）。
 enum DYKeyStateProbe {
     nonisolated(unsafe) static var log: (String) -> Void = { _ in }
     @MainActor static func install(in cfg: WKWebViewConfiguration, tag: String) {}
