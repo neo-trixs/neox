@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import NeoxCore
 
 // 竖屏半折叠（桌面姿态）下半屏：评论 ⇄ 触控板。
 // - 划到视频先是评论；评论区 4 秒没人碰（没在打字）就淡成触控板，之后一直保持，换视频也不闪回评论
