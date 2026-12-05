@@ -66,10 +66,10 @@ public enum DYFollowLiveClassify {
 public struct DYLiveVisit: Equatable {
     /// 逐成员初始化器是 internal，模块边界外要构造就得显式给一个。
     public init() {}
-    private(set) var roomIDs: [String] = []
-    private(set) var currentID: String?
-    private(set) var zoneID: String?
-    private(set) var followed = false
+    public private(set) var roomIDs: [String] = []
+    public private(set) var currentID: String?
+    public private(set) var zoneID: String?
+    public private(set) var followed = false
     private var savedIDs: [String] = []
     private var savedID: String?
     private var savedZoneID: String?
@@ -336,10 +336,10 @@ public enum DYFollowAvatarPolicy {
 public struct DYFollowSelection {
     /// 逐成员初始化器是 internal，模块边界外要构造就得显式给一个。
     public init() {}
-    private(set) var token = 0
-    private(set) var roomID: String?
-    private(set) var detailWebRids: [String] = []
-    private(set) var resolvingID: String?
+    public private(set) var token = 0
+    public private(set) var roomID: String?
+    public private(set) var detailWebRids: [String] = []
+    public private(set) var resolvingID: String?
 
     public mutating func begin(roomID: String, webRid: String, hasStream: Bool) -> Int {
         token += 1
