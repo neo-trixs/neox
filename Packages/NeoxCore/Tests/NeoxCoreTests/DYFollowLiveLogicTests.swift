@@ -60,9 +60,11 @@ import Testing
     visit.replaceFeed(ids: ["x"], currentID: "x", zoneID: "z9")
     #expect(visit.acceptsRecommendation == false, "关注态下 replaceFeed 必须被忽略")
 
-    #expect(visit.leave(), "有可退出状态")
+    let left = visit.leave()
+    #expect(left, "有可退出状态")
     #expect(visit.acceptsRecommendation, "退出后恢复推荐")
-    #expect(visit.leave() == false, "再退一次不该再发生什么事")
+    let leftAgain = visit.leave()
+    #expect(leftAgain == false, "再退一次不该再发生什么事")
 }
 
 @Test func visitClearResetsEverything() {
@@ -71,7 +73,8 @@ import Testing
     visit.open("a")
     visit.clear()
     #expect(visit.acceptsRecommendation)
-    #expect(visit.leave() == false)
+    let leftAfterClear = visit.leave()
+    #expect(leftAfterClear == false)
 }
 
 // MARK: - DYFollowMetadata.fillingEmpty
@@ -122,12 +125,14 @@ import Testing
     let item = DYFollowMetadata(id: "a", webRid: "r", title: "t", owner: "o",
                                 avatar: nil, cover: nil, viewers: "1", portrait: false)
 
-    #expect(session.beginList(generation: session.generation) == false, "第一次进列表：开始")
+    let firstBegin = session.beginList(generation: session.generation)
+    #expect(firstBegin == false, "第一次进列表：开始")
     let epoch = session.listEpoch
     session.store(items: [item], generation: session.generation, epoch: epoch, now: now)
     #expect(session.cachedItems(now: now)?.count == 1)
 
-    #expect(session.beginList(generation: session.generation), "同代际同列表：已在飞")
+    let again = session.beginList(generation: session.generation)
+    #expect(again, "同代际同列表：已在飞")
     session.invalidate()
     #expect(session.cachedItems(now: now) == nil, "换代际后旧缓存作废")
     #expect(session.accepts(generation: session.generation - 1, epoch: epoch) == false, "迟到的旧代际回包必须丢弃")
@@ -152,11 +157,15 @@ import Testing
 
 @Test func sessionCacheRoomMergeOnlyWithinSameGeneration() {
     var session = DYFollowSessionCache(ttl: 60)
-    #expect(session.beginRoom(webRid: "r1") == false, "第一次进房：要发请求")
-    #expect(session.beginRoom(webRid: "r1") == true, "同代际同一间：合并")
-    #expect(session.beginRoom(webRid: "r2") == false, "换房间：重新请求")
+    let roomFirst = session.beginRoom(webRid: "r1")
+    #expect(roomFirst == false, "第一次进房：要发请求")
+    let roomSame = session.beginRoom(webRid: "r1")
+    #expect(roomSame == true, "同代际同一间：合并")
+    let roomOther = session.beginRoom(webRid: "r2")
+    #expect(roomOther == false, "换房间：重新请求")
     session.finishRoom(webRid: "r2", generation: session.generation)
-    #expect(session.beginRoom(webRid: "r2") == false, "结束后同间也要重来")
+    let roomAfterFinish = session.beginRoom(webRid: "r2")
+    #expect(roomAfterFinish == false, "结束后同间也要重来")
 }
 
 // MARK: - 身份去重 / 头像 / 选择
@@ -191,11 +200,14 @@ import Testing
     #expect(selection.isCurrent(roomID: "b", token: second))
 
     selection.startResolving(roomID: "b")
-    #expect(selection.complete(roomID: "b", token: second))
-    #expect(selection.complete(roomID: "b", token: second) == false, "已经完成过一次")
+    let done = selection.complete(roomID: "b", token: second)
+    #expect(done)
+    let doneAgain = selection.complete(roomID: "b", token: second)
+    #expect(doneAgain == false, "已经完成过一次")
 
     selection.startResolving(roomID: "other")
-    #expect(selection.complete(roomID: "other", token: second) == false, "不是当前房间不许完成")
+    let doneWrongRoom = selection.complete(roomID: "other", token: second)
+    #expect(doneWrongRoom == false, "不是当前房间不许完成")
 
     selection.cancel()
     #expect(selection.isCurrent(roomID: "b", token: second) == false)
@@ -247,9 +259,11 @@ import Testing
 
     upgrade.begin("a")
     #expect(upgrade.next("a", wanted: true, now: now) == .wait, "请求在飞：等，不重复发")
-    #expect(upgrade.giveUp("a"))
+    let gaveUp = upgrade.giveUp("a")
+    #expect(gaveUp)
     #expect(upgrade.next("a", wanted: true, now: now) == .play, "等太久：先播原线路")
-    #expect(upgrade.giveUp("a") == false, "重复放弃不算新放弃")
+    let gaveUpAgain = upgrade.giveUp("a")
+    #expect(gaveUpAgain == false, "重复放弃不算新放弃")
 
     upgrade.finish("a", room: 42, now: now)
     #expect(upgrade.upgraded("a", now: now) == 42)
@@ -266,7 +280,8 @@ import Testing
     #expect(upgrade.next("b", wanted: true, now: now) == .play, "失败后短时间内不再试")
     #expect(upgrade.next("b", wanted: true, now: now.addingTimeInterval(DYLiveH264Upgrade<Int>.failureTTL + 1)) == .request,
             "过了失败 TTL 才重试")
-    #expect(upgrade.giveUp("b") == false, "没在等的时候放弃返回 false")
+    let gaveUpNotPending = upgrade.giveUp("b")
+    #expect(gaveUpNotPending == false, "没在等的时候放弃返回 false")
 }
 
 // MARK: - 预加载策略
