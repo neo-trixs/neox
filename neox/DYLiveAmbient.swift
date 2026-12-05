@@ -5,6 +5,7 @@ import SwiftUI
 import CoreImage
 import UIKit
 import VLCKitSPM
+import NeoxCore
 
 /// 推荐流里刷到的直播：环境光。
 /// 视频那套（DYAmbientFrameView）是从 AVPlayerItem 取帧；直播走 VLC，没有 AVPlayerItem，

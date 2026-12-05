@@ -2,6 +2,7 @@ import SwiftUI
 import AVFoundation
 import CoreImage
 import UIKit
+import NeoxCore
 
 /// 视频环境光：从正在播的 AVPlayerItem 取帧（AVPlayerItemVideoOutput），缩成 48px 宽、模糊后铺满背景再压暗。
 /// 主色保持黑，颜色跟着画面实时变（TikTok 式）。替代原来的「模糊封面」静态背景。

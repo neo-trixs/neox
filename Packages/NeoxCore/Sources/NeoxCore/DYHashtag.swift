@@ -1,15 +1,15 @@
 import Foundation
 
 /// Caption fallback and platform-provided tag names share the same matching rules.
-enum DYHashtag {
-    struct Match {
+public enum DYHashtag {
+public     struct Match {
         let name: String
         let range: Range<String.Index>
     }
 
     private static let pattern = try? NSRegularExpression(pattern: #"[#＃]([\p{L}\p{M}\p{N}_\p{So}\x{200D}\x{FE0F}]+)"#)
 
-    static func matches(in text: String, knownNames: [String] = []) -> [Match] {
+public     static func matches(in text: String, knownNames: [String] = []) -> [Match] {
         var result: [Match] = []
         // Platform names can contain spaces/punctuation that a caption alone cannot disambiguate.
         for name in knownNames.sorted(by: { $0.count > $1.count }) where !name.isEmpty {
@@ -33,12 +33,12 @@ enum DYHashtag {
         return result.sorted { $0.range.lowerBound < $1.range.lowerBound }
     }
 
-    static func key(_ name: String) -> String {
+public     static func key(_ name: String) -> String {
         name.folding(options: [.caseInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .precomposedStringWithCanonicalMapping
     }
 
-    static func name(from input: String) -> String? {
+public     static func name(from input: String) -> String? {
         var name = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if name.hasPrefix("#") || name.hasPrefix("＃") { name.removeFirst() }
         name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -48,14 +48,14 @@ enum DYHashtag {
         return name
     }
 
-    static func names(in text: String, knownNames: [String] = []) -> [String] {
+public     static func names(in text: String, knownNames: [String] = []) -> [String] {
         var seen = Set<String>()
         return (knownNames + matches(in: text, knownNames: knownNames).map(\.name))
             .compactMap { name(from: $0) }
             .filter { seen.insert(key($0)).inserted }
     }
 
-    static func searchURL(for name: String) -> URL? {
+public     static func searchURL(for name: String) -> URL? {
         var components = URLComponents()
         components.scheme = "douduo"
         components.host = "hashtag"
@@ -63,7 +63,7 @@ enum DYHashtag {
         return components.url
     }
 
-    static func searchName(from url: URL) -> String? {
+public     static func searchName(from url: URL) -> String? {
         guard url.scheme == "douduo", url.host == "hashtag" else { return nil }
         return URLComponents(url: url, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "tag" })?.value.flatMap { name(from: $0) }

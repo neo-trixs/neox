@@ -1,4 +1,5 @@
 import SwiftUI
+import NeoxCore
 
 /// Shared by recommendation, following and every works player. These are the
 /// existing persisted preferences; moving their controls does not reset them.

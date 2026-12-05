@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AVFoundation
+import NeoxCore
 
 /// 前后台过渡用 AppDelegate。Scene 的 onChange 在部分切后台路径下不触发。
 /// 短视频仍在这里暂停。直播继续或静音由「后台直播声音」在同一条生命周期里决定。

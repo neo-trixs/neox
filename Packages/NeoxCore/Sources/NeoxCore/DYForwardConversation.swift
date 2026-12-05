@@ -1,9 +1,9 @@
 import Foundation
 
-enum DYForwardConversation {
+public enum DYForwardConversation {
     /// Resolve by canonical user/group identity, never by display name or row order.
     /// Opening a conversation is read-only; this code has no send operation.
-    static let resolveJS = #"""
+public     static let resolveJS = #"""
     const uid = recipient.startsWith(kind + '|') ? recipient.slice(2) : '';
     if (!uid || ![1,2].includes(kind)) return null;
     const identity = value => typeof value === 'string' ? value :

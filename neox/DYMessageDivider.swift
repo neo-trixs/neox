@@ -1,4 +1,5 @@
 import SwiftUI
+import NeoxCore
 
 /// Keeps the conversation visible even at the narrowest sidebar setting.
 struct DYMessageDivider: View {

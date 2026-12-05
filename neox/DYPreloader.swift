@@ -4,6 +4,7 @@ import Combine
 import WebKit
 import AVFoundation
 import PhotosUI
+import NeoxCore
 
 
 /// 当前条后面 N 条提前建好 AVPlayer 并缓冲开头几秒（不出声、不播放），滑到时页面直接接管 → 秒开。

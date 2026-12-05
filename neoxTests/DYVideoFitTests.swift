@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+import NeoxCore
 
 @Suite("视频铺满宽度")
 struct DYVideoFitTests {

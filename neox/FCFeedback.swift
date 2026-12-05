@@ -2,6 +2,7 @@ import SwiftUI
 import PhotosUI
 import AVFoundation
 import UniformTypeIdentifiers
+import NeoxCore
 
 // 反馈中心（GuoDuo / DouDuo 共用文件，两边保持一致；每个 App 只在 FCFeedbackApp.swift 里配名称 / 颜色 / 日志）
 // 问题反馈：描述 + 机型 / 系统（自动填好可改）+ 截图 / 视频（>10MB 自动压缩）+ 操作日志

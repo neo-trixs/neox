@@ -2,6 +2,7 @@
 import SwiftUI
 import AVFoundation
 import MediaPlayer
+import NeoxCore
 
 /// 谁触发了这次全局暂停。失焦、后台和 App 内覆盖层不是同一件事。
 enum DDPlaybackPauseReason: Equatable {

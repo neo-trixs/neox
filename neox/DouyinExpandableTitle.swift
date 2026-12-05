@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import NeoxCore
 
 extension EnvironmentValues {
     @Entry var dyExpandVideoCaption: ((DYAweme) -> Void)? = nil

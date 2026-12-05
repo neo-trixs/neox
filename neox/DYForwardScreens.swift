@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import CryptoKit
+import NeoxCore
 
 
 /// 根页（fullScreenCover）没有导航栈可退，用左缘右滑关闭

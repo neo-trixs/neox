@@ -1,4 +1,5 @@
 import Foundation
+import NeoxCore
 
 struct DYHashtagFilter {
     static let storageKey = "douyin_blocked_hashtags_v1"

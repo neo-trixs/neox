@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import CryptoKit
+import NeoxCore
 
 
 struct DYMessagesScreen: View {

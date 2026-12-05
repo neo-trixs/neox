@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import CryptoKit
+import NeoxCore
 
 
 /// 私信走网页：普通会话在主列表（onMouseDown 选中）；陌生人先点「陌生人消息」聚合项（React onClick）

@@ -100,12 +100,13 @@ targets:
   neoxVideoFitTests:
     type: bundle.unit-test
     platform: iOS
+    # DYVideoFit / DYShareLinkParse 已下沉到 NeoxCore 包（纯逻辑，无 UI 依赖），
+    # 这个靶改成依赖包，不再把源文件直接编进来。
     sources:
       - path: neox/DYAutoPiP.swift
-      - path: neox/DYVideoFit.swift
-      - path: neox/DYShareLinkParse.swift
-      - path: neox/DYKeyStateProbe.swift
       - path: neoxTests
+    dependencies:
+      - package: NeoxCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.neox.videofit.tests

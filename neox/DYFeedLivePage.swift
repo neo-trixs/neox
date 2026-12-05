@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import NeoxCore
 
 /// 推荐流新增内容的开关（设置 → 推荐与内容），默认都开。
 enum DYFeedExtras {

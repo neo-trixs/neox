@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import NeoxCore
 
 /// 抖音分享链接：复制出去用抖音 App 同款口令格式；回到本 App 时从剪贴板认出抖音链接直接打开。
 extension DYShareLink {

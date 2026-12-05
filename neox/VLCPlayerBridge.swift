@@ -6,6 +6,7 @@ import AVKit
 import AVFoundation
 // VLC 软解兜底：AVPlayer 解不了 / 起播失败时接管。依赖 tylerjonesio/vlckit-spm。
 import VLCKitSPM
+import NeoxCore
 
 // MARK: - VLC 播放器 UIKit 包装（软解 HEVC 等苹果硬解不认的格式）
 
