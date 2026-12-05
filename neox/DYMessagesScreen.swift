@@ -1675,8 +1675,8 @@ struct DYMessagesScreen: View {
 extension DYMessagesScreen {
     /// 顶栏红点用的未读合计。700 有数用 700，否则加总。
     static func badge(_ groups: [DYNoticeCount]) -> Int {
-        if let all = groups.first(where: { $0.group == DYNoticeGroup.all.rawValue }) { return all.count }
-        return groups.reduce(0) { $0 + $1.count }
+        DYNoticeBadge.total(from: groups.map { (group: $0.group, count: $0.count) },
+                            allGroup: DYNoticeGroup.all.rawValue)
     }
 }
 
