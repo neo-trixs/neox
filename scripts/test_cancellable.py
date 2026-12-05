@@ -9,7 +9,15 @@
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = (ROOT / "neox" / "Core" / "DYCancellable.swift").read_text(encoding="utf-8")
+
+def locate(name):
+    """核心件在 SPM 包和 App 目标之间搬过家 —— 按文件名找，找不到就明说。"""
+    for base in ("Packages/NeoxCore/Sources/NeoxCore", "neox/Core", "neox"):
+        p = ROOT / base / name
+        if p.exists():
+            return p
+    raise SystemExit("找不到 %s：核心件搬家了，改 scripts/*.py 里的 locate()" % name)
+SRC = locate("DYCancellable.swift").read_text(encoding="utf-8")
 
 # 逻辑镜像
 class Cancellable:

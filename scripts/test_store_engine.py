@@ -9,7 +9,15 @@
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-STORE = (ROOT / "neox" / "Core" / "DYStore.swift").read_text(encoding="utf-8")
+
+def locate(name):
+    """核心件在 SPM 包和 App 目标之间搬过家 —— 按文件名找，找不到就明说。"""
+    for base in ("Packages/NeoxCore/Sources/NeoxCore", "neox/Core", "neox"):
+        p = ROOT / base / name
+        if p.exists():
+            return p
+    raise SystemExit("找不到 %s：核心件搬家了，改 scripts/*.py 里的 locate()" % name)
+STORE = locate("DYStore.swift").read_text(encoding="utf-8")
 ENGINE = (ROOT / "neox" / "DYRecommendEngine.swift").read_text(encoding="utf-8")
 
 # 1. 单写者
