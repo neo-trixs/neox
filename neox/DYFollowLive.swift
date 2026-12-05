@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import Combine
 import AVFoundation
+import NeoxCore
 
 
 @MainActor

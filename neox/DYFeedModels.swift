@@ -14,6 +14,7 @@ import Combine
 import WebKit
 import AVFoundation
 import PhotosUI
+import NeoxCore
 
 
 /// 点赞/收藏的结果：成功 / 没登录 / 其它失败（带原因）
