@@ -56,8 +56,19 @@ job 直接红 —— 纯逻辑层混进 UI 依赖，是「以后再也压不下�
 
 同一条链路现在还有第二条判据：**行覆盖率 ≥ 50%**（`scripts/test_core_coverage.py`，T9）。
 它自己跑带 `--enable-code-coverage` 的 `swift test`，再用 `llvm-cov` 按文件汇总
-`Sources/NeoxCore` 的行覆盖。本机同一棵树实测 **55.24%（517/936）**，两态都验过：
+`Sources/NeoxCore` 的行覆盖。两态都验过：
 `--threshold 90` ⇒ 退出码 1 并点名最差的 5 个文件；`--threshold 50` ⇒ 退出码 0。
+
+覆盖率这一路怎么涨上来的（每一步都是 CI 读数，不是估的）：
+
+| 时点 | 用例 | 行覆盖 | 关键动作 |
+|---|---:|---:|---|
+| 包刚建（3 个类型） | 16 | — | 只有 DYStore / DYDisplayPlan / DYCancellable |
+| 第二批下沉（11 个文件） | 104 | **55.24%**（517/936） | 但 `DYFollowLiveLogic` 408 行 **0%** 拖着 |
+| 补 `DYFollowLiveLogic` 27 组用例 | **129** | **89.00%**（833/936） | 该文件 0% → 77.45% |
+
+一句话教训：**平均覆盖率会被单一个大文件绑架**。55% 的均值下面藏着「44% 的代码完全没测」，
+所以逐文件表必须打出来看，不能只看 TOTAL。
 
 合计口径：这一步会同时把逐文件表写进 job summary、把 `coverage.txt` 挂到 artifact
 （`neox-core-package-log`）。上一版（`7839ae4`）只 warning 不阻断，而且用
