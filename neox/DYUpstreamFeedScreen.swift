@@ -278,6 +278,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 // 恢复的会话里「当前条之后」是上次的排法：按现在的方向 / 比例重排（当前这条不动）
                 if currentIndex != nil { feed.remix(after: currentIndex, keepAll: true) }
                 await feed.loadMore(bridge)
+                feed.mergeUnifiedMedia()   // 统一媒体源：瓜果那一份并进来（去重 + 去掉放不出来的）
                 if currentID == nil { currentID = feed.items.first?.id }
                 focusCurrent()
             }
@@ -608,6 +609,24 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 .allowsHitTesting(false)
             DYRefreshProbeAnchor()
             #endif
+            // INS 风格底部标签：推荐 / 信息 / 我。原先这三个入口挤在顶栏那一行，
+            // 顶栏又压在系统状态栏上（用户反馈：App 顶栏和系统顶栏重叠）。
+            // 挪到下面后，顶栏只剩内容本身，重叠问题从结构上消失。
+            if tab != .live, !commentsOpen, !immersiveOn, web == nil, !overlayOpen {
+                DYBottomTabBar(selected: .recommend, unread: noticeUnread) { root in
+                    switch root {
+                    case .recommend:
+                        break
+                    case .messages:
+                        messagesStartOnMine = false
+                        showMessages = true
+                    case .mine:
+                        messagesStartOnMine = true
+                        showMessages = true
+                    }
+                }
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            }
         }
         // 顶栏要压在系统状态栏那一行，所以整块忽略顶部安全区；
         // 外屏左右有侧边控制区，安全区会把顶栏整行往左挤，所以水平方向也忽略（视频本来就铺满）
@@ -654,21 +673,10 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
     /// 顶栏：只留「关注 / 推荐 / 直播」三个纯文字页签，不用胶囊，与状态栏时间/信号同一行。
     /// 自适应仅收紧间距；消息与头像入口始终保留最小触摸区。
     private var topBar: some View {
-        ViewThatFits(in: .horizontal) {
-            topBarRow(spacing: topNudge > 0 ? 5 : 14, hPad: 16)
-            topBarRow(spacing: 0, hPad: 10)
-            topBarRow(spacing: 0, hPad: 8)
-            topBarRow(spacing: 0, hPad: 5)
-        }
-        .themeShadow(.mediaLabel)
-        .frame(maxWidth: .infinity, alignment: .center)
-        // 整行可点区域随内容高度撑开，避免点在文字上方的极窄条带时落空
-        .frame(minHeight: 54)
-        // 合屏避让：用右侧内缩把居中点推左（small move），绝不把左边的「关注」推出屏幕
-        .padding(.trailing, topNudge)
-        // 外屏（compact）状态区更深：外屏时间约 85pt，内屏（regular）约 39pt
-        // 注意用 size class 判断，不能用容器宽度——评论栏打开时视频区会变窄。
-        .padding(.top, hSize == .regular ? 23 : 76)
+        // 页签与「信息 / 我」已经挪到底部标签栏（见 feedArea），顶栏不再画东西。
+        // 这样既解决「App 顶栏压住系统状态栏」，也给视频让出整块画面。
+        // ⛔ 别把内容加回来：feat/ins-tabs 之后这里是空位，只用于量 topChrome。
+        Color.clear.frame(height: 0)
     }
 
     private func topBarRow(spacing: CGFloat, hPad: CGFloat) -> some View {

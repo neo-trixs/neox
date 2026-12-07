@@ -64,7 +64,7 @@ final class DYInteractionSweepTests: XCTestCase {
         return seen.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
     }
 
-    private func shard(of id: String, index: Int, shards: Int, shard: Int) -> Bool {
+    private func inShard(index: Int, shards: Int, shard: Int) -> Bool {
         guard shards > 1 else { return true }
         return index % shards == shard
     }
@@ -116,7 +116,7 @@ final class DYInteractionSweepTests: XCTestCase {
 
         var done = 0
         for (index, item) in list.enumerated() {
-            guard done < maxTaps, shard(of: item.0, index: index, shards: shards, shard: shard) else { continue }
+            guard done < maxTaps, inShard(index: index, shards: shards, shard: shard) else { continue }
             let id = item.0
             let frame = item.1
             guard frame.midY > 60, frame.midY < app.frame.height - 20, frame.midX > 2,
@@ -154,7 +154,7 @@ final class DYInteractionSweepTests: XCTestCase {
     // MARK: - 各屏幕（每个一个用例，红在哪一目了然）
 
     func testSweepFeed() {
-        sweep("feed", env: [:], anchor: "douyin.channel.recommend")
+        sweep("feed", env: [:], anchor: "douyin.tab.recommend")
     }
 
     func testSweepSearch() {

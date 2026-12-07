@@ -50,6 +50,24 @@ final class DYFeedModel: ObservableObject {
         return kept
     }
 
+    /// 统一媒体源（瓜果站源 + 抖音推荐合成一条流）：去重、去掉放不出来的。
+    /// 开关 `douyin_union_media_v1`，默认开；关掉就回到「只有抖音推荐」。
+    var unionMedia: Bool {
+        UserDefaults.standard.object(forKey: "douyin_union_media_v1") as? Bool ?? true
+    }
+
+    /// 把瓜果那一份并进当前流。幂等：重复调用只会被去重掉。
+    func mergeUnifiedMedia() {
+        guard unionMedia else { return }
+        let extra = DYUnifiedMedia.awemes(from: DYMediaStore.load())
+        guard !extra.isEmpty else { return }
+        let before = items.count
+        items = DYUnifiedMedia.merge(items, extra)
+        if items.count != before {
+            DYLiveModel.log("DDUNION 并入 \(items.count - before) 条（瓜果 \(extra.count)），共 \(items.count)")
+        }
+    }
+
     /// 设置里关了「推荐里插入直播间」/「推荐里显示广告」（默认都开）就把对应条目拿掉，与标签过滤同一入口生效
     func withoutDisabledLive(_ items: [DYAweme]) -> [DYAweme] {
         // 键名写死成字面量：标签过滤脚本测试单独编译这段，拿不到 DYFeedExtras
