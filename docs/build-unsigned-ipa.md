@@ -25,7 +25,7 @@ cd neox
 CONFIGURATION=Debug ./scripts/build_unsigned_ipa.sh
 ```
 
-- 需要 **Xcode 26 / iOS 26 SDK** 才能编出真液态玻璃；低版本 Xcode 也能编，`DDCompat` 里 iOS 26 分支已被 `#if compiler(>=6.2)` 裁掉，自动走 `ultraThinMaterial` 降级。
+- 需要 **Xcode 26 / iOS 26 SDK** 才能编出真液态玻璃；低版本 Xcode 也能编：iOS 26/27 专属符号已被仓库自己的开关 `#if NEOX_DUO_APIS` 隔离（默认**不定义**，`DDCompat` 自动走 `ultraThinMaterial` 降级）。要用 Xcode 27 打带全套 Duo 特性的包，把 `project.yml` 里的 `SWIFT_ACTIVE_COMPILATION_CONDITIONS` 那行取消注释即可。
 - 关闭签名（`CODE_SIGNING_ALLOWED=NO`），产物是未签名 IPA，TrollStore 直接装，或用自签工具签。
 - 产物：`dist/neox-<营销版本>-build<构建号>-unsigned.ipa` + `.sha256`（`IPA_NAME` 可改名，默认 `neox`）。
 包名 `me.rrmm.neox`、可执行名 `neox`、桌面显示名 `neox`；旧版 `me.rrmm.douduo` 可并存安装（数据不互通）。
@@ -41,8 +41,42 @@ CONFIGURATION=Debug ./scripts/build_unsigned_ipa.sh
 
 ## 可能踩到的两类坑（都已埋好处理位）
 
-1. **iOS 26 专属符号**（`Glass` / `glassEffect` / `scrollEdgeEffectHidden` / `.glassProminent`）：只出现在 `DDCompat.swift`，已用 `#if compiler(>=6.2)` 包住；老 Xcode 上自动降级，不再因缺符号编译失败。
-2. **`#available(iOS 27.1, *)` 段**（30 处，用了 `onHingeChange` / `reservedRegions` 这类新 API）：需要含这些符号的 SDK 才能编。若 CI 报 "cannot find 'onHingeChange' in scope" 一类错误，把它们按同样方式收进 `#if compiler(>=…)` 即可 —— 贴报错给我，我按批改。
+1. **iOS 26 专属符号**（`Glass` / `glassEffect` / `scrollEdgeEffectHidden` / `.glassProminent`）：只出现在 `DDCompat.swift`，已用 `#if NEOX_DUO_APIS` 包住，宏未定义时自动降级，不再因缺符号编译失败。
+2. **`#available(iOS 27.1, *)` 段**（用了 `onHingeChange` / `reservedRegions` / `toolbarVerticalBehavior` 一类新 API）：只在 `#if NEOX_DUO_APIS` 内侧出现。**每条都必须有 `#else` 降级分支** —— 见下一节。
+
+## 装完是空白界面（白屏）—— 2026-12-07 已修，别复发
+
+**现象**：IPA 装得上、点得开，但整屏什么都没有（不闪退、无报错、日志里也没有异常）。
+
+**真因**（不是加载失败，是**编译期**把界面裁掉了）：把 Duo 专属代码换成 `#if NEOX_DUO_APIS` 时，一批「整个 body 就是这一块」的位置没留 `#else`：
+
+```swift
+var body: some View {
+    #if NEOX_DUO_APIS
+    ...新界面...
+    #endif          // ← 少了 #else content
+}
+```
+
+宏未定义时这个 body 变成空视图（`EmptyView` 合法，编译绿、单测也绿）。最致命的是挂在 App 根视图上的 `DYHingeStateRoot` 与根视图 `DouyinFeedScreen` 自己 —— 两者一空，整个 App 就是白屏。改前实测 **12 处**（根视图 2、信息页 1、右侧栏/折痕避让/评论栏/独立页导航栏/系统 Tab 栏/搜索返回/直播铰链 9）。
+
+**两层防线**：
+
+| 层 | 位置 | 判据 |
+| --- | --- | --- |
+| 静态门（秒级，编译前） | `scripts/test_duo_api_fallbacks.py`（CI 的 ipa / core-package 两条腿都跑） | ①`#if NEOX_DUO_APIS` 若是某个花括号块的唯一内容且无 `#else` ⇒ 红；②12 个具名面必须各留一个降级分支；③根视图在宏之外必须落到 `DYUpstreamFeedScreen` |
+| 运行时反证（0.5s，只靠 macOS SwiftUI） | `scripts/test_duo_api_fallback_render.swift`（core-package 腿） | 离屏 `ImageRenderer` 数非透明像素：缺 `#else` 的 body / 修饰器 = **0 像素**，补上后与基准 14400 像素一致 |
+| 真机/模拟器回归 | `neoxUITests/DYBlankScreenTests.swift` | 启动 30 秒内顶栏两个页签必须存在（根视图空时一个都没有）；视频页必须有右侧功能栏；瓜果页刷新媒体信息后条数不回零 |
+
+本地跑静态门 + 运行时反证（不需要 Xcode）：
+
+```sh
+python3 scripts/test_duo_api_fallbacks.py
+swiftc -parse-as-library -o /tmp/duo-api-probe scripts/test_duo_api_fallback_render.swift && /tmp/duo-api-probe
+```
+
+反证（确认它真能抓住）：在未修的提交上跑会红 12 条；修好后 3 条用例全绿。
+
 
 ## 装法
 

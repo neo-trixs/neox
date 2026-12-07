@@ -41,6 +41,11 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           swift --version
 
+      - name: 静态门：NEOX_DUO_APIS 必须有 #else 兜底（装完白屏的回归）
+        # 3 秒的纯文本检查，放在编译之前：缺 #else 的 body 编出来是空视图，
+        # 编译绿、单测绿、装上去白屏。宁可这一脚先绊倒，也别等 4 分钟编译再出包。
+        run: python3 scripts/test_duo_api_fallbacks.py
+
       - name: 安装 XcodeGen
         run: brew install xcodegen
 
@@ -133,6 +138,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      - name: 静态门：NEOX_DUO_APIS 兜底（白屏回归）
+        run: python3 scripts/test_duo_api_fallbacks.py
+
+      - name: 运行时反证：缺 #else 的 body 真的画 0 像素（离屏 ImageRenderer，不用模拟器）
+        # 静态门只管文本形状；这一脚用真 SwiftUI 渲染数像素，把
+        # 「EmptyView 也无所谓吧」这个辞解卷掉。
+        run: |
+          swiftc -parse-as-library -O -o /tmp/duo-api-probe scripts/test_duo_api_fallback_render.swift
+          /tmp/duo-api-probe
 
       - name: 纯逻辑层单测（swift test，无模拟器 + 覆盖率）
         timeout-minutes: 10

@@ -57,6 +57,13 @@ scripts/test_neo_brain.py         # 大脑协议+组合+注入+瓜果页不直�
 scripts/test_naming_layers.py     # 分层收敛度（L0 阻断，其余报告）
 scripts/test_sim_runtime.py       # 模拟器挑选与 dyld fallback（WebKit bug 293831）
 scripts/test_core_coverage.py     # NeoxCore 行覆盖 ≥50%（swift test --enable-code-coverage + llvm-cov）
+scripts/test_duo_api_fallbacks.py # NEOX_DUO_APIS 必须留 #else 兜底（缺了 = 装完白屏；12 个具名面 + 整块形状）
+```
+
+运行时反证（不是 python，走 macOS 真 SwiftUI 离屏渲染，不需要 iOS SDK）：
+
+```sh
+swiftc -parse-as-library -o /tmp/duo-api-probe scripts/test_duo_api_fallback_render.swift && /tmp/duo-api-probe
 ```
 
 ## 已交付这一轮（2026-12-05 上午）

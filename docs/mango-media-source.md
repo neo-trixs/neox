@@ -41,6 +41,12 @@ guoapp-modules/index@main/index.json      # 模块清单（含 adult 标记 / sh
 
 `media_feed.json` 契约见 `neox/DYMediaSource.swift`（`DYMediaFeed` / `DYMediaItem` / `DYMediaKind`）。
 
+## 刷新媒体信息（不用重装）
+
+瓜果页标题旁的 **⟳** 与下拉刷新走同一条 `reloadMedia()`：重新读一遍 `media_feed.json`
+（Documents 覆盖优先，其次包内），并把已经失效的「当前选中源」清掉 —— 不然后者会让
+列表刷新后一直是空的。换源调试时：把新 JSON 推进 App 的 Documents，下拉一下即可。
+
 ## 跑提取脚本
 
 ```sh

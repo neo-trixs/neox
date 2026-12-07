@@ -112,6 +112,10 @@ struct DYSystemTabBar: ViewModifier {
                     if let owner { DYClassicBarState.shared.set(owner, hidden: h) }
                 }
         } else { content }
+        #else
+        // 未定义 NEOX_DUO_APIS：没有系统竖栏/Tab 压缩行为 ⇒ 原样透传。
+        // ⛔ 缺这个 #else 时被包住的主页/信息页/我的页整个不渲染。
+        content
         #endif
     }
 }

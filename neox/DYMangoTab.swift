@@ -70,6 +70,9 @@ struct DYMangoTab: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color(.systemBackground))
+        // 下拉刷新：重新读一遍 media_feed.json（Documents 覆盖优先，其次包内），
+        // 换源后不用重启 App。点标题旁那个 ⟳ 也是同一条路径。
+        .refreshable { reloadMedia() }
         .onAppear { if feed.items.isEmpty { feed = DYMediaStore.load() } }
         .sheet(item: $detail) { item in
             DYMediaDetail(item: item)
@@ -83,6 +86,17 @@ struct DYMangoTab: View {
 
     // MARK: - 顶部
 
+    /// 刷新媒体信息：重新读一份媒体源。
+    /// 选中源在新数据里已经不存在时清掉筛选，否则列表会一直空（「刷新了反而什么都没有」）。
+    private func reloadMedia() {
+        let fresh = DYMediaStore.load()
+        feed = fresh
+        if let selected = sourceID, !fresh.sources.contains(where: { $0.id == selected }) {
+            sourceID = nil
+        }
+        DYMangoLog.record("手动刷新：源 \(fresh.sources.count) / 条 \(fresh.items.count)")
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -94,6 +108,15 @@ struct DYMangoTab: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
+                Button { reloadMedia() } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.footnote.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("刷新媒体信息")
+                .accessibilityIdentifier("mango.refresh")
                 Text("\(currentItems.count)")
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -183,6 +206,7 @@ struct DYMangoTab: View {
                 ForEach(currentItems) { item in
                     Button { detail = item } label: { gridCell(item) }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("mango.item.\(item.id)")
                 }
             }
         } else {
@@ -190,6 +214,7 @@ struct DYMangoTab: View {
                 ForEach(currentItems) { item in
                     Button { detail = item } label: { rowCell(item) }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("mango.item.\(item.id)")
                 }
             }
         }

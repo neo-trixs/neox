@@ -51,7 +51,7 @@ GitHub 仓库名 **neox**；App 包名 `me.rrmm.neox`、可执行/显示名 **ne
 
 ## 瓜果标签（Neo 媒体源）
 
-首页只留 **推荐 + 瓜果**：关注、直播页签下线。瓜果标签把 guoapp 站源模块在**构建期**提取成纯数据 `media_feed.json`（App 内不跑 JS），按 **图 / 文 / 视频 / 音频** 四分类展示；音频类目前没有可用源，给空状态说明。提取与字段映射见 [瓜果标签 / Neo 媒体源](docs/mango-media-source.md)。
+首页只留 **推荐 + 瓜果**：关注、直播页签下线。瓜果标签把 guoapp 站源模块在**构建期**提取成纯数据 `media_feed.json`（App 内不跑 JS），按 **图 / 文 / 视频 / 音频** 四分类展示；音频类目前没有可用源，给空状态说明。媒体信息可以随时刷新：标题旁的 ⟳ 或下拉都重新读一遍 `media_feed.json`（Documents 覆盖优先，其次包内），不用重启 App。提取与字段映射见 [瓜果标签 / Neo 媒体源](docs/mango-media-source.md)。
 
 ## 自己编 / 测试打包
 

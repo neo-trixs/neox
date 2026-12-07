@@ -18,6 +18,11 @@ struct DouyinFeedScreen: View {
             } else {
                 DYUpstreamFeedScreen(bridge: shared.bridge, feed: shared.feed)
             }
+            #else
+            // 未定义 NEOX_DUO_APIS（默认构建，CI 的 Xcode 26）：经典 Duo 那一套整段不参与编译，
+            // 首页必须落到上游推荐流。⛔ 这个 #else 不能删：少了它 Group 里一个子视图都没有
+            // ⇒ 装出来的 App 是纯白屏（2026-12-07 真机复现）。
+            DYUpstreamFeedScreen(bridge: shared.bridge, feed: shared.feed)
             #endif
         }
         .modifier(DYHashtagFilterPresentation())

@@ -144,6 +144,9 @@ struct DYSearchBackToolbar: ViewModifier {
             } else {
                 ToolbarItem(placement: .cancellationAction) { back }
             }
+            #else
+            // 未定义 NEOX_DUO_APIS：没有系统竖栏 ⇒ 返回按钮走原来的取消位（否则搜索页右上角无返回）。
+            ToolbarItem(placement: .cancellationAction) { back }
             #endif
         }
     }

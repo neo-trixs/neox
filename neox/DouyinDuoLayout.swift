@@ -297,6 +297,10 @@ struct DYAdaptiveActionRail<Content: View>: View {
         } else {
             content(.trailing)
         }
+        #else
+        // 未定义 NEOX_DUO_APIS：读不到系统竖栏边缘 ⇒ 右侧栏固定在 trailing。
+        // ⛔ 缺这个 #else 时整条右侧栏（点赞/评论/作者…）不渲染。
+        content(.trailing)
         #endif
     }
 }
@@ -333,6 +337,10 @@ struct DYRailReservedNudge: ViewModifier {
         } else {
             content
         }
+        #else
+        // 未定义 NEOX_DUO_APIS：折痕/遮挡区不存在，不平移。
+        // ⛔ 缺这个 #else 时被包住的 content 整个消失（视频页右侧栏、聊天页都会白屏）。
+        content
         #endif
     }
 }
@@ -586,6 +594,8 @@ extension View {
         } else {
             self
         }
+        #else
+        self
         #endif
     }
 }
@@ -603,6 +613,10 @@ struct DYCommentBarPolicy: ViewModifier {
         } else {
             content
         }
+        #else
+        // 未定义 NEOX_DUO_APIS：没有系统竖栏行为可调 ⇒ 原样透传。
+        // ⛔ 缺这个 #else 时评论/视频页被包住的 content 整个消失。
+        content
         #endif
     }
 }
@@ -952,6 +966,10 @@ private struct DYStandaloneBarPolicy: ViewModifier {
         } else {
             content.toolbar(.hidden, for: .navigationBar)
         }
+        #else
+        // 未定义 NEOX_DUO_APIS：系统竖栏不可用 ⇒ 与 iOS 27.1 以下的降级一致。
+        // ⛔ 缺这个 #else 时被包住的整页 content 消失。
+        content.toolbar(.hidden, for: .navigationBar)
         #endif
     }
 }
@@ -1020,6 +1038,15 @@ struct DYHingeStateRoot: ViewModifier {
         } else {
             content
         }
+        #else
+        // 未定义 NEOX_DUO_APIS（默认构建）：读不到铰链状态 ⇒ 一律当普通直板机。
+        // 仍要把环境值显式下成默认值（普通手机没有折痕/遮挡区）。
+        // ⛔ 这个 #else 是全局命脉：本 modifier 挂在 App 根视图上，
+        // 缺了它整个 App 的 content 都不渲染 —— 就是「装完是白屏」的第一现场。
+        content
+            .environment(\.dyHingeClosed, false)
+            .environment(\.dyStacksLandscapeComments, false)
+            .environment(\.dyDuoLandscapeWindow, false)
         #endif
     }
 }

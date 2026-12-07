@@ -455,6 +455,10 @@ struct DYMessagesScreen: View {
         } else {
             legacyMessageContent
         }
+        #else
+        // 未定义 NEOX_DUO_APIS：系统竖栏分栏（iOS 27.1）那套不参与编译 ⇒ 回到全屏覆盖的
+        // legacyMessageContent。⛔ 少了这个 #else，信息页 messageContent 是空视图。
+        legacyMessageContent
         #endif
     }
 

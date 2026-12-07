@@ -78,6 +78,14 @@ struct DYVideoPage: View {
                     onSavePosition: onSavePosition, preloader: preloader, bridge: bridge, onToast: onToast,
                     onDislike: onDislike, moreExtras: moreExtras, onEnded: onEnded, onBack: onBack ?? standaloneBack)
             }
+            #else
+            // 未定义 NEOX_DUO_APIS：DYClassicVideoPage 不参与编译，必须落到上游视频页。
+            // ⛔ 少了这个 #else 整个视频页是空视图（白屏 + 没有播放器）。
+            DYUpstreamVideoPage(item: item, isCurrent: isCurrent && !searchCoversVideo && !filterPresented, insets: insets, resume: resume,
+                liked: liked, collected: collected, onLike: onLike, onCollect: onCollect,
+                onDoubleTap: onDoubleTap, onComments: onComments, onSearch: onSearch, onAuthor: onAuthor,
+                onSavePosition: onSavePosition, preloader: preloader, bridge: bridge, onToast: onToast,
+                onDislike: onDislike, moreExtras: moreExtras, onEnded: onEnded, onBack: onBack ?? standaloneBack)
             #endif
         }
         .modifier(DYForwardFeedbackPresentation(bottomInset: insets.bottom, isCurrent: isCurrent))

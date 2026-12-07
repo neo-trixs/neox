@@ -13,6 +13,9 @@ extension View {
         } else {
             self
         }
+        #else
+        // 未定义 NEOX_DUO_APIS：读不到铰链 ⇒ 不挂回调，原样返回（缺它会吞掉整个直播间画面）。
+        self
         #endif
     }
 
