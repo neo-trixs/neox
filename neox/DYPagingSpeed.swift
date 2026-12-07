@@ -92,6 +92,18 @@ final class DYPagingSpeedHost: UIView {
         if proxy?.scroll !== scroll || (proxy != nil && scroll.delegate !== proxy) { detach() }
         guard let duration else { detach(); return }
         if let proxy { proxy.duration = duration; return }
+        // iOS 16 上 `.scrollTargetBehavior(.paging)` 是 no-op（见 DDCompat）⇒ 系统分页压根没开，
+        // 下面这道 isPagingEnabled 守卫就直接 return 了：手指一划能滑出去两三页，
+        // 跟官方「一下一条、松手吸附整页」完全两样（用户报的「上下划动切视频」就是这个）。
+        // 这里自己把分页打开：每页正好一屏高，减速调 .fast，与官方手感一致。
+        // iOS 17+ 系统分页已经开着，这一段是空操作。
+        if !scroll.isPagingEnabled {
+            scroll.isPagingEnabled = true
+            scroll.decelerationRate = .fast
+            #if DEBUG
+            ddWrite("DDPAGE enable paging（系统分页没开）")
+            #endif
+        }
         // Never chain multiple owners or touch a horizontal/non-paging scroll view.
         guard scroll.isPagingEnabled, !(scroll.delegate is DYPagingDelegate) else { return }
         let next = DYPagingDelegate(scroll: scroll, duration: duration,
