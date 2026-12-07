@@ -35,6 +35,8 @@ struct DYMineScreen: View {
     @State private var showAccounts = false
     /// 发布作品：开抖音创作者中心的上传页（DYUploadScreen），关掉后刷新作品列表
     @State private var showUpload = false
+    /// 功能中心（开关表）sheet
+    @State private var showFeatures = false
     /// 批量管理（作品 / 喜欢 / 收藏）：多选后删除、改可见范围、取消喜欢 / 收藏、放进收藏夹
     @State private var managing = false
     @State private var picked: Set<String> = []
@@ -158,6 +160,16 @@ struct DYMineScreen: View {
                 .accessibilityIdentifier("douyin.mine.upload")
             }
 
+            // 功能中心入口（开关表的另一个门：不想翻「设置 → 功能中心」时从这里进）
+            Button { showFeatures = true } label: {
+                Label("功能中心", systemImage: "switch.2")
+                    .font(.footnote.weight(.medium))
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .buttonStyle(.bordered)
+            .padding(.horizontal, 16).padding(.bottom, 8)
+            .accessibilityIdentifier("douyin.mine.features")
+
             HStack(spacing: 22) {
                 ForEach(DYListKind.allCases) { k in
                     Button { kind = k } label: {
@@ -279,6 +291,9 @@ struct DYMineScreen: View {
                 DYLiveModel.log("DDAPPLOGIN auto-show (profile 未登录)")
                 showLogin = true
             }
+        }
+        .sheet(isPresented: $showFeatures) {
+            NavigationStack { DYFeatureCenterScreen() }
         }
         .sheet(isPresented: $showLogin, onDismiss: {
             // 网页登录组件把登录态写进共享 cookie：签名页重载后再读一次资料

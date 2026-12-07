@@ -106,6 +106,8 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
     /// 播放速度（更多 → 倍速）：全局速度，长按锁定只作用于单条视频，不写这里
     @AppStorage("douyin_playback_rate_v1") private var playbackRate = 1.0
     @State var noticeUnread = 0
+    /// 功能中心 sheet（播放页模块菜单的入口）
+    @State private var showFeatures = false
     @State private var wideToken = UUID()
 
     /// 沉浸只在播放时生效：暂停后顶栏 / 状态栏 / 模块入口都回来（直播卡没有暂停态，一直沉浸）
@@ -428,6 +430,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             DouyinWebScreen(start: t.url)
         }
         .sheet(isPresented: $showAppLogin, onDismiss: { reloadAfterLogin() }) { DYAppLoginScreen() }
+        .sheet(isPresented: $showFeatures) { NavigationStack { DYFeatureCenterScreen() } }
         .fullScreenCover(isPresented: $showMessages, onDismiss: { DDPlayback.shared.releaseCover(); messagesStartOnMine = false }) {
             // 信息 + 我的融合：点右侧栏「我的」在信息页里原地切换，返回键回到信息（不再跳到另一个全屏页）
             DYMessagesScreen(bridge: bridge, onClose: { showMessages = false },
@@ -952,6 +955,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                     Divider().padding(.vertical, 4)
                     minimalMenuRow("搜索", "magnifyingglass", id: "douyin.module.search") { openSearch() }
                     // 「我的」照旧进我的页（同一页的两个分栏）
+                    minimalMenuRow("功能中心", "switch.2", id: "douyin.module.features") { showFeatures = true }
                     minimalMenuRow("信息", "bubble.left.and.bubble.right", badge: DYBadges.count(noticeUnread) > 0, id: "douyin.module.messages") {
                         messagesStartOnMine = false; showMessages = true
                     }

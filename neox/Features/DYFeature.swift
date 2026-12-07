@@ -43,6 +43,8 @@ struct DYFeature: Identifiable {
     var `default` = true
     /// 还没接线：面板上灰掉并显示原因
     var planned: String? = nil
+    /// 常用：功能中心顶部单独一区（不用翻组就能碰到的 6 个）
+    var pinned = false
     /// 开关一变就要通知的人（例如清缓存）
     var onChange: (() -> Void)? = nil
 }
@@ -51,13 +53,13 @@ enum DYFeatureCatalog {
     /// 单表：所有开关按组排列。**新增能力只加一行**，别去别处再造一个入口。
     static let all: [DYFeature] = [
         // 播放
-        DYFeature(id: "autoplay", group: .playback, title: "自动连播",
+        DYFeature(id: "autoplay", group: .playback, pinned: true, title: "自动连播",
                   subtitle: "播完自动滑到下一条", key: "douyin_autoplay_v1", default: false),
-        DYFeature(id: "mute", group: .playback, title: "默认静音",
+        DYFeature(id: "mute", group: .playback, pinned: true, title: "默认静音",
                   subtitle: "进来先不出声，需要时在播放页取消", key: "douyin_muted_v1", default: false),
         DYFeature(id: "bgplay", group: .playback, title: "后台播放",
                   subtitle: "切后台继续出声", key: "douyin_bg_play_v1", default: false),
-        DYFeature(id: "precache", group: .playback, title: "自动缓存下一个视频",
+        DYFeature(id: "precache", group: .playback, pinned: true, title: "自动缓存下一个视频",
                   subtitle: "滑到下一条秒开；关掉更省流量和存储", key: "douyin_precache_next_v1"),
         DYFeature(id: "autopip", group: .playback, title: "离开应用自动画中画",
                   key: "douyin_auto_pip_v1", default: false),
@@ -72,12 +74,12 @@ enum DYFeatureCatalog {
                   subtitle: "关掉按推荐原顺序", key: "douyin_portrait_mix_v1", default: false),
         DYFeature(id: "landscapeonly", group: .interface, title: "横屏只放横屏内容",
                   key: "douyin_wide_landscape_v1", default: false),
-        DYFeature(id: "union", group: .interface, title: "统一媒体源",
+        DYFeature(id: "union", group: .interface, pinned: true, title: "统一媒体源",
                   subtitle: "瓜果 + 推荐合成一条流，去重并去掉放不出来的", key: "douyin_union_media_v1"),
         // 参考的插件里有「顶栏净化 / 隐藏红点」（HJJHelper: dai_v101_topbar_cleaner_enabled /
         // dai_v101_topbar_hide_reddot）。顶栏我们已经整排删掉；红点这条现在真接线了：
         // 关掉后底部标签、模块菜单、页面红点全部不画（见 DYBadges.hidden 的读取点）。
-        DYFeature(id: "hidebadge", group: .interface, title: "隐藏未读红点",
+        DYFeature(id: "hidebadge", group: .interface, pinned: true, title: "隐藏未读红点",
                   subtitle: "底部标签与菜单都不显红点", key: "douyin_hide_badge_v1", default: false),
 
         // 内容源
@@ -91,15 +93,18 @@ enum DYFeatureCatalog {
         // 存储
         // HJJHelper 的 dai_v31_cleaner_* / auto_clean_cache_enabled 是同族能力：自动清理。
         // 我们的清理有两处（缓存条数上限 + 启动清残留），关掉后两处都不动（手动清理照旧）。
-        DYFeature(id: "autoclean", group: .storage, title: "自动清理缓存",
+        DYFeature(id: "autoclean", group: .storage, pinned: true, title: "自动清理缓存",
                   subtitle: "超出条数上限或启动时清掉残留；关掉后只留手动清理",
                   key: "douyin_auto_clean_v1"),
         DYFeature(id: "autodownload", group: .storage, title: "自动下载观看过的视频",
                   subtitle: "占存储；Wi-Fi 下才下载", key: "douyin_offline_auto_download", default: false),
     ]
 
+    static var pinned: [DYFeature] { all.filter(\.pinned) }
+
+    /// 组内列表：已提到「常用」的项不再重复出现
     static func features(_ group: DYFeature.Group) -> [DYFeature] {
-        all.filter { $0.group == group }
+        all.filter { $0.group == group && !$0.pinned }
     }
 }
 
@@ -144,6 +149,17 @@ struct DYFeatureRow: View {
 struct DYFeatureCenterScreen: View {
     var body: some View {
         List {
+            if !DYFeatureCatalog.pinned.isEmpty {
+                Section {
+                    ForEach(DYFeatureCatalog.pinned) { feature in
+                        DYFeatureRow(feature: feature)
+                    }
+                } header: {
+                    Label("常用", systemImage: "pin.fill")
+                } footer: {
+                    Text("这 6 个是日常最常动的；下面按组列全部。")
+                }
+            }
             ForEach(DYFeature.Group.allCases) { group in
                 Section {
                     ForEach(DYFeatureCatalog.features(group)) { feature in

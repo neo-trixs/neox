@@ -80,8 +80,22 @@ def main() -> int:
     if "DYFeatureCenterScreen()" not in settings:
         problems.append("设置页没有入口（DYFeatureCenterScreen() 未挂）")
 
+    # 入口闭环：视频页模块菜单、我的页都要能一步进功能中心（不许只能从设置里翻）
+    for entry, ident in (("neox/DYUpstreamFeedScreen.swift", "douyin.module.features"),
+                         ("neox/DYMineScreen.swift", "douyin.mine.features")):
+        text = (ROOT / entry).read_text()
+        if ident not in text:
+            problems.append(f"{entry} 少了 {ident} 入口 —— 常用开关不该只能从设置页进")
+        elif "DYFeatureCenterScreen()" not in text:
+            problems.append(f"{entry} 有 {ident} 但没挂 DYFeatureCenterScreen()")
+
+    # 常用区至少要 6 个，否则「常用」这个区没意义
+    pinned = len(re.findall(r"pinned:\s*true", CATALOG.read_text()))
+    if pinned < 6:
+        problems.append(f"常用区只有 {pinned} 个（应 ≥6）")
+
     print(f"登记 {len(items)} 项：已接线 {len(wired)}，未接线 {len(planned)}；"
-          f"键 {len(keys)} 个")
+          f"键 {len(keys)} 个；常用 {pinned} 个")
     if planned:
         print("  未接线：" + "、".join(planned))
     for p in problems:
