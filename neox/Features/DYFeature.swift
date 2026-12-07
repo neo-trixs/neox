@@ -74,10 +74,11 @@ enum DYFeatureCatalog {
                   key: "douyin_wide_landscape_v1", default: false),
         DYFeature(id: "union", group: .interface, title: "统一媒体源",
                   subtitle: "瓜果 + 推荐合成一条流，去重并去掉放不出来的", key: "douyin_union_media_v1"),
-        // 参考的插件里有「顶栏净化 / 隐藏红点」（HJJHelper: dai_v101_topbar_cleaner_enabled）。
-        // 我们换成 INS 底部标签后顶栏已经清了，红点仍在；这条先登记、后接线。
+        // 参考的插件里有「顶栏净化 / 隐藏红点」（HJJHelper: dai_v101_topbar_cleaner_enabled /
+        // dai_v101_topbar_hide_reddot）。顶栏我们已经整排删掉；红点这条现在真接线了：
+        // 关掉后底部标签、模块菜单、页面红点全部不画（见 DYBadges.hidden 的读取点）。
         DYFeature(id: "hidebadge", group: .interface, title: "隐藏未读红点",
-                  subtitle: "顶栏与信息标签都不显红点", planned: "还没接线：红点由 noticeUnread 驱动，接进底部标签即可"),
+                  subtitle: "底部标签与菜单都不显红点", key: "douyin_hide_badge_v1", default: false),
 
         // 内容源
         DYFeature(id: "feedlive", group: .sources, title: "推荐里插入直播间",
@@ -88,6 +89,11 @@ enum DYFeatureCatalog {
                   key: "douyin_feed_product_v1"),
 
         // 存储
+        // HJJHelper 的 dai_v31_cleaner_* / auto_clean_cache_enabled 是同族能力：自动清理。
+        // 我们的清理有两处（缓存条数上限 + 启动清残留），关掉后两处都不动（手动清理照旧）。
+        DYFeature(id: "autoclean", group: .storage, title: "自动清理缓存",
+                  subtitle: "超出条数上限或启动时清掉残留；关掉后只留手动清理",
+                  key: "douyin_auto_clean_v1"),
         DYFeature(id: "autodownload", group: .storage, title: "自动下载观看过的视频",
                   subtitle: "占存储；Wi-Fi 下才下载", key: "douyin_offline_auto_download", default: false),
     ]

@@ -573,6 +573,13 @@ actor DYVideoCache {
 
     /// 超上限：先删看过的（最早的先删），还超就删最早加进来的
     private func evict() {
+        // 功能中心「自动清理缓存」关掉：不按条数/体积淘汰（手动清理照旧可用）。
+        guard DYAutoClean.enabled else {
+            if entries.count > max(Self.limit, 0) {
+                DYLiveModel.log("DDCACHE 自动清理已关 → 保留 \(entries.count) 条")
+            }
+            return
+        }
         // 「已看过」最多留 watchedKeep 条，其余先删：看过的缓存没意义，重启也不该再刷到
         var watched = entries.filter(\.watched).count
         while watched > Self.watchedKeep, let idx = entries.firstIndex(where: \.watched) {

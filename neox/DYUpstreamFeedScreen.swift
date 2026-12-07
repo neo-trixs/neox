@@ -613,7 +613,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             // 顶栏又压在系统状态栏上（用户反馈：App 顶栏和系统顶栏重叠）。
             // 挪到下面后，顶栏只剩内容本身，重叠问题从结构上消失。
             if tab != .live, !commentsOpen, !immersiveOn, web == nil, !overlayOpen {
-                DYBottomTabBar(selected: .recommend, unread: noticeUnread) { root in
+                DYBottomTabBar(selected: .recommend, unread: DYBadges.count(noticeUnread)) { root in
                     switch root {
                     case .recommend:
                         break
@@ -719,7 +719,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
                 .overlay(alignment: .topTrailing) {
-                    if noticeUnread > 0 {
+                    if DYBadges.count(noticeUnread) > 0 {
                         Circle().fill(theme.status.danger.color(for: scheme))
                             .frame(width: 7, height: 7)
                             .offset(x: -(hPad - 2), y: 10)
@@ -952,7 +952,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                     Divider().padding(.vertical, 4)
                     minimalMenuRow("搜索", "magnifyingglass", id: "douyin.module.search") { openSearch() }
                     // 「我的」照旧进我的页（同一页的两个分栏）
-                    minimalMenuRow("信息", "bubble.left.and.bubble.right", badge: noticeUnread > 0, id: "douyin.module.messages") {
+                    minimalMenuRow("信息", "bubble.left.and.bubble.right", badge: DYBadges.count(noticeUnread) > 0, id: "douyin.module.messages") {
                         messagesStartOnMine = false; showMessages = true
                     }
                     minimalMenuRow("我的", "person.crop.circle", id: "douyin.module.mine") {
