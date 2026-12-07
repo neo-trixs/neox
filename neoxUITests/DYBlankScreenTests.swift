@@ -73,17 +73,19 @@ final class DYBlankScreenTests: XCTestCase {
         continueAfterFailure = false
         let app = launch(["DOUDUO_OPEN": "mango"])
 
+        // 先证明真落到了瓜果页（DOUDUO_OPEN 是 DEBUG 钩子；没生效时这条会直接告诉我们）
+        let tabAnchor = app.staticTexts["douyin.tab.current"]
+        XCTAssertTrue(tabAnchor.waitForExistence(timeout: 30), "没有页签锚点\n" + app.debugDescription)
+        let landed = tabAnchor.label
+        print("MANGO_TAB=\(landed)")
+
         let refresh = app.buttons["mango.refresh"]
         // 失败时把整棵可访问树打进日志（CI 上拿不到 xcresult 附件时的唯一现场）
         if !refresh.waitForExistence(timeout: 30) {
             print("MANGO_TREE_BEGIN")
             print(app.debugDescription)
             print("MANGO_TREE_END")
-            let mangoAny = app.descendants(matching: .any)
-                .matching(NSPredicate(format: "identifier BEGINSWITH 'mango.'"))
-            print("MANGO_IDS count=\(mangoAny.count)")
-            for i in 0..<min(mangoAny.count, 20) { print("MANGO_ID \(mangoAny.element(boundBy: i).identifier)") }
-            XCTFail("瓜果页没有刷新按钮")
+            XCTFail("瓜果页没有刷新按钮（当前页签 \(landed)）")
         }
 
         // 包内 media_feed.json 现成数据：四分类计数按钮在，且至少渲染出一条媒体

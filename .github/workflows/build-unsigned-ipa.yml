@@ -385,6 +385,20 @@ jobs:
         env:
           UDID: ${{ env.UDID }}
 
+      - name: UI 现场（把测试自己打印的元素树捞出来）
+        # xcbeautify 会把测试进程的 print 吞掉，原始 log 又只在 artifact 里（下不下来看网络）；
+        # 这里从 tee 出来的原始日志里把现场抓回 CI 日志，失败时能直接看。
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          echo '===== UI 关键词 ====='
+          grep -aE 'MANGO_TAB=|MANGO_TREE_BEGIN|MANGO_TREE_END|Test Case .*(passed|failed)' xcodebuild-ui.log 2>/dev/null | head -40 || echo '(无)'
+          echo '===== 元素树（只在失败时有） ====='
+          sed -n '/MANGO_TREE_BEGIN/,/MANGO_TREE_END/p' xcodebuild-ui.log 2>/dev/null | head -120 || echo '(无)'
+          echo '===== UI 错误行 ====='
+          grep -aE ' error: |\*\* TEST FAILED \*\*|XCTAssert' xcodebuild-ui.log 2>/dev/null | tail -20 || echo '(无)'
+
       - name: 单测结论（失败也打印原因）
         # continue-on-error 会吞掉退出码 —— 这里把「为什么红」写进日志：
         # raw log 尾巴（xcbeautify 之外的真错误）+ xcresult 摘要。

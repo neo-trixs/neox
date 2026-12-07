@@ -608,6 +608,10 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             Text(String(format: "%g", playbackRate)).font(.caption2).opacity(0.01)
                 .accessibilityIdentifier("douyin.rate")
                 .allowsHitTesting(false)
+            // UI 测试锚点：当前页签（瓜果页刷新那条用例要能证明真落到了哪一页）
+            Text(tab.rawValue).font(.caption2).opacity(0.01)
+                .accessibilityIdentifier("douyin.tab.current")
+                .allowsHitTesting(false)
             DYRefreshProbeAnchor()
             #endif
         }
