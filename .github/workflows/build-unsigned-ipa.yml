@@ -331,6 +331,60 @@ jobs:
         env:
           UDID: ${{ env.UDID }}
 
+      # ---- UI 白屏回归（真启动模拟器）------------------------------------------
+      # 静态门 + 渲染反证只能证明「语言语义」；这条链路才证明「这个包真装上后不是空白」。
+      # 只跑 DYBlankScreenTests 这一个类：启动后顶栏两页签必须在、视频页要有右侧栏、
+      # 瓜果页刷新媒体信息后条数不回零。用例自带 fixture（不联网、不需要账号）。
+      - name: 预编译 UI 回归靶（只编不跑）
+        if: env.UDID != ''
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project neox.xcodeproj \
+            -scheme neox \
+            -sdk iphonesimulator \
+            -destination "id=$UDID" \
+            -derivedDataPath build-ui \
+            -only-testing:neoxUITests/DYBlankScreenTests \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee xcodebuild-ui-build.log | xcbeautify --renderer github-actions
+        env:
+          UDID: ${{ env.UDID }}
+
+      - name: 给 UI 靶注入 dyld fallback（与核心靶同一条 WebKit 坑）
+        if: env.UDID != ''
+        timeout-minutes: 2
+        run: |
+          set -x
+          XCTRUN="$(ls build-ui/Build/Products/*.xctestrun | head -1)"
+          test -n "$XCTRUN" || { echo "❌ UI 靶没编出 .xctestrun"; exit 1; }
+          python3 scripts/patch_xctestrun_env.py \
+            "$XCTRUN" "DYLD_FALLBACK_LIBRARY_PATH=${DYLD_FALLBACK_SWIFT}"
+
+      - name: 跑 UI 白屏回归（真启动 App）
+        if: env.UDID != ''
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project neox.xcodeproj \
+            -scheme neox \
+            -sdk iphonesimulator \
+            -destination "id=$UDID" \
+            -derivedDataPath build-ui \
+            -only-testing:neoxUITests/DYBlankScreenTests \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 300 \
+            -resultBundlePath build/UIResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee xcodebuild-ui.log | xcbeautify --renderer github-actions
+        env:
+          UDID: ${{ env.UDID }}
+
       - name: 单测结论（失败也打印原因）
         # continue-on-error 会吞掉退出码 —— 这里把「为什么红」写进日志：
         # raw log 尾巴（xcbeautify 之外的真错误）+ xcresult 摘要。
@@ -357,6 +411,10 @@ jobs:
             grep -E 'Executed [0-9]+ test' xcodebuild-tests.log 2>/dev/null || echo "(没有 Executed 行 → 用例没跑)"
             echo "failures:"
             grep -cE ' error: |\*\* TEST FAILED \*\*' xcodebuild-tests.log 2>/dev/null || true
+            echo "ui-candidates:"
+            grep -E 'Executed [0-9]+ test' xcodebuild-ui.log 2>/dev/null || echo "(没有 Executed 行 → UI 用例没跑)"
+            echo "ui-failures:"
+            grep -cE ' error: |\*\* TEST FAILED \*\*' xcodebuild-ui.log 2>/dev/null || true
           } > test-ledger.txt
           cat test-ledger.txt
 
@@ -367,6 +425,7 @@ jobs:
           name: neox-core-test-log
           path: |
             xcodebuild-tests.log
+            xcodebuild-ui.log
             xcodebuild-tests-build.log
             test-ledger.txt
             build/TestResults.xcresult
