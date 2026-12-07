@@ -18,6 +18,8 @@ struct DYVideoOptionsPanel: View {
     var onDislike: (() -> Void)?
     var onSendDanmaku: (() -> Void)?
     var onWatchLater: (() -> Void)?
+    /// 面板里的「全部开关」：先 dismiss 再让调用方打开功能中心（不在 sheet 上再叠一层 sheet）
+    var onOpenFeatures: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,16 +39,17 @@ struct DYVideoOptionsPanel: View {
             ScrollView {
                 VStack(spacing: 12) {
                     HStack(spacing: 0) {
-                        if DYVideoFit.showsLabeledControl(on: .classicOptions) {
-                            shortcut(DYVideoFit.title, icon: "arrow.up.left.and.arrow.down.right",
-                                     selected: autoFit, id: "douyin.options.fit") { autoFit.toggle() }
-                        }
+                        // 只留两条最常用的；铺满宽度 / 听书模式 / 缓存条数等收敛进「功能中心」
+                        // （同一批键在两处各画一遍 = 同一能力两个真源，改到哪边都对不上）。
                         shortcut("静音", icon: muted ? "speaker.slash" : "speaker.wave.2",
                                  selected: muted, id: "douyin.options.muted") { muted.toggle() }
-                        shortcut("听书模式", icon: "headphones",
-                                 selected: backgroundPlay, id: "douyin.options.bgplay") { backgroundPlay.toggle() }
                         shortcut("自动连播", icon: "play.square.stack",
                                  selected: autoNext, id: "douyin.options.autonext") { autoNext.toggle() }
+                        shortcut("全部开关", icon: "switch.2", selected: false,
+                                 id: "douyin.options.features") {
+                            dismiss()
+                            onOpenFeatures?()
+                        }
                         if let onDislike {
                             shortcut("不感兴趣", icon: "hand.thumbsdown", selected: false,
                                      id: "douyin.dislike") {

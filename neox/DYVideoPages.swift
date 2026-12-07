@@ -634,6 +634,8 @@ struct DYClassicVideoPage: View {
     @State private var heart = false
     @State private var showShare = false
     @State private var showOptions = false
+    /// 从「视频设置 → 全部开关」进来时的功能中心
+    @State private var showFeatures = false
     @FocusState private var danmakuFocused: Bool
     @StateObject private var dm = DYDanmakuModel()
     @AppStorage(DYVideoFit.preferenceKey) private var autoFit = true
@@ -774,8 +776,10 @@ struct DYClassicVideoPage: View {
             DYVideoOptionsPanel(onDislike: onDislike, onSendDanmaku: bridge == nil ? nil : {
                 dm.showInput = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { danmakuFocused = true }
-            }, onWatchLater: bridge == nil ? nil : { addWatchLater() })
+            }, onWatchLater: bridge == nil ? nil : { addWatchLater() },
+               onOpenFeatures: { showFeatures = true })
         }
+        .sheet(isPresented: $showFeatures) { NavigationStack { DYFeatureCenterScreen() } }
         .onAppear { if isCurrent { publishVisible() } }
         .ddOnChange(of: isCurrent) { _, active in if active { publishVisible() } }
         .onReceive(followStates) { states in

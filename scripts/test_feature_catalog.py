@@ -89,6 +89,15 @@ def main() -> int:
         elif "DYFeatureCenterScreen()" not in text:
             problems.append(f"{entry} 有 {ident} 但没挂 DYFeatureCenterScreen()")
 
+    # 视频设置面板里的「全部开关」也必须真接（别只画个按钮）
+    panel = (ROOT / "neox/DYVideoOptionsPanel.swift").read_text()
+    if "douyin.options.features" not in panel:
+        problems.append("视频设置面板没有「全部开关」入口（douyin.options.features）")
+    elif "onOpenFeatures?()" not in panel:
+        problems.append("面板有入口但没调 onOpenFeatures —— 点了不会有反应")
+    if "onOpenFeatures: { showFeatures = true }" not in (ROOT / "neox/DYVideoPages.swift").read_text():
+        problems.append("DYVideoPages 没把 onOpenFeatures 接上（面板里的按钮会是死的）")
+
     # 常用区至少要 6 个，否则「常用」这个区没意义
     pinned = len(re.findall(r"pinned:\s*true", CATALOG.read_text()))
     if pinned < 6:

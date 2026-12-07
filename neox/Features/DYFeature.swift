@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 功能中心：把散在各个菜单里的开关熔成**一张表 + 一个开关面板**。
 ///
@@ -113,10 +114,13 @@ enum DYFeatureCatalog {
 /// 一行的开关：直接读写 UserDefaults，不走 @AppStorage（键是动态的）。
 struct DYFeatureRow: View {
     let feature: DYFeature
+    /// 改完通知面板（面板据此弹一行「已保存」＋轻点反馈）
+    var onChanged: ((DYFeature, Bool) -> Void)? = nil
     @State private var on: Bool
 
-    init(feature: DYFeature) {
+    init(feature: DYFeature, onChanged: ((DYFeature, Bool) -> Void)? = nil) {
         self.feature = feature
+        self.onChanged = onChanged
         let stored = feature.key.flatMap { UserDefaults.standard.object(forKey: $0) as? Bool }
         _on = State(initialValue: stored ?? feature.default)
     }
@@ -141,6 +145,7 @@ struct DYFeatureRow: View {
                         if let key = feature.key { UserDefaults.standard.set(value, forKey: key) }
                         feature.onChange?()
                         DYLiveModel.log("DDFEATURE \(feature.id)=\(value)")
+                        onChanged?(feature, value)
                     }
             }
         }
@@ -149,33 +154,76 @@ struct DYFeatureRow: View {
 }
 
 struct DYFeatureCenterScreen: View {
+    @State private var query = ""
+    @State private var flash: String?
+
+    private func matches(_ feature: DYFeature) -> Bool {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return true }
+        let hay = [feature.title, feature.subtitle ?? "", feature.id, feature.key ?? ""]
+            .joined(separator: " ").lowercased()
+        return hay.contains(q)
+    }
+
+    private func note(_ feature: DYFeature, _ on: Bool) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(.easeOut(duration: 0.12)) {
+            flash = "\(feature.title)：\(on ? "开" : "关")"
+        }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            if flash?.hasPrefix(feature.title) == true { withAnimation { flash = nil } }
+        }
+    }
+
+    @ViewBuilder
+    private var flashLine: some View {
+        if let flash {
+            Text(flash)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(Capsule().fill(.black.opacity(0.75)))
+                .padding(.bottom, 28)
+                .transition(.opacity)
+                .accessibilityIdentifier("feature.flash")
+        }
+    }
+
     var body: some View {
         List {
-            if !DYFeatureCatalog.pinned.isEmpty {
+            if !DYFeatureCatalog.pinned.filter(matches).isEmpty {
                 Section {
-                    ForEach(DYFeatureCatalog.pinned) { feature in
-                        DYFeatureRow(feature: feature)
+                    ForEach(DYFeatureCatalog.pinned.filter(matches)) { feature in
+                        DYFeatureRow(feature: feature, onChanged: note)
                     }
                 } header: {
                     Label("常用", systemImage: "pin.fill")
                 } footer: {
-                    Text("这 6 个是日常最常动的；下面按组列全部。")
+                    Text("这 6 个是日常最常动的；下面按组列全部。改完立刻生效，不用重启。")
                 }
             }
             ForEach(DYFeature.Group.allCases) { group in
-                Section {
-                    ForEach(DYFeatureCatalog.features(group)) { feature in
-                        DYFeatureRow(feature: feature)
+                let items = DYFeatureCatalog.features(group).filter(matches)
+                if !items.isEmpty {
+                    Section {
+                        ForEach(items) { feature in
+                            DYFeatureRow(feature: feature, onChanged: note)
+                        }
+                    } header: {
+                        Label(group.title, systemImage: group.symbol)
                     }
-                } header: {
-                    Label(group.title, systemImage: group.symbol)
                 }
             }
-            Section {
-                Text("这张表就是全部开关：能做的都在这里，做不到的标「未接线」并写明原因。")
-                    .font(.footnote).foregroundStyle(.secondary)
+            if DYFeatureCatalog.all.filter(matches).isEmpty {
+                Section {
+                    Text("没有匹配「\(query)」的开关").foregroundStyle(.secondary)
+                }
             }
         }
+        .searchable(text: $query, prompt: "搜开关（标题 / 键名）")
+        .overlay(alignment: .bottom) { flashLine }
+        .animation(.easeOut(duration: 0.15), value: flash)
         .navigationTitle("功能中心")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("feature.center")
