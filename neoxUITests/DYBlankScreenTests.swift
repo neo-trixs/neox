@@ -74,7 +74,17 @@ final class DYBlankScreenTests: XCTestCase {
         let app = launch(["DOUDUO_OPEN": "mango"])
 
         let refresh = app.buttons["mango.refresh"]
-        XCTAssertTrue(refresh.waitForExistence(timeout: 30), "瓜果页没有刷新按钮\n" + app.debugDescription)
+        // 失败时把整棵可访问树打进日志（CI 上拿不到 xcresult 附件时的唯一现场）
+        if !refresh.waitForExistence(timeout: 30) {
+            print("MANGO_TREE_BEGIN")
+            print(app.debugDescription)
+            print("MANGO_TREE_END")
+            let mangoAny = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier BEGINSWITH 'mango.'"))
+            print("MANGO_IDS count=\(mangoAny.count)")
+            for i in 0..<min(mangoAny.count, 20) { print("MANGO_ID \(mangoAny.element(boundBy: i).identifier)") }
+            XCTFail("瓜果页没有刷新按钮")
+        }
 
         // 包内 media_feed.json 现成数据：四分类计数按钮在，且至少渲染出一条媒体
         XCTAssertTrue(app.buttons["mango.kind.video"].waitForExistence(timeout: 10), app.debugDescription)
