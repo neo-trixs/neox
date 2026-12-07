@@ -68,13 +68,13 @@ enum DYFeatureCatalog {
     /// 单表：所有开关按组排列。**新增能力只加一行**，别去别处再造一个入口。
     static let all: [DYFeature] = [
         // 播放
-        DYFeature(id: "autoplay", group: .playback, pinned: true, adjustable: true, title: "自动连播",
+        DYFeature(id: "autoplay", group: .playback, adjustable: true, pinned: true, title: "自动连播",
                   subtitle: "播完自动滑到下一条", key: "douyin_autoplay_v1", default: false),
-        DYFeature(id: "mute", group: .playback, pinned: true, adjustable: true, title: "默认静音",
+        DYFeature(id: "mute", group: .playback, adjustable: true, pinned: true, title: "默认静音",
                   subtitle: "进来先不出声，需要时在播放页取消", key: "douyin_muted_v1", default: false),
         DYFeature(id: "bgplay", adjustable: true, group: .playback, title: "后台播放",
                   subtitle: "切后台继续出声", key: "douyin_bg_play_v1", default: false),
-        DYFeature(id: "precache", group: .playback, pinned: true, adjustable: true, title: "自动缓存下一个视频",
+        DYFeature(id: "precache", group: .playback, adjustable: true, pinned: true, title: "自动缓存下一个视频",
                   subtitle: "滑到下一条秒开；关掉更省流量和存储", key: "douyin_precache_next_v1"),
         DYFeature(id: "autopip", group: .playback, adjustable: true, title: "离开应用自动画中画",
                   key: "douyin_auto_pip_v1", default: false),
@@ -130,7 +130,7 @@ enum DYFeatureCatalog {
 
     /// 面板上真正出现的行：只有「可自由选择」的那几个
     static var adjustable: [DYFeature] { all.filter(\.adjustable) }
-    static var pinned: [DYFeature] { all.filter(\.pinned && \.adjustable) }
+    static var pinned: [DYFeature] { all.filter { $0.pinned && $0.adjustable } }
 
     /// 把「不自由选择」的那些压回默认厂商行为。App 启动时跑一次：
     /// 旧版本留在 UserDefaults 里的值不再生效 —— 界面上没入口的东西，暗地里生效才是坑。
