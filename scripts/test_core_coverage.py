@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""NeoxCore 行覆盖率闸：核心包的行覆盖率必须 ≥ 阈值（默认 50%）。
+"""gate-heavy（跑 swift test，CI 里由「纯逻辑层单测」步骤专门跑）
+
+NeoxCore 行覆盖率闸：核心包的行覆盖率必须 ≥ 阈值（默认 50%）。
 
 为什么要它
 ----------

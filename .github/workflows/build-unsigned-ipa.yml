@@ -164,7 +164,12 @@ jobs:
       - name: 全部静态判据（并行 + 隔离台账只准减不准增）
         # 以前这里只点名跑 10 个脚本，剩下 70 多个从来没执行过，48 个已经烂掉。
         # 现在 run_gates.py 自动发现全部判据；跑不过的必须进 config/gates-quarantine.json。
-        run: python3 scripts/run_gates.py --json gates.json
+        # 本步自带 8 分钟上限：一旦有判据在 CI 上卡住，要在这里响亮地失败并点名，
+        # 而不是把整个 job 的 15 分钟耗光、最后只看到一句 cancelled（那天就是这样）。
+        timeout-minutes: 8
+        env:
+          GATE_TIMEOUT: "90"
+        run: python3 scripts/run_gates.py --jobs 4 --json gates.json
 
       - name: 真机驱动（吸收 iphone-control 的三条硬规矩：delivery / wait_for / 清单真源）
         # 用假 MCP 服务端跑，不需要真机也不需要装 iphone-control：

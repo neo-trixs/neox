@@ -36,8 +36,20 @@ SELF = Path(__file__).name
 TIMEOUT = float(os.environ.get("GATE_TIMEOUT", "180"))
 
 
-def discover(only: str | None) -> list[Path]:
+HEAVY_MARK = "gate-heavy"
+
+
+def is_heavy(gate: Path) -> bool:
+    """标了 gate-heavy 的判据（跑 swift test / 编译整个包）默认不在这里跑：
+    CI 有专门的步骤跑它，重复跑一次只会把这一步拖长、把失败点搅浑。"""
+    head = gate.read_text(errors="replace")[:600]
+    return HEAVY_MARK in head
+
+
+def discover(only: str | None, include_heavy: bool = False) -> list[Path]:
     gates = sorted(p for p in SCRIPTS.glob("test_*.py") if p.name != SELF)
+    if not include_heavy:
+        gates = [g for g in gates if not is_heavy(g)]
     if only:
         gates = [p for p in gates if only in p.name]
     return gates
@@ -73,9 +85,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", help="把结果写成 JSON")
     parser.add_argument("--only", help="只跑文件名含该词的判据")
     parser.add_argument("--jobs", type=int, default=min(8, (os.cpu_count() or 4)))
+    parser.add_argument("--include-heavy", action="store_true",
+                        help="连 gate-heavy（swift test 之类）一起跑")
     args = parser.parse_args(argv)
 
-    gates = discover(args.only)
+    gates = discover(args.only, args.include_heavy)
     if not gates:
         print("没有匹配的判据")
         return 2
@@ -107,6 +121,12 @@ def main(argv: list[str] | None = None) -> int:
         print("\n台账外的红（新问题，必须修或显式登记）：")
         for item in surprise_red:
             print(f"  ✗ {item['gate']}: {item['last']}")
+    slow = [r for r in results if r["seconds"] >= 10]
+    if slow:
+        print("\n慢判据（≥10s，CI 上最可能拖时间的就这几个）：")
+        for item in sorted(slow, key=lambda r: -r["seconds"])[:6]:
+            print(f"  {item['seconds']:6.1f}s {item['gate']}" + ("" if item["ok"] else "（红）"))
+
     if known_red:
         print("\n台账内（待烧）：")
         for item in known_red:
