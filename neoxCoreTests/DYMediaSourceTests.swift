@@ -36,9 +36,13 @@ final class DYMediaSourceTests: XCTestCase {
         let documents = try XCTUnwrap(documentsFeed, "没有 Documents 目录")
         let baseline = DYMediaStore.load()
 
+        // 字段要写全：DYMediaSource/DYMediaItem 的 `capabilities` / `tags` 是**非可选**属性，
+        // 合成 Codable 只认 CodingKeys、不吃默认值（本机实测：少这两个键 → keyNotFound → 退回包内）。
         let payload = """
-        {"version":1,"generatedAt":"test-reload","sources":[{"id":"t-reload","name":"刷新用源","adult":false}],
-         "items":[{"id":"t-1","kind":"video","title":"刷新后的条目","sourceID":"t-reload","sourceName":"刷新用源"}]}
+        {"version":1,"generatedAt":"test-reload",
+         "sources":[{"id":"t-reload","name":"刷新用源","adult":false,"capabilities":[]}],
+         "items":[{"id":"t-1","kind":"video","title":"刷新后的条目","sourceID":"t-reload",
+                   "sourceName":"刷新用源","tags":[]}]}
         """
         try payload.data(using: .utf8)!.write(to: documents)
 
