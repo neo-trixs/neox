@@ -155,6 +155,11 @@ jobs:
       - name: 功能中心（开关表每个键必须真接线）
         run: python3 scripts/test_feature_catalog.py
 
+      - name: 真机驱动（吸收 iphone-control 的三条硬规矩：delivery / wait_for / 清单真源）
+        # 用假 MCP 服务端跑，不需要真机也不需要装 iphone-control：
+        # 验的是驱动逻辑（不重试、先等后动、标识符来自清单）本身。
+        run: python3 scripts/test_device_drive.py
+
       - name: 媒体源契约（打进包的 media_feed.json 不许有放不出来的条目）
         run: |
           python3 scripts/test_neo_media_sources.py

@@ -1,0 +1,4005 @@
+[
+ {
+  "id": "appearance.resolved",
+  "pattern": "^appearance\\.resolved$",
+  "dynamic": false,
+  "file": "neox/DDAppearanceProbe.swift",
+  "line": 11,
+  "dangerous": false,
+  "also": [
+   "neox/DDAppearanceProbe.swift:11"
+  ]
+ },
+ {
+  "id": "appearance.web.report",
+  "pattern": "^appearance\\.web\\.report$",
+  "dynamic": false,
+  "file": "neox/DDAppearanceProbe.swift",
+  "line": 28,
+  "dangerous": true,
+  "also": [
+   "neox/DDAppearanceProbe.swift:28"
+  ]
+ },
+ {
+  "id": "douyin.module.ring",
+  "pattern": "^douyin\\.module\\.ring$",
+  "dynamic": false,
+  "file": "neox/DDChrome.swift",
+  "line": 35,
+  "dangerous": false,
+  "also": [
+   "neox/DDChrome.swift:35"
+  ]
+ },
+ {
+  "id": "whatsnew.close",
+  "pattern": "^whatsnew\\.close$",
+  "dynamic": false,
+  "file": "neox/DDReleaseNotes.swift",
+  "line": 124,
+  "dangerous": false,
+  "also": [
+   "neox/DDReleaseNotes.swift:124"
+  ]
+ },
+ {
+  "id": "whatsnew.update",
+  "pattern": "^whatsnew\\.update$",
+  "dynamic": false,
+  "file": "neox/DDReleaseNotes.swift",
+  "line": 128,
+  "dangerous": false,
+  "also": [
+   "neox/DDReleaseNotes.swift:128"
+  ]
+ },
+ {
+  "id": "douyin.account.\\(a.id)",
+  "pattern": "^douyin\\.account\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYAccounts.swift",
+  "line": 351,
+  "dangerous": false,
+  "also": [
+   "neox/DYAccounts.swift:351"
+  ]
+ },
+ {
+  "id": "douyin.account.add",
+  "pattern": "^douyin\\.account\\.add$",
+  "dynamic": false,
+  "file": "neox/DYAccounts.swift",
+  "line": 361,
+  "dangerous": false,
+  "also": [
+   "neox/DYAccounts.swift:361"
+  ]
+ },
+ {
+  "id": "douyin.account.signout",
+  "pattern": "^douyin\\.account\\.signout$",
+  "dynamic": false,
+  "file": "neox/DYAccounts.swift",
+  "line": 364,
+  "dangerous": false,
+  "also": [
+   "neox/DYAccounts.swift:364"
+  ]
+ },
+ {
+  "id": "douyin.login.close",
+  "pattern": "^douyin\\.login\\.close$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 51,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:51"
+  ]
+ },
+ {
+  "id": "douyin.login.mode",
+  "pattern": "^douyin\\.login\\.mode$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 89,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:89"
+  ]
+ },
+ {
+  "id": "douyin.login.savingTrust",
+  "pattern": "^douyin\\.login\\.savingTrust$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 98,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:98"
+  ]
+ },
+ {
+  "id": "douyin.login.message",
+  "pattern": "^douyin\\.login\\.message$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 102,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:102"
+  ]
+ },
+ {
+  "id": "douyin.login.phone",
+  "pattern": "^douyin\\.login\\.phone$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 126,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:126"
+  ]
+ },
+ {
+  "id": "douyin.login.code",
+  "pattern": "^douyin\\.login\\.code$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 134,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:134"
+  ]
+ },
+ {
+  "id": "douyin.login.sendcode",
+  "pattern": "^douyin\\.login\\.sendcode$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 141,
+  "dangerous": true,
+  "also": [
+   "neox/DYAppLogin.swift:141"
+  ]
+ },
+ {
+  "id": "douyin.login.native.sms.error",
+  "pattern": "^douyin\\.login\\.native\\.sms\\.error$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 151,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:151"
+  ]
+ },
+ {
+  "id": "douyin.login.submit",
+  "pattern": "^douyin\\.login\\.submit$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 165,
+  "dangerous": true,
+  "also": [
+   "neox/DYAppLogin.swift:165"
+  ]
+ },
+ {
+  "id": "douyin.login.qr",
+  "pattern": "^douyin\\.login\\.qr$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 179,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:179"
+  ]
+ },
+ {
+  "id": "douyin.login.qr.status",
+  "pattern": "^douyin\\.login\\.qr\\.status$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 182,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:182"
+  ]
+ },
+ {
+  "id": "douyin.login.qr.hint",
+  "pattern": "^douyin\\.login\\.qr\\.hint$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 185,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:185"
+  ]
+ },
+ {
+  "id": "douyin.login.mfa.hint",
+  "pattern": "^douyin\\.login\\.mfa\\.hint$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 213,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:213"
+  ]
+ },
+ {
+  "id": "douyin.login.mfa.code",
+  "pattern": "^douyin\\.login\\.mfa\\.code$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 217,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:217"
+  ]
+ },
+ {
+  "id": "douyin.login.mfa.resend",
+  "pattern": "^douyin\\.login\\.mfa\\.resend$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 222,
+  "dangerous": true,
+  "also": [
+   "neox/DYAppLogin.swift:222"
+  ]
+ },
+ {
+  "id": "douyin.login.mfa.error",
+  "pattern": "^douyin\\.login\\.mfa\\.error$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 227,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:227"
+  ]
+ },
+ {
+  "id": "douyin.login.mfa.submit",
+  "pattern": "^douyin\\.login\\.mfa\\.submit$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 237,
+  "dangerous": true,
+  "also": [
+   "neox/DYAppLogin.swift:237"
+  ]
+ },
+ {
+  "id": "douyin.login.native.qr",
+  "pattern": "^douyin\\.login\\.native\\.qr$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 244,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:244"
+  ]
+ },
+ {
+  "id": "douyin.login.native.status",
+  "pattern": "^douyin\\.login\\.native\\.status$",
+  "dynamic": false,
+  "file": "neox/DYAppLogin.swift",
+  "line": 248,
+  "dangerous": false,
+  "also": [
+   "neox/DYAppLogin.swift:248"
+  ]
+ },
+ {
+  "id": "douyin.author.web",
+  "pattern": "^douyin\\.author\\.web$",
+  "dynamic": false,
+  "file": "neox/DYAuthorScreen.swift",
+  "line": 54,
+  "dangerous": false,
+  "also": [
+   "neox/DYAuthorScreen.swift:54"
+  ]
+ },
+ {
+  "id": "douyin.author.works",
+  "pattern": "^douyin\\.author\\.works$",
+  "dynamic": false,
+  "file": "neox/DYAuthorScreen.swift",
+  "line": 64,
+  "dangerous": false,
+  "also": [
+   "neox/DYAuthorScreen.swift:64"
+  ]
+ },
+ {
+  "id": "douyin.author.panel",
+  "pattern": "^douyin\\.author\\.panel$",
+  "dynamic": false,
+  "file": "neox/DYAuthorScreen.swift",
+  "line": 71,
+  "dangerous": false,
+  "also": [
+   "neox/DYAuthorScreen.swift:71"
+  ]
+ },
+ {
+  "id": "douyin.author.back",
+  "pattern": "^douyin\\.author\\.back$",
+  "dynamic": false,
+  "file": "neox/DYAuthorScreen.swift",
+  "line": 79,
+  "dangerous": false,
+  "also": [
+   "neox/DYAuthorScreen.swift:79"
+  ]
+ },
+ {
+  "id": "douyin.author.block",
+  "pattern": "^douyin\\.author\\.block$",
+  "dynamic": false,
+  "file": "neox/DYAuthorScreen.swift",
+  "line": 159,
+  "dangerous": false,
+  "also": [
+   "neox/DYAuthorScreen.swift:159"
+  ]
+ },
+ {
+  "id": "douyin.author.more",
+  "pattern": "^douyin\\.author\\.more$",
+  "dynamic": false,
+  "file": "neox/DYAuthorScreen.swift",
+  "line": 164,
+  "dangerous": false,
+  "also": [
+   "neox/DYAuthorScreen.swift:164"
+  ]
+ },
+ {
+  "id": "douyin.author.follow",
+  "pattern": "^douyin\\.author\\.follow$",
+  "dynamic": false,
+  "file": "neox/DYAuthorScreen.swift",
+  "line": 201,
+  "dangerous": false,
+  "also": [
+   "neox/DYAuthorScreen.swift:201"
+  ]
+ },
+ {
+  "id": "douyin.tab.\\(tab.rawValue)",
+  "pattern": "^douyin\\.tab\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYBottomTab.swift",
+  "line": 66,
+  "dangerous": false,
+  "also": [
+   "neox/DYBottomTab.swift:66"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.error",
+  "pattern": "^douyin\\.messages\\.composer\\.error$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 25,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatComposer.swift:25"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.hideKeyboard",
+  "pattern": "^douyin\\.messages\\.composer\\.hideKeyboard$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 47,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatComposer.swift:47"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer",
+  "pattern": "^douyin\\.messages\\.composer$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 71,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatComposer.swift:71"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.attachment",
+  "pattern": "^douyin\\.messages\\.composer\\.attachment$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 117,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatComposer.swift:117"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.emoji",
+  "pattern": "^douyin\\.messages\\.composer\\.emoji$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 149,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatComposer.swift:149"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.",
+  "pattern": "^douyin\\.messages\\.composer\\.$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 163,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatComposer.swift:163"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.emoji.delete",
+  "pattern": "^douyin\\.messages\\.composer\\.emoji\\.delete$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 204,
+  "dangerous": true,
+  "also": [
+   "neox/DYChatComposer.swift:204"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.emojiPanel",
+  "pattern": "^douyin\\.messages\\.composer\\.emojiPanel$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 208,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatComposer.swift:208"
+  ]
+ },
+ {
+  "id": "douyin.messages.photo.send",
+  "pattern": "^douyin\\.messages\\.photo\\.send$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 238,
+  "dangerous": true,
+  "also": [
+   "neox/DYChatComposer.swift:238"
+  ]
+ },
+ {
+  "id": "douyin.messages.photo.confirm",
+  "pattern": "^douyin\\.messages\\.photo\\.confirm$",
+  "dynamic": false,
+  "file": "neox/DYChatComposer.swift",
+  "line": 242,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatComposer.swift:242"
+  ]
+ },
+ {
+  "id": "douyin.messages.chat.header",
+  "pattern": "^douyin\\.messages\\.chat\\.header$",
+  "dynamic": false,
+  "file": "neox/DYChatHeader.swift",
+  "line": 20,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatHeader.swift:20"
+  ]
+ },
+ {
+  "id": "douyin.messages.options.close",
+  "pattern": "^douyin\\.messages\\.options\\.close$",
+  "dynamic": false,
+  "file": "neox/DYChatOptionsPopover.swift",
+  "line": 24,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatOptionsPopover.swift:24"
+  ]
+ },
+ {
+  "id": "douyin.messages.options",
+  "pattern": "^douyin\\.messages\\.options$",
+  "dynamic": false,
+  "file": "neox/DYChatOptionsPopover.swift",
+  "line": 71,
+  "dangerous": false,
+  "also": [
+   "neox/DYChatOptionsPopover.swift:71"
+  ]
+ },
+ {
+  "id": "douyin.toast",
+  "pattern": "^douyin\\.toast$",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 757,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:757",
+   "neox/DYUpstreamFeedScreen.swift:603"
+  ]
+ },
+ {
+  "id": "douyin.currentID",
+  "pattern": "^douyin\\.currentID$",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 762,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:762",
+   "neox/DYUpstreamFeedScreen.swift:608"
+  ]
+ },
+ {
+  "id": "douyin.rate",
+  "pattern": "^douyin\\.rate$",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 765,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:765",
+   "neox/DYUpstreamFeedScreen.swift:611"
+  ]
+ },
+ {
+  "id": "douyin.feed.header",
+  "pattern": "^douyin\\.feed\\.header$",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 790,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:790"
+  ]
+ },
+ {
+  "id": "douyin.search",
+  "pattern": "^douyin\\.search$",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 832,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:832"
+  ]
+ },
+ {
+  "id": "douyin.channel.\\(channel == .follow ? ",
+  "pattern": "^douyin\\.channel\\.\\\\\\(channel\\ ==\\ \\.follow\\ \\?\\ $",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 851,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:851"
+  ]
+ },
+ {
+  "id": "douyin.quick.muted",
+  "pattern": "^douyin\\.quick\\.muted$",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 985,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:985",
+   "neox/DYVideoPages.swift:502"
+  ]
+ },
+ {
+  "id": "douyin.quick.bgplay",
+  "pattern": "^douyin\\.quick\\.bgplay$",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 987,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:987",
+   "neox/DYVideoPages.swift:504"
+  ]
+ },
+ {
+  "id": "douyin.quick.autonext",
+  "pattern": "^douyin\\.quick\\.autonext$",
+  "dynamic": false,
+  "file": "neox/DYClassicFeedScreens.swift",
+  "line": 989,
+  "dangerous": false,
+  "also": [
+   "neox/DYClassicFeedScreens.swift:989",
+   "neox/DYVideoPages.swift:506"
+  ]
+ },
+ {
+  "id": "douyin.touchpad.rail",
+  "pattern": "^douyin\\.touchpad\\.rail$",
+  "dynamic": false,
+  "file": "neox/DYCommentStage.swift",
+  "line": 128,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentStage.swift:128"
+  ]
+ },
+ {
+  "id": "douyin.comments.title",
+  "pattern": "^douyin\\.comments\\.title$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 183,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:183",
+   "neox/DYCommentUI.swift:278"
+  ]
+ },
+ {
+  "id": "douyin.comments.close",
+  "pattern": "^douyin\\.comments\\.close$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 196,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:196",
+   "neox/DYCommentUI.swift:283"
+  ]
+ },
+ {
+  "id": "douyin.comments.relatedSearch",
+  "pattern": "^douyin\\.comments\\.relatedSearch$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 217,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:217",
+   "neox/DYCommentUI.swift:346"
+  ]
+ },
+ {
+  "id": "douyin.comments.header",
+  "pattern": "^douyin\\.comments\\.header$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 261,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:261"
+  ]
+ },
+ {
+  "id": "douyin.comments.list",
+  "pattern": "^douyin\\.comments\\.list$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 319,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:319",
+   "neox/DYCommentUI.swift:432"
+  ]
+ },
+ {
+  "id": "douyin.comments.panel",
+  "pattern": "^douyin\\.comments\\.panel$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 352,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:352",
+   "neox/DYCommentUI.swift:372"
+  ]
+ },
+ {
+  "id": "douyin.comment.sendErr",
+  "pattern": "^douyin\\.comment\\.sendErr$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 533,
+  "dangerous": true,
+  "also": [
+   "neox/DYCommentUI.swift:533",
+   "neox/DYCommentUI.swift:537"
+  ]
+ },
+ {
+  "id": "douyin.comment.image.remove",
+  "pattern": "^douyin\\.comment\\.image\\.remove$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 557,
+  "dangerous": true,
+  "also": [
+   "neox/DYCommentUI.swift:557"
+  ]
+ },
+ {
+  "id": "douyin.comment.image.preview",
+  "pattern": "^douyin\\.comment\\.image\\.preview$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 560,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:560"
+  ]
+ },
+ {
+  "id": "douyin.comment.emoji",
+  "pattern": "^douyin\\.comment\\.emoji$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 572,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:572"
+  ]
+ },
+ {
+  "id": "douyin.comment.at",
+  "pattern": "^douyin\\.comment\\.at$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 582,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:582"
+  ]
+ },
+ {
+  "id": "douyin.comment.image",
+  "pattern": "^douyin\\.comment\\.image$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 590,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:590"
+  ]
+ },
+ {
+  "id": "douyin.comment.input",
+  "pattern": "^douyin\\.comment\\.input$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 601,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:601"
+  ]
+ },
+ {
+  "id": "douyin.comment.dismissKeyboard",
+  "pattern": "^douyin\\.comment\\.dismissKeyboard$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 609,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:609"
+  ]
+ },
+ {
+  "id": "douyin.comment.send",
+  "pattern": "^douyin\\.comment\\.send$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 618,
+  "dangerous": true,
+  "also": [
+   "neox/DYCommentUI.swift:618"
+  ]
+ },
+ {
+  "id": "douyin.comment.emojis",
+  "pattern": "^douyin\\.comment\\.emojis$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 643,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:643"
+  ]
+ },
+ {
+  "id": "douyin.comments.composer",
+  "pattern": "^douyin\\.comments\\.composer$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 650,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:650"
+  ]
+ },
+ {
+  "id": "douyin.comment.pending",
+  "pattern": "^douyin\\.comment\\.pending$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 900,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:900"
+  ]
+ },
+ {
+  "id": "douyin.comment.retry",
+  "pattern": "^douyin\\.comment\\.retry$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 917,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:917",
+   "neox/DYCommentUI.swift:923"
+  ]
+ },
+ {
+  "id": "douyin.comment.translate",
+  "pattern": "^douyin\\.comment\\.translate$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 951,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:951"
+  ]
+ },
+ {
+  "id": "douyin.comment.delete",
+  "pattern": "^douyin\\.comment\\.delete$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 958,
+  "dangerous": true,
+  "also": [
+   "neox/DYCommentUI.swift:958"
+  ]
+ },
+ {
+  "id": "douyin.comment.translated",
+  "pattern": "^douyin\\.comment\\.translated$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 1016,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:1016"
+  ]
+ },
+ {
+  "id": "douyin.comment.digg",
+  "pattern": "^douyin\\.comment\\.digg$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 1044,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:1044"
+  ]
+ },
+ {
+  "id": "douyin.replies",
+  "pattern": "^douyin\\.replies$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 1097,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:1097"
+  ]
+ },
+ {
+  "id": "douyin.comment.sticker",
+  "pattern": "^douyin\\.comment\\.sticker$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 1250,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:1250"
+  ]
+ },
+ {
+  "id": "douyin.comment.images",
+  "pattern": "^douyin\\.comment\\.images$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 1266,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:1266"
+  ]
+ },
+ {
+  "id": "douyin.comment.viewer.close",
+  "pattern": "^douyin\\.comment\\.viewer\\.close$",
+  "dynamic": false,
+  "file": "neox/DYCommentUI.swift",
+  "line": 1311,
+  "dangerous": false,
+  "also": [
+   "neox/DYCommentUI.swift:1311"
+  ]
+ },
+ {
+  "id": "douyin.conversation.relation",
+  "pattern": "^douyin\\.conversation\\.relation$",
+  "dynamic": false,
+  "file": "neox/DYConversationCell.swift",
+  "line": 112,
+  "dangerous": false,
+  "also": [
+   "neox/DYConversationCell.swift:112"
+  ]
+ },
+ {
+  "id": "douyin.conversation.followsMe",
+  "pattern": "^douyin\\.conversation\\.followsMe$",
+  "dynamic": false,
+  "file": "neox/DYConversationCell.swift",
+  "line": 128,
+  "dangerous": false,
+  "also": [
+   "neox/DYConversationCell.swift:128"
+  ]
+ },
+ {
+  "id": "douyin.danmaku.input",
+  "pattern": "^douyin\\.danmaku\\.input$",
+  "dynamic": false,
+  "file": "neox/DYDanmakuInput.swift",
+  "line": 70,
+  "dangerous": false,
+  "also": [
+   "neox/DYDanmakuInput.swift:70"
+  ]
+ },
+ {
+  "id": "douyin.danmaku.send",
+  "pattern": "^douyin\\.danmaku\\.send$",
+  "dynamic": false,
+  "file": "neox/DYDanmakuInput.swift",
+  "line": 79,
+  "dangerous": true,
+  "also": [
+   "neox/DYDanmakuInput.swift:79"
+  ]
+ },
+ {
+  "id": "douyin.danmaku.close",
+  "pattern": "^douyin\\.danmaku\\.close$",
+  "dynamic": false,
+  "file": "neox/DYDanmakuInput.swift",
+  "line": 84,
+  "dangerous": false,
+  "also": [
+   "neox/DYDanmakuInput.swift:84"
+  ]
+ },
+ {
+  "id": "douyin.comments.deskLight",
+  "pattern": "^douyin\\.comments\\.deskLight$",
+  "dynamic": false,
+  "file": "neox/DYDeskLight.swift",
+  "line": 186,
+  "dangerous": false,
+  "also": [
+   "neox/DYDeskLight.swift:186"
+  ]
+ },
+ {
+  "id": "douyin.edge.back",
+  "pattern": "^douyin\\.edge\\.back$",
+  "dynamic": false,
+  "file": "neox/DYEdgeBack.swift",
+  "line": 34,
+  "dangerous": false,
+  "also": [
+   "neox/DYEdgeBack.swift:34"
+  ]
+ },
+ {
+  "id": "douyin.feed.live.ambient",
+  "pattern": "^douyin\\.feed\\.live\\.ambient$",
+  "dynamic": false,
+  "file": "neox/DYFeedLivePage.swift",
+  "line": 83,
+  "dangerous": false,
+  "also": [
+   "neox/DYFeedLivePage.swift:83"
+  ]
+ },
+ {
+  "id": "douyin.feed.live.title",
+  "pattern": "^douyin\\.feed\\.live\\.title$",
+  "dynamic": false,
+  "file": "neox/DYFeedLivePage.swift",
+  "line": 116,
+  "dangerous": false,
+  "also": [
+   "neox/DYFeedLivePage.swift:116"
+  ]
+ },
+ {
+  "id": "douyin.feed.live",
+  "pattern": "^douyin\\.feed\\.live$",
+  "dynamic": false,
+  "file": "neox/DYFeedLivePage.swift",
+  "line": 209,
+  "dangerous": false,
+  "also": [
+   "neox/DYFeedLivePage.swift:209"
+  ]
+ },
+ {
+  "id": "douyin.feed.live.enter",
+  "pattern": "^douyin\\.feed\\.live\\.enter$",
+  "dynamic": false,
+  "file": "neox/DYFeedLivePage.swift",
+  "line": 273,
+  "dangerous": false,
+  "also": [
+   "neox/DYFeedLivePage.swift:273"
+  ]
+ },
+ {
+  "id": "douyin.follow.feed",
+  "pattern": "^douyin\\.follow\\.feed$",
+  "dynamic": false,
+  "file": "neox/DYFollowFeed.swift",
+  "line": 93,
+  "dangerous": false,
+  "also": [
+   "neox/DYFollowFeed.swift:93"
+  ]
+ },
+ {
+  "id": "live.follow.selection",
+  "pattern": "^live\\.follow\\.selection$",
+  "dynamic": false,
+  "file": "neox/DYFollowLive.swift",
+  "line": 219,
+  "dangerous": false,
+  "also": [
+   "neox/DYFollowLive.swift:219"
+  ]
+ },
+ {
+  "id": "live.follow.refresh",
+  "pattern": "^live\\.follow\\.refresh$",
+  "dynamic": false,
+  "file": "neox/DYFollowLive.swift",
+  "line": 244,
+  "dangerous": false,
+  "also": [
+   "neox/DYFollowLive.swift:244"
+  ]
+ },
+ {
+  "id": "live.follow.close",
+  "pattern": "^live\\.follow\\.close$",
+  "dynamic": false,
+  "file": "neox/DYFollowLive.swift",
+  "line": 247,
+  "dangerous": false,
+  "also": [
+   "neox/DYFollowLive.swift:247"
+  ]
+ },
+ {
+  "id": "live.follow.room.\\(room.id)",
+  "pattern": "^live\\.follow\\.room\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYFollowLive.swift",
+  "line": 313,
+  "dangerous": false,
+  "also": [
+   "neox/DYFollowLive.swift:313"
+  ]
+ },
+ {
+  "id": "live.follow.list",
+  "pattern": "^live\\.follow\\.list$",
+  "dynamic": false,
+  "file": "neox/DYFollowLive.swift",
+  "line": 320,
+  "dangerous": false,
+  "also": [
+   "neox/DYFollowLive.swift:320"
+  ]
+ },
+ {
+  "id": "douyin.forward.note",
+  "pattern": "^douyin\\.forward\\.note$",
+  "dynamic": false,
+  "file": "neox/DYForwardCompose.swift",
+  "line": 24,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardCompose.swift:24"
+  ]
+ },
+ {
+  "id": "douyin.forward.send",
+  "pattern": "^douyin\\.forward\\.send$",
+  "dynamic": false,
+  "file": "neox/DYForwardCompose.swift",
+  "line": 51,
+  "dangerous": true,
+  "also": [
+   "neox/DYForwardCompose.swift:51"
+  ]
+ },
+ {
+  "id": "douyin.forward.compose",
+  "pattern": "^douyin\\.forward\\.compose$",
+  "dynamic": false,
+  "file": "neox/DYForwardCompose.swift",
+  "line": 56,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardCompose.swift:56"
+  ]
+ },
+ {
+  "id": "douyin.forward.success.open",
+  "pattern": "^douyin\\.forward\\.success\\.open$",
+  "dynamic": false,
+  "file": "neox/DYForwardFeedback.swift",
+  "line": 103,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardFeedback.swift:103"
+  ]
+ },
+ {
+  "id": "douyin.forward.success",
+  "pattern": "^douyin\\.forward\\.success$",
+  "dynamic": false,
+  "file": "neox/DYForwardFeedback.swift",
+  "line": 114,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardFeedback.swift:114"
+  ]
+ },
+ {
+  "id": "douyin.share",
+  "pattern": "^douyin\\.share$",
+  "dynamic": false,
+  "file": "neox/DYForwardLayoutProbe.swift",
+  "line": 43,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardLayoutProbe.swift:43"
+  ]
+ },
+ {
+  "id": "douyin.forward.search.field",
+  "pattern": "^douyin\\.forward\\.search\\.field$",
+  "dynamic": false,
+  "file": "neox/DYForwardScreens.swift",
+  "line": 125,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardScreens.swift:125"
+  ]
+ },
+ {
+  "id": "douyin.forward.groups",
+  "pattern": "^douyin\\.forward\\.groups$",
+  "dynamic": false,
+  "file": "neox/DYForwardScreens.swift",
+  "line": 150,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardScreens.swift:150"
+  ]
+ },
+ {
+  "id": "douyin.forward.search.send.\\(contact.id)",
+  "pattern": "^douyin\\.forward\\.search\\.send\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYForwardScreens.swift",
+  "line": 166,
+  "dangerous": true,
+  "also": [
+   "neox/DYForwardScreens.swift:166"
+  ]
+ },
+ {
+  "id": "douyin.forward.status",
+  "pattern": "^douyin\\.forward\\.status$",
+  "dynamic": false,
+  "file": "neox/DYForwardScreens.swift",
+  "line": 364,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardScreens.swift:364"
+  ]
+ },
+ {
+  "id": "douyin.forward.web",
+  "pattern": "^douyin\\.forward\\.web$",
+  "dynamic": false,
+  "file": "neox/DYForwardScreens.swift",
+  "line": 366,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardScreens.swift:366"
+  ]
+ },
+ {
+  "id": "douyin.forward.close",
+  "pattern": "^douyin\\.forward\\.close$",
+  "dynamic": false,
+  "file": "neox/DYForwardScreens.swift",
+  "line": 373,
+  "dangerous": false,
+  "also": [
+   "neox/DYForwardScreens.swift:373",
+   "neox/DouyinForwardPanel.swift:89",
+   "neox/DouyinForwardPanel.swift:308"
+  ]
+ },
+ {
+  "id": "douyin.gallery",
+  "pattern": "^douyin\\.gallery$",
+  "dynamic": false,
+  "file": "neox/DYGalleryMusic.swift",
+  "line": 170,
+  "dangerous": false,
+  "also": [
+   "neox/DYGalleryMusic.swift:170"
+  ]
+ },
+ {
+  "id": "douyin.grid.item.\\(a.id)",
+  "pattern": "^douyin\\.grid\\.item\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYGrid.swift",
+  "line": 57,
+  "dangerous": false,
+  "also": [
+   "neox/DYGrid.swift:57"
+  ]
+ },
+ {
+  "id": "douyin.grid.remove",
+  "pattern": "^douyin\\.grid\\.remove$",
+  "dynamic": false,
+  "file": "neox/DYGrid.swift",
+  "line": 64,
+  "dangerous": true,
+  "also": [
+   "neox/DYGrid.swift:64"
+  ]
+ },
+ {
+  "id": "douyin.author.jumpRecent",
+  "pattern": "^douyin\\.author\\.jumpRecent$",
+  "dynamic": false,
+  "file": "neox/DYGrid.swift",
+  "line": 126,
+  "dangerous": false,
+  "also": [
+   "neox/DYGrid.swift:126"
+  ]
+ },
+ {
+  "id": "douyin.grid.recent",
+  "pattern": "^douyin\\.grid\\.recent$",
+  "dynamic": false,
+  "file": "neox/DYGrid.swift",
+  "line": 155,
+  "dangerous": false,
+  "also": [
+   "neox/DYGrid.swift:155"
+  ]
+ },
+ {
+  "id": "douyin.hashtags.manage",
+  "pattern": "^douyin\\.hashtags\\.manage$",
+  "dynamic": false,
+  "file": "neox/DYHashtagFilterButton.swift",
+  "line": 10,
+  "dangerous": false,
+  "also": [
+   "neox/DYHashtagFilterButton.swift:10",
+   "neox/DYSettingsScreen.swift:120"
+  ]
+ },
+ {
+  "id": "douyin.hashtags.input",
+  "pattern": "^douyin\\.hashtags\\.input$",
+  "dynamic": false,
+  "file": "neox/DYHashtagFilterScreen.swift",
+  "line": 28,
+  "dangerous": false,
+  "also": [
+   "neox/DYHashtagFilterScreen.swift:28"
+  ]
+ },
+ {
+  "id": "douyin.hashtags.add",
+  "pattern": "^douyin\\.hashtags\\.add$",
+  "dynamic": false,
+  "file": "neox/DYHashtagFilterScreen.swift",
+  "line": 36,
+  "dangerous": false,
+  "also": [
+   "neox/DYHashtagFilterScreen.swift:36"
+  ]
+ },
+ {
+  "id": "douyin.hashtags.feedback",
+  "pattern": "^douyin\\.hashtags\\.feedback$",
+  "dynamic": false,
+  "file": "neox/DYHashtagFilterScreen.swift",
+  "line": 44,
+  "dangerous": true,
+  "also": [
+   "neox/DYHashtagFilterScreen.swift:44"
+  ]
+ },
+ {
+  "id": "douyin.hashtags.current",
+  "pattern": "^douyin\\.hashtags\\.current$",
+  "dynamic": false,
+  "file": "neox/DYHashtagFilterScreen.swift",
+  "line": 68,
+  "dangerous": false,
+  "also": [
+   "neox/DYHashtagFilterScreen.swift:68"
+  ]
+ },
+ {
+  "id": "douyin.hashtags.done",
+  "pattern": "^douyin\\.hashtags\\.done$",
+  "dynamic": false,
+  "file": "neox/DYHashtagFilterScreen.swift",
+  "line": 104,
+  "dangerous": false,
+  "also": [
+   "neox/DYHashtagFilterScreen.swift:104"
+  ]
+ },
+ {
+  "id": "douyin.folders.new",
+  "pattern": "^douyin\\.folders\\.new$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 121,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:121",
+   "neox/DYLibraryScreens.swift:137"
+  ]
+ },
+ {
+  "id": "douyin.folders.row",
+  "pattern": "^douyin\\.folders\\.row$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 143,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:143"
+  ]
+ },
+ {
+  "id": "douyin.folders.name",
+  "pattern": "^douyin\\.folders\\.name$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 230,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:230"
+  ]
+ },
+ {
+  "id": "douyin.folders.save",
+  "pattern": "^douyin\\.folders\\.save$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 240,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:240"
+  ]
+ },
+ {
+  "id": "douyin.folders.pick",
+  "pattern": "^douyin\\.folders\\.pick$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 281,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:281"
+  ]
+ },
+ {
+  "id": "douyin.mixes.manage",
+  "pattern": "^douyin\\.mixes\\.manage$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 357,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:357",
+   "neox/DYLibraryScreens.swift:371"
+  ]
+ },
+ {
+  "id": "douyin.mixes.row",
+  "pattern": "^douyin\\.mixes\\.row$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 398,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:398"
+  ]
+ },
+ {
+  "id": "douyin.music.row",
+  "pattern": "^douyin\\.music\\.row$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 482,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:482"
+  ]
+ },
+ {
+  "id": "douyin.diggusers.row",
+  "pattern": "^douyin\\.diggusers\\.row$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 581,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:581"
+  ]
+ },
+ {
+  "id": "douyin.collect.addToFolder",
+  "pattern": "^douyin\\.collect\\.addToFolder$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 646,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:646"
+  ]
+ },
+ {
+  "id": "douyin.collect.prompt",
+  "pattern": "^douyin\\.collect\\.prompt$",
+  "dynamic": false,
+  "file": "neox/DYLibraryScreens.swift",
+  "line": 654,
+  "dangerous": false,
+  "also": [
+   "neox/DYLibraryScreens.swift:654"
+  ]
+ },
+ {
+  "id": "offline.library.player",
+  "pattern": "^offline\\.library\\.player$",
+  "dynamic": false,
+  "file": "neox/DYListPlayer.swift",
+  "line": 258,
+  "dangerous": false,
+  "also": [
+   "neox/DYListPlayer.swift:258"
+  ]
+ },
+ {
+  "id": "live.audioOnly",
+  "pattern": "^live\\.audioOnly$",
+  "dynamic": false,
+  "file": "neox/DYLiveAudioOnlyCover.swift",
+  "line": 36,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveAudioOnlyCover.swift:36"
+  ]
+ },
+ {
+  "id": "live.ambient",
+  "pattern": "^live\\.ambient$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 102,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:102"
+  ]
+ },
+ {
+  "id": "live.currentID",
+  "pattern": "^live\\.currentID$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 167,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:167"
+  ]
+ },
+ {
+  "id": "live.time",
+  "pattern": "^live\\.time$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 168,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:168"
+  ]
+ },
+ {
+  "id": "live.status",
+  "pattern": "^live\\.status$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 169,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:169"
+  ]
+ },
+ {
+  "id": "live.source",
+  "pattern": "^live\\.source$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 171,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:171"
+  ]
+ },
+ {
+  "id": "live.discover",
+  "pattern": "^live\\.discover$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 520,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:520"
+  ]
+ },
+ {
+  "id": "live.discover.close",
+  "pattern": "^live\\.discover\\.close$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 538,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:538"
+  ]
+ },
+ {
+  "id": "live.category.\\(c.id)",
+  "pattern": "^live\\.category\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 567,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:567"
+  ]
+ },
+ {
+  "id": "live.categoryStrip",
+  "pattern": "^live\\.categoryStrip$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 573,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:573"
+  ]
+ },
+ {
+  "id": "live.follow",
+  "pattern": "^live\\.follow$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 682,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:682"
+  ]
+ },
+ {
+  "id": "live.strip.\\(r.id)",
+  "pattern": "^live\\.strip\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 712,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:712"
+  ]
+ },
+ {
+  "id": "live.follow.strip",
+  "pattern": "^live\\.follow\\.strip$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 720,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:720"
+  ]
+ },
+ {
+  "id": "live.follow.strip.close",
+  "pattern": "^live\\.follow\\.strip\\.close$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 735,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:735"
+  ]
+ },
+ {
+  "id": "live.follow.strip.empty",
+  "pattern": "^live\\.follow\\.strip\\.empty$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 744,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:744"
+  ]
+ },
+ {
+  "id": "live.follow.strip.login",
+  "pattern": "^live\\.follow\\.strip\\.login$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 748,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:748"
+  ]
+ },
+ {
+  "id": "live.follow.strip.retry",
+  "pattern": "^live\\.follow\\.strip\\.retry$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 752,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:752"
+  ]
+ },
+ {
+  "id": "live.chat.input",
+  "pattern": "^live\\.chat\\.input$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 905,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:905"
+  ]
+ },
+ {
+  "id": "live.chat.emoji",
+  "pattern": "^live\\.chat\\.emoji$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 917,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:917"
+  ]
+ },
+ {
+  "id": "live.chat.send",
+  "pattern": "^live\\.chat\\.send$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 923,
+  "dangerous": true,
+  "also": [
+   "neox/DYLiveFeed.swift:923"
+  ]
+ },
+ {
+  "id": "live.chat.emojiPanel",
+  "pattern": "^live\\.chat\\.emojiPanel$",
+  "dynamic": false,
+  "file": "neox/DYLiveFeed.swift",
+  "line": 1009,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveFeed.swift:1009"
+  ]
+ },
+ {
+  "id": "live.categories.close",
+  "pattern": "^live\\.categories\\.close$",
+  "dynamic": false,
+  "file": "neox/DYLiveLayoutToggle.swift",
+  "line": 288,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveLayoutToggle.swift:288"
+  ]
+ },
+ {
+  "id": "live.room.restore",
+  "pattern": "^live\\.room\\.restore$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 120,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:120"
+  ]
+ },
+ {
+  "id": "live.room.gift",
+  "pattern": "^live\\.room\\.gift$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 146,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:146"
+  ]
+ },
+ {
+  "id": "live.room.share",
+  "pattern": "^live\\.room\\.share$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 154,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:154"
+  ]
+ },
+ {
+  "id": "live.room.backgroundSound",
+  "pattern": "^live\\.room\\.backgroundSound$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 159,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:159"
+  ]
+ },
+ {
+  "id": "live.room.quality",
+  "pattern": "^live\\.room\\.quality$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 167,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:167"
+  ]
+ },
+ {
+  "id": "live.room.split",
+  "pattern": "^live\\.room\\.split$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 172,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:172"
+  ]
+ },
+ {
+  "id": "live.room.more",
+  "pattern": "^live\\.room\\.more$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 176,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:176"
+  ]
+ },
+ {
+  "id": "live.room.enter",
+  "pattern": "^live\\.room\\.enter$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 214,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:214"
+  ]
+ },
+ {
+  "id": "live.page.\\(room.id)",
+  "pattern": "^live\\.page\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 250,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:250"
+  ]
+ },
+ {
+  "id": "live.room.likes",
+  "pattern": "^live\\.room\\.likes$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 278,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:278"
+  ]
+ },
+ {
+  "id": "live.room.owner",
+  "pattern": "^live\\.room\\.owner$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 286,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:286"
+  ]
+ },
+ {
+  "id": "live.room.follow",
+  "pattern": "^live\\.room\\.follow$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 300,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:300"
+  ]
+ },
+ {
+  "id": "live.room.online",
+  "pattern": "^live\\.room\\.online$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 361,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:361"
+  ]
+ },
+ {
+  "id": "live.room.fill",
+  "pattern": "^live\\.room\\.fill$",
+  "dynamic": false,
+  "file": "neox/DYLiveRoomPage.swift",
+  "line": 380,
+  "dangerous": false,
+  "also": [
+   "neox/DYLiveRoomPage.swift:380"
+  ]
+ },
+ {
+  "id": "mango.refresh",
+  "pattern": "^mango\\.refresh$",
+  "dynamic": false,
+  "file": "neox/DYMangoTab.swift",
+  "line": 119,
+  "dangerous": false,
+  "also": [
+   "neox/DYMangoTab.swift:119"
+  ]
+ },
+ {
+  "id": "mango.kind.\\(k.rawValue)",
+  "pattern": "^mango\\.kind\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYMangoTab.swift",
+  "line": 164,
+  "dangerous": false,
+  "also": [
+   "neox/DYMangoTab.swift:164"
+  ]
+ },
+ {
+  "id": "mango.source.\\(id ?? ",
+  "pattern": "^mango\\.source\\.\\\\\\(id\\ \\?\\?\\ $",
+  "dynamic": false,
+  "file": "neox/DYMangoTab.swift",
+  "line": 196,
+  "dangerous": false,
+  "also": [
+   "neox/DYMangoTab.swift:196"
+  ]
+ },
+ {
+  "id": "mango.item.\\(item.id)",
+  "pattern": "^mango\\.item\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYMangoTab.swift",
+  "line": 209,
+  "dangerous": false,
+  "also": [
+   "neox/DYMangoTab.swift:209",
+   "neox/DYMangoTab.swift:217"
+  ]
+ },
+ {
+  "id": "douyin.messages.divider",
+  "pattern": "^douyin\\.messages\\.divider$",
+  "dynamic": false,
+  "file": "neox/DYMessageDivider.swift",
+  "line": 34,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessageDivider.swift:34"
+  ]
+ },
+ {
+  "id": "fixture.receive",
+  "pattern": "^fixture\\.receive$",
+  "dynamic": false,
+  "file": "neox/DYMessageLayoutProbe.swift",
+  "line": 25,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessageLayoutProbe.swift:25"
+  ]
+ },
+ {
+  "id": "douyin.forward.menu",
+  "pattern": "^douyin\\.forward\\.menu$",
+  "dynamic": false,
+  "file": "neox/DYMessageModels.swift",
+  "line": 174,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessageModels.swift:174"
+  ]
+ },
+ {
+  "id": "douyin.messages.root",
+  "pattern": "^douyin\\.messages\\.root$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 125,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:125"
+  ]
+ },
+ {
+  "id": "douyin.messages.rail",
+  "pattern": "^douyin\\.messages\\.rail$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 623,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:623",
+   "neox/DYMessagesScreen.swift:1509"
+  ]
+ },
+ {
+  "id": "douyin.conversation.row",
+  "pattern": "^douyin\\.conversation\\.row$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 729,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:729"
+  ]
+ },
+ {
+  "id": "douyin.conversation.more",
+  "pattern": "^douyin\\.conversation\\.more$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 765,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:765"
+  ]
+ },
+ {
+  "id": "douyin.messages.more",
+  "pattern": "^douyin\\.messages\\.more$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 829,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:829"
+  ]
+ },
+ {
+  "id": "douyin.messages.chat.detail",
+  "pattern": "^douyin\\.messages\\.chat\\.detail$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1215,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1215"
+  ]
+ },
+ {
+  "id": "douyin.messages.chat.snapshot",
+  "pattern": "^douyin\\.messages\\.chat\\.snapshot$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1242,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1242"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.retry",
+  "pattern": "^douyin\\.messages\\.composer\\.retry$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1271,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1271"
+  ]
+ },
+ {
+  "id": "douyin.messages.composer.connecting",
+  "pattern": "^douyin\\.messages\\.composer\\.connecting$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1279,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1279"
+  ]
+ },
+ {
+  "id": "douyin.messages.list.title",
+  "pattern": "^douyin\\.messages\\.list\\.title$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1395,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1395"
+  ]
+ },
+ {
+  "id": "douyin.messages.list",
+  "pattern": "^douyin\\.messages\\.list$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1418,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1418"
+  ]
+ },
+ {
+  "id": "douyin.messages.categories",
+  "pattern": "^douyin\\.messages\\.categories$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1478,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1478"
+  ]
+ },
+ {
+  "id": "douyin.messages.close",
+  "pattern": "^douyin\\.messages\\.close$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1535,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1535"
+  ]
+ },
+ {
+  "id": "douyin.messages.back",
+  "pattern": "^douyin\\.messages\\.back$",
+  "dynamic": false,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1544,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1544"
+  ]
+ },
+ {
+  "id": "douyin.messages.rail.\\(route)",
+  "pattern": "^douyin\\.messages\\.rail\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1579,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1579"
+  ]
+ },
+ {
+  "id": "douyin.messages.\\(route)",
+  "pattern": "^douyin\\.messages\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYMessagesScreen.swift",
+  "line": 1603,
+  "dangerous": false,
+  "also": [
+   "neox/DYMessagesScreen.swift:1603"
+  ]
+ },
+ {
+  "id": "douyin.mine.accounts",
+  "pattern": "^douyin\\.mine\\.accounts$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 73,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:73"
+  ]
+ },
+ {
+  "id": "douyin.mine.title",
+  "pattern": "^douyin\\.mine\\.title$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 148,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:148"
+  ]
+ },
+ {
+  "id": "douyin.mine.upload",
+  "pattern": "^douyin\\.mine\\.upload$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 160,
+  "dangerous": true,
+  "also": [
+   "neox/DYMineScreen.swift:160"
+  ]
+ },
+ {
+  "id": "douyin.mine.features",
+  "pattern": "^douyin\\.mine\\.features$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 171,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:171"
+  ]
+ },
+ {
+  "id": "douyin.mine.\\(k.rawValue)",
+  "pattern": "^douyin\\.mine\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYMineScreen.swift",
+  "line": 183,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:183"
+  ]
+ },
+ {
+  "id": "douyin.mine.collect.\\(c.rawValue)",
+  "pattern": "^douyin\\.mine\\.collect\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYMineScreen.swift",
+  "line": 198,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:198"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch.all",
+  "pattern": "^douyin\\.mine\\.batch\\.all$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 216,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:216"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch.done",
+  "pattern": "^douyin\\.mine\\.batch\\.done$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 218,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:218"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch",
+  "pattern": "^douyin\\.mine\\.batch$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 221,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:221"
+  ]
+ },
+ {
+  "id": "douyin.mine.history.clear",
+  "pattern": "^douyin\\.mine\\.history\\.clear$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 228,
+  "dangerous": true,
+  "also": [
+   "neox/DYMineScreen.swift:228"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch.confirm",
+  "pattern": "^douyin\\.mine\\.batch\\.confirm$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 326,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:326"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch.visibility",
+  "pattern": "^douyin\\.mine\\.batch\\.visibility$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 460,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:460"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch.delete",
+  "pattern": "^douyin\\.mine\\.batch\\.delete$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 462,
+  "dangerous": true,
+  "also": [
+   "neox/DYMineScreen.swift:462"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch.unlike",
+  "pattern": "^douyin\\.mine\\.batch\\.unlike$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 465,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:465"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch.move",
+  "pattern": "^douyin\\.mine\\.batch\\.move$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 468,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:468"
+  ]
+ },
+ {
+  "id": "douyin.mine.batch.uncollect",
+  "pattern": "^douyin\\.mine\\.batch\\.uncollect$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 470,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:470"
+  ]
+ },
+ {
+  "id": "douyin.mine.login",
+  "pattern": "^douyin\\.mine\\.login$",
+  "dynamic": false,
+  "file": "neox/DYMineScreen.swift",
+  "line": 570,
+  "dangerous": false,
+  "also": [
+   "neox/DYMineScreen.swift:570"
+  ]
+ },
+ {
+  "id": "douyin.messages.chat.native",
+  "pattern": "^douyin\\.messages\\.chat\\.native$",
+  "dynamic": false,
+  "file": "neox/DYNativeChatView.swift",
+  "line": 248,
+  "dangerous": false,
+  "also": [
+   "neox/DYNativeChatView.swift:248"
+  ]
+ },
+ {
+  "id": "douyin.immersive.exit",
+  "pattern": "^douyin\\.immersive\\.exit$",
+  "dynamic": false,
+  "file": "neox/DYNavigationDock.swift",
+  "line": 176,
+  "dangerous": false,
+  "also": [
+   "neox/DYNavigationDock.swift:176"
+  ]
+ },
+ {
+  "id": "douyin.more",
+  "pattern": "^douyin\\.more$",
+  "dynamic": false,
+  "file": "neox/DYNavigationDock.swift",
+  "line": 215,
+  "dangerous": false,
+  "also": [
+   "neox/DYNavigationDock.swift:215",
+   "neox/DYVideoPages.swift:532"
+  ]
+ },
+ {
+  "id": "douyin.bottomBar",
+  "pattern": "^douyin\\.bottomBar$",
+  "dynamic": false,
+  "file": "neox/DYNavigationDock.swift",
+  "line": 238,
+  "dangerous": false,
+  "also": [
+   "neox/DYNavigationDock.swift:238"
+  ]
+ },
+ {
+  "id": "douyin.tab.\\(target)",
+  "pattern": "^douyin\\.tab\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYNavigationDock.swift",
+  "line": 272,
+  "dangerous": false,
+  "also": [
+   "neox/DYNavigationDock.swift:272"
+  ]
+ },
+ {
+  "id": "douyin.immersive",
+  "pattern": "^douyin\\.immersive$",
+  "dynamic": false,
+  "file": "neox/DYNavigationDock.swift",
+  "line": 290,
+  "dangerous": false,
+  "also": [
+   "neox/DYNavigationDock.swift:290",
+   "neox/DYVideoPages.swift:516"
+  ]
+ },
+ {
+  "id": "douyin.cleanScreen",
+  "pattern": "^douyin\\.cleanScreen$",
+  "dynamic": false,
+  "file": "neox/DYNavigationDock.swift",
+  "line": 362,
+  "dangerous": false,
+  "also": [
+   "neox/DYNavigationDock.swift:362"
+  ]
+ },
+ {
+  "id": "douyin.video.actions",
+  "pattern": "^douyin\\.video\\.actions$",
+  "dynamic": false,
+  "file": "neox/DYNavigationDock.swift",
+  "line": 428,
+  "dangerous": false,
+  "also": [
+   "neox/DYNavigationDock.swift:428",
+   "neox/DYVideoPages.swift:937"
+  ]
+ },
+ {
+  "id": "douyin.author.avatar",
+  "pattern": "^douyin\\.author\\.avatar$",
+  "dynamic": false,
+  "file": "neox/DYNavigationDock.swift",
+  "line": 463,
+  "dangerous": false,
+  "also": [
+   "neox/DYNavigationDock.swift:463"
+  ]
+ },
+ {
+  "id": "douyin.notice.filter",
+  "pattern": "^douyin\\.notice\\.filter$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 146,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:146"
+  ]
+ },
+ {
+  "id": "douyin.notice.filter.\\(g.rawValue)",
+  "pattern": "^douyin\\.notice\\.filter\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 172,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:172"
+  ]
+ },
+ {
+  "id": "douyin.notice.reply.cancel",
+  "pattern": "^douyin\\.notice\\.reply\\.cancel$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 198,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:198"
+  ]
+ },
+ {
+  "id": "douyin.notice.reply.err",
+  "pattern": "^douyin\\.notice\\.reply\\.err$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 202,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:202",
+   "neox/DYNoticeListScreen.swift:209"
+  ]
+ },
+ {
+  "id": "douyin.notice.reply.input",
+  "pattern": "^douyin\\.notice\\.reply\\.input$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 217,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:217"
+  ]
+ },
+ {
+  "id": "douyin.notice.reply.send",
+  "pattern": "^douyin\\.notice\\.reply\\.send$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 233,
+  "dangerous": true,
+  "also": [
+   "neox/DYNoticeListScreen.swift:233"
+  ]
+ },
+ {
+  "id": "douyin.notice.delete",
+  "pattern": "^douyin\\.notice\\.delete$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 335,
+  "dangerous": true,
+  "also": [
+   "neox/DYNoticeListScreen.swift:335"
+  ]
+ },
+ {
+  "id": "douyin.notice.digglist",
+  "pattern": "^douyin\\.notice\\.digglist$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 348,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:348"
+  ]
+ },
+ {
+  "id": "douyin.notice.commentImages",
+  "pattern": "^douyin\\.notice\\.commentImages$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 420,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:420"
+  ]
+ },
+ {
+  "id": "douyin.notice.approve",
+  "pattern": "^douyin\\.notice\\.approve$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 504,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:504"
+  ]
+ },
+ {
+  "id": "douyin.notice.reject",
+  "pattern": "^douyin\\.notice\\.reject$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 517,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:517"
+  ]
+ },
+ {
+  "id": "douyin.notice.expand",
+  "pattern": "^douyin\\.notice\\.expand$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 538,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:538"
+  ]
+ },
+ {
+  "id": "douyin.notice.reply",
+  "pattern": "^douyin\\.notice\\.reply$",
+  "dynamic": false,
+  "file": "neox/DYNoticeListScreen.swift",
+  "line": 545,
+  "dangerous": false,
+  "also": [
+   "neox/DYNoticeListScreen.swift:545"
+  ]
+ },
+ {
+  "id": "offline.duration",
+  "pattern": "^offline\\.duration$",
+  "dynamic": false,
+  "file": "neox/DYOfflineDownloadScreen.swift",
+  "line": 25,
+  "dangerous": false,
+  "also": [
+   "neox/DYOfflineDownloadScreen.swift:25"
+  ]
+ },
+ {
+  "id": "offline.count",
+  "pattern": "^offline\\.count$",
+  "dynamic": false,
+  "file": "neox/DYOfflineDownloadScreen.swift",
+  "line": 33,
+  "dangerous": false,
+  "also": [
+   "neox/DYOfflineDownloadScreen.swift:33"
+  ]
+ },
+ {
+  "id": "offline.automatic",
+  "pattern": "^offline\\.automatic$",
+  "dynamic": false,
+  "file": "neox/DYOfflineDownloadScreen.swift",
+  "line": 36,
+  "dangerous": false,
+  "also": [
+   "neox/DYOfflineDownloadScreen.swift:36"
+  ]
+ },
+ {
+  "id": "offline.delete",
+  "pattern": "^offline\\.delete$",
+  "dynamic": false,
+  "file": "neox/DYOfflineDownloadScreen.swift",
+  "line": 56,
+  "dangerous": true,
+  "also": [
+   "neox/DYOfflineDownloadScreen.swift:56"
+  ]
+ },
+ {
+  "id": "offline.expiration",
+  "pattern": "^offline\\.expiration$",
+  "dynamic": false,
+  "file": "neox/DYOfflineDownloadScreen.swift",
+  "line": 61,
+  "dangerous": false,
+  "also": [
+   "neox/DYOfflineDownloadScreen.swift:61"
+  ]
+ },
+ {
+  "id": "offline.library",
+  "pattern": "^offline\\.library$",
+  "dynamic": false,
+  "file": "neox/DYOfflineDownloadScreen.swift",
+  "line": 136,
+  "dangerous": false,
+  "also": [
+   "neox/DYOfflineDownloadScreen.swift:136"
+  ]
+ },
+ {
+  "id": "douyin.video.offlineIndicator",
+  "pattern": "^douyin\\.video\\.offlineIndicator$",
+  "dynamic": false,
+  "file": "neox/DYOfflinePlaybackIndicator.swift",
+  "line": 12,
+  "dangerous": false,
+  "also": [
+   "neox/DYOfflinePlaybackIndicator.swift:12"
+  ]
+ },
+ {
+  "id": "douyin.rateBadge",
+  "pattern": "^douyin\\.rateBadge$",
+  "dynamic": false,
+  "file": "neox/DYOfflinePlaybackIndicator.swift",
+  "line": 56,
+  "dangerous": false,
+  "also": [
+   "neox/DYOfflinePlaybackIndicator.swift:56"
+  ]
+ },
+ {
+  "id": "douyin.video.product",
+  "pattern": "^douyin\\.video\\.product$",
+  "dynamic": false,
+  "file": "neox/DYProductPill.swift",
+  "line": 50,
+  "dangerous": false,
+  "also": [
+   "neox/DYProductPill.swift:50"
+  ]
+ },
+ {
+  "id": "neox.recommend.topic.\\(id ?? ",
+  "pattern": "^neox\\.recommend\\.topic\\.\\\\\\(id\\ \\?\\?\\ $",
+  "dynamic": false,
+  "file": "neox/DYRecommendEngine.swift",
+  "line": 371,
+  "dangerous": false,
+  "also": [
+   "neox/DYRecommendEngine.swift:371"
+  ]
+ },
+ {
+  "id": "offline.library.close",
+  "pattern": "^offline\\.library\\.close$",
+  "dynamic": false,
+  "file": "neox/DYRecommendFeedHost.swift",
+  "line": 598,
+  "dangerous": false,
+  "also": [
+   "neox/DYRecommendFeedHost.swift:598"
+  ]
+ },
+ {
+  "id": "douyin.refreshCount",
+  "pattern": "^douyin\\.refreshCount$",
+  "dynamic": false,
+  "file": "neox/DYRecommendFeedHost.swift",
+  "line": 641,
+  "dangerous": false,
+  "also": [
+   "neox/DYRecommendFeedHost.swift:641"
+  ]
+ },
+ {
+  "id": "douyin.search.playbackProbe",
+  "pattern": "^douyin\\.search\\.playbackProbe$",
+  "dynamic": false,
+  "file": "neox/DYSearchPlaybackProbe.swift",
+  "line": 39,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchPlaybackProbe.swift:39"
+  ]
+ },
+ {
+  "id": "douyin.search.pane",
+  "pattern": "^douyin\\.search\\.pane$",
+  "dynamic": false,
+  "file": "neox/DYSearchPresentation.swift",
+  "line": 66,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchPresentation.swift:66"
+  ]
+ },
+ {
+  "id": "douyin.search.divider",
+  "pattern": "^douyin\\.search\\.divider$",
+  "dynamic": false,
+  "file": "neox/DYSearchPresentation.swift",
+  "line": 75,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchPresentation.swift:75"
+  ]
+ },
+ {
+  "id": "douyin.search.back",
+  "pattern": "^douyin\\.search\\.back$",
+  "dynamic": false,
+  "file": "neox/DYSearchPresentation.swift",
+  "line": 159,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchPresentation.swift:159"
+  ]
+ },
+ {
+  "id": "douyin.search.tab.\\(t.rawValue)",
+  "pattern": "^douyin\\.search\\.tab\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYSearchPresentation.swift",
+  "line": 442,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchPresentation.swift:442"
+  ]
+ },
+ {
+  "id": "douyin.search.chip.\\(title)",
+  "pattern": "^douyin\\.search\\.chip\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYSearchPresentation.swift",
+  "line": 472,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchPresentation.swift:472"
+  ]
+ },
+ {
+  "id": "douyin.search.user.\\(u.id)",
+  "pattern": "^douyin\\.search\\.user\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYSearchPresentation.swift",
+  "line": 540,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchPresentation.swift:540"
+  ]
+ },
+ {
+  "id": "douyin.search.live.\\(room.id)",
+  "pattern": "^douyin\\.search\\.live\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYSearchPresentation.swift",
+  "line": 564,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchPresentation.swift:564"
+  ]
+ },
+ {
+  "id": "douyin.search.field",
+  "pattern": "^douyin\\.search\\.field$",
+  "dynamic": false,
+  "file": "neox/DYSearchScreen.swift",
+  "line": 51,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchScreen.swift:51"
+  ]
+ },
+ {
+  "id": "douyin.search.clear",
+  "pattern": "^douyin\\.search\\.clear$",
+  "dynamic": false,
+  "file": "neox/DYSearchScreen.swift",
+  "line": 57,
+  "dangerous": true,
+  "also": [
+   "neox/DYSearchScreen.swift:57"
+  ]
+ },
+ {
+  "id": "douyin.search.submit",
+  "pattern": "^douyin\\.search\\.submit$",
+  "dynamic": false,
+  "file": "neox/DYSearchScreen.swift",
+  "line": 64,
+  "dangerous": true,
+  "also": [
+   "neox/DYSearchScreen.swift:64"
+  ]
+ },
+ {
+  "id": "douyin.search.general.user",
+  "pattern": "^douyin\\.search\\.general\\.user$",
+  "dynamic": false,
+  "file": "neox/DYSearchScreen.swift",
+  "line": 197,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchScreen.swift:197"
+  ]
+ },
+ {
+  "id": "douyin.search.hot.\\(item.pos ?? 0)",
+  "pattern": "^douyin\\.search\\.hot\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYSearchScreen.swift",
+  "line": 275,
+  "dangerous": false,
+  "also": [
+   "neox/DYSearchScreen.swift:275"
+  ]
+ },
+ {
+  "id": "settings.feature.center",
+  "pattern": "^settings\\.feature\\.center$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 54,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:54"
+  ]
+ },
+ {
+  "id": "settings.appearance",
+  "pattern": "^settings\\.appearance$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 65,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:65"
+  ]
+ },
+ {
+  "id": "settings.chrome",
+  "pattern": "^settings\\.chrome$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 74,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:74"
+  ]
+ },
+ {
+  "id": "settings.engine.center",
+  "pattern": "^settings\\.engine\\.center$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 88,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:88"
+  ]
+ },
+ {
+  "id": "settings.launch.muted",
+  "pattern": "^settings\\.launch\\.muted$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 94,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:94"
+  ]
+ },
+ {
+  "id": "settings.autoPip",
+  "pattern": "^settings\\.autoPip$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 98,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:98"
+  ]
+ },
+ {
+  "id": "settings.precache.next",
+  "pattern": "^settings\\.precache\\.next$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 105,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:105"
+  ]
+ },
+ {
+  "id": "douyin.landscape.only",
+  "pattern": "^douyin\\.landscape\\.only$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 123,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:123"
+  ]
+ },
+ {
+  "id": "settings.portrait.mix",
+  "pattern": "^settings\\.portrait\\.mix$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 127,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:127"
+  ]
+ },
+ {
+  "id": "settings.feed.live",
+  "pattern": "^settings\\.feed\\.live$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 131,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:131"
+  ]
+ },
+ {
+  "id": "settings.feed.ads",
+  "pattern": "^settings\\.feed\\.ads$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 135,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:135"
+  ]
+ },
+ {
+  "id": "settings.feed.product",
+  "pattern": "^settings\\.feed\\.product$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 139,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:139"
+  ]
+ },
+ {
+  "id": "settings.dm.notify",
+  "pattern": "^settings\\.dm\\.notify$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 146,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:146"
+  ]
+ },
+ {
+  "id": "settings.cache.offline",
+  "pattern": "^settings\\.cache\\.offline$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 156,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:156"
+  ]
+ },
+ {
+  "id": "settings.storage",
+  "pattern": "^settings\\.storage$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 169,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:169"
+  ]
+ },
+ {
+  "id": "settings.feedback",
+  "pattern": "^settings\\.feedback$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 176,
+  "dangerous": true,
+  "also": [
+   "neox/DYSettingsScreen.swift:176"
+  ]
+ },
+ {
+  "id": "settings.myFeedback",
+  "pattern": "^settings\\.myFeedback$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 188,
+  "dangerous": true,
+  "also": [
+   "neox/DYSettingsScreen.swift:188"
+  ]
+ },
+ {
+  "id": "douyin.about.entry",
+  "pattern": "^douyin\\.about\\.entry$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 199,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:199"
+  ]
+ },
+ {
+  "id": "settings.done",
+  "pattern": "^settings\\.done$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 211,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:211"
+  ]
+ },
+ {
+  "id": "douyin.about.version",
+  "pattern": "^douyin\\.about\\.version$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 279,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:279"
+  ]
+ },
+ {
+  "id": "douyin.about.notes",
+  "pattern": "^douyin\\.about\\.notes$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 288,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:288"
+  ]
+ },
+ {
+  "id": "douyin.about",
+  "pattern": "^douyin\\.about$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 293,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:293"
+  ]
+ },
+ {
+  "id": "douyin.settings",
+  "pattern": "^douyin\\.settings$",
+  "dynamic": false,
+  "file": "neox/DYSettingsScreen.swift",
+  "line": 316,
+  "dangerous": false,
+  "also": [
+   "neox/DYSettingsScreen.swift:316"
+  ]
+ },
+ {
+  "id": "storage.total",
+  "pattern": "^storage\\.total$",
+  "dynamic": false,
+  "file": "neox/DYStorageRing.swift",
+  "line": 52,
+  "dangerous": false,
+  "also": [
+   "neox/DYStorageRing.swift:52"
+  ]
+ },
+ {
+  "id": "storage.other.details",
+  "pattern": "^storage\\.other\\.details$",
+  "dynamic": false,
+  "file": "neox/DYStorageScreen.swift",
+  "line": 41,
+  "dangerous": false,
+  "also": [
+   "neox/DYStorageScreen.swift:41"
+  ]
+ },
+ {
+  "id": "storage.bytes.",
+  "pattern": "^storage\\.bytes\\.$",
+  "dynamic": false,
+  "file": "neox/DYStorageScreen.swift",
+  "line": 43,
+  "dangerous": false,
+  "also": [
+   "neox/DYStorageScreen.swift:43"
+  ]
+ },
+ {
+  "id": "storage.device-share",
+  "pattern": "^storage\\.device\\-share$",
+  "dynamic": false,
+  "file": "neox/DYStorageScreen.swift",
+  "line": 92,
+  "dangerous": false,
+  "also": [
+   "neox/DYStorageScreen.swift:92"
+  ]
+ },
+ {
+  "id": "storage.partial",
+  "pattern": "^storage\\.partial$",
+  "dynamic": false,
+  "file": "neox/DYStorageScreen.swift",
+  "line": 107,
+  "dangerous": false,
+  "also": [
+   "neox/DYStorageScreen.swift:107"
+  ]
+ },
+ {
+  "id": "storage.result",
+  "pattern": "^storage\\.result$",
+  "dynamic": false,
+  "file": "neox/DYStorageScreen.swift",
+  "line": 151,
+  "dangerous": false,
+  "also": [
+   "neox/DYStorageScreen.swift:151"
+  ]
+ },
+ {
+  "id": "storage.clear",
+  "pattern": "^storage\\.clear$",
+  "dynamic": false,
+  "file": "neox/DYStorageScreen.swift",
+  "line": 165,
+  "dangerous": true,
+  "also": [
+   "neox/DYStorageScreen.swift:165"
+  ]
+ },
+ {
+  "id": "douyin.stranger.row",
+  "pattern": "^douyin\\.stranger\\.row$",
+  "dynamic": false,
+  "file": "neox/DYStrangerListScreen.swift",
+  "line": 50,
+  "dangerous": false,
+  "also": [
+   "neox/DYStrangerListScreen.swift:50"
+  ]
+ },
+ {
+  "id": "douyin.conversation.streak",
+  "pattern": "^douyin\\.conversation\\.streak$",
+  "dynamic": false,
+  "file": "neox/DYStreakBadge.swift",
+  "line": 21,
+  "dangerous": false,
+  "also": [
+   "neox/DYStreakBadge.swift:21"
+  ]
+ },
+ {
+  "id": "douyin.touchpad.danmaku",
+  "pattern": "^douyin\\.touchpad\\.danmaku$",
+  "dynamic": false,
+  "file": "neox/DYTouchpad.swift",
+  "line": 89,
+  "dangerous": false,
+  "also": [
+   "neox/DYTouchpad.swift:89"
+  ]
+ },
+ {
+  "id": "douyin.touchpad.hint",
+  "pattern": "^douyin\\.touchpad\\.hint$",
+  "dynamic": false,
+  "file": "neox/DYTouchpad.swift",
+  "line": 100,
+  "dangerous": false,
+  "also": [
+   "neox/DYTouchpad.swift:100"
+  ]
+ },
+ {
+  "id": "douyin.touchpad",
+  "pattern": "^douyin\\.touchpad$",
+  "dynamic": false,
+  "file": "neox/DYTouchpad.swift",
+  "line": 106,
+  "dangerous": false,
+  "also": [
+   "neox/DYTouchpad.swift:106"
+  ]
+ },
+ {
+  "id": "douyin.touchpad.pad",
+  "pattern": "^douyin\\.touchpad\\.pad$",
+  "dynamic": false,
+  "file": "neox/DYTouchpad.swift",
+  "line": 166,
+  "dangerous": false,
+  "also": [
+   "neox/DYTouchpad.swift:166"
+  ]
+ },
+ {
+  "id": "douyin.touchpad.brackets",
+  "pattern": "^douyin\\.touchpad\\.brackets$",
+  "dynamic": false,
+  "file": "neox/DYTouchpad.swift",
+  "line": 214,
+  "dangerous": false,
+  "also": [
+   "neox/DYTouchpad.swift:214"
+  ]
+ },
+ {
+  "id": "douyin.upload.close",
+  "pattern": "^douyin\\.upload\\.close$",
+  "dynamic": false,
+  "file": "neox/DYUploadScreen.swift",
+  "line": 27,
+  "dangerous": true,
+  "also": [
+   "neox/DYUploadScreen.swift:27"
+  ]
+ },
+ {
+  "id": "douyin.upload.menu",
+  "pattern": "^douyin\\.upload\\.menu$",
+  "dynamic": false,
+  "file": "neox/DYUploadScreen.swift",
+  "line": 39,
+  "dangerous": true,
+  "also": [
+   "neox/DYUploadScreen.swift:39"
+  ]
+ },
+ {
+  "id": "douyin.channel.\\(t.accessibilitySlug)",
+  "pattern": "^douyin\\.channel\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYUpstreamFeedScreen.swift",
+  "line": 706,
+  "dangerous": false,
+  "also": [
+   "neox/DYUpstreamFeedScreen.swift:706"
+  ]
+ },
+ {
+  "id": "douyin.messages.top",
+  "pattern": "^douyin\\.messages\\.top$",
+  "dynamic": false,
+  "file": "neox/DYUpstreamFeedScreen.swift",
+  "line": 735,
+  "dangerous": false,
+  "also": [
+   "neox/DYUpstreamFeedScreen.swift:735"
+  ]
+ },
+ {
+  "id": "douyin.mine.top",
+  "pattern": "^douyin\\.mine\\.top$",
+  "dynamic": false,
+  "file": "neox/DYUpstreamFeedScreen.swift",
+  "line": 757,
+  "dangerous": false,
+  "also": [
+   "neox/DYUpstreamFeedScreen.swift:757"
+  ]
+ },
+ {
+  "id": "douyin.module.menu",
+  "pattern": "^douyin\\.module\\.menu$",
+  "dynamic": false,
+  "file": "neox/DYUpstreamFeedScreen.swift",
+  "line": 979,
+  "dangerous": false,
+  "also": [
+   "neox/DYUpstreamFeedScreen.swift:979"
+  ]
+ },
+ {
+  "id": "douyin.module.messages.badge",
+  "pattern": "^douyin\\.module\\.messages\\.badge$",
+  "dynamic": false,
+  "file": "neox/DYUpstreamFeedScreen.swift",
+  "line": 1001,
+  "dangerous": false,
+  "also": [
+   "neox/DYUpstreamFeedScreen.swift:1001"
+  ]
+ },
+ {
+  "id": "douyin.options.close",
+  "pattern": "^douyin\\.options\\.close$",
+  "dynamic": false,
+  "file": "neox/DYVideoOptionsPanel.swift",
+  "line": 32,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoOptionsPanel.swift:32"
+  ]
+ },
+ {
+  "id": "douyin.options.rate.\\(rate)",
+  "pattern": "^douyin\\.options\\.rate\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DYVideoOptionsPanel.swift",
+  "line": 81,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoOptionsPanel.swift:81"
+  ]
+ },
+ {
+  "id": "douyin.danmaku.open",
+  "pattern": "^douyin\\.danmaku\\.open$",
+  "dynamic": false,
+  "file": "neox/DYVideoOptionsPanel.swift",
+  "line": 94,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoOptionsPanel.swift:94",
+   "neox/DYVideoPages.swift:524"
+  ]
+ },
+ {
+  "id": "douyin.watchlater.add",
+  "pattern": "^douyin\\.watchlater\\.add$",
+  "dynamic": false,
+  "file": "neox/DYVideoOptionsPanel.swift",
+  "line": 104,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoOptionsPanel.swift:104",
+   "neox/DYVideoPages.swift:510"
+  ]
+ },
+ {
+  "id": "douyin.options.list",
+  "pattern": "^douyin\\.options\\.list$",
+  "dynamic": false,
+  "file": "neox/DYVideoOptionsPanel.swift",
+  "line": 121,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoOptionsPanel.swift:121"
+  ]
+ },
+ {
+  "id": "douyin.options.panel",
+  "pattern": "^douyin\\.options\\.panel$",
+  "dynamic": false,
+  "file": "neox/DYVideoOptionsPanel.swift",
+  "line": 128,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoOptionsPanel.swift:128"
+  ]
+ },
+ {
+  "id": "douyin.author",
+  "pattern": "^douyin\\.author$",
+  "dynamic": false,
+  "file": "neox/DYVideoPages.swift",
+  "line": 366,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoPages.swift:366",
+   "neox/DYVideoPages.swift:834"
+  ]
+ },
+ {
+  "id": "douyin.dislike",
+  "pattern": "^douyin\\.dislike$",
+  "dynamic": false,
+  "file": "neox/DYVideoPages.swift",
+  "line": 473,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoPages.swift:473"
+  ]
+ },
+ {
+  "id": "douyin.save",
+  "pattern": "^douyin\\.save$",
+  "dynamic": false,
+  "file": "neox/DYVideoPages.swift",
+  "line": 481,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoPages.swift:481"
+  ]
+ },
+ {
+  "id": "douyin.quick.speed",
+  "pattern": "^douyin\\.quick\\.speed$",
+  "dynamic": false,
+  "file": "neox/DYVideoPages.swift",
+  "line": 500,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoPages.swift:500"
+  ]
+ },
+ {
+  "id": "douyin.video.music",
+  "pattern": "^douyin\\.video\\.music$",
+  "dynamic": false,
+  "file": "neox/DYVideoPages.swift",
+  "line": 848,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoPages.swift:848"
+  ]
+ },
+ {
+  "id": "douyin.video.info",
+  "pattern": "^douyin\\.video\\.info$",
+  "dynamic": false,
+  "file": "neox/DYVideoPages.swift",
+  "line": 853,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoPages.swift:853"
+  ]
+ },
+ {
+  "id": "douyin.author.followBadge",
+  "pattern": "^douyin\\.author\\.followBadge$",
+  "dynamic": false,
+  "file": "neox/DYVideoPages.swift",
+  "line": 874,
+  "dangerous": false,
+  "also": [
+   "neox/DYVideoPages.swift:874"
+  ]
+ },
+ {
+  "id": "douyin.video.metadata",
+  "pattern": "^douyin\\.video\\.metadata$",
+  "dynamic": false,
+  "file": "neox/DYWorkMetadataText.swift",
+  "line": 22,
+  "dangerous": false,
+  "also": [
+   "neox/DYWorkMetadataText.swift:22"
+  ]
+ },
+ {
+  "id": "douyin.sheet.edgeSurface",
+  "pattern": "^douyin\\.sheet\\.edgeSurface$",
+  "dynamic": false,
+  "file": "neox/DouyinDuoLayout.swift",
+  "line": 711,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinDuoLayout.swift:711"
+  ]
+ },
+ {
+  "id": "douyin.list.commentPane",
+  "pattern": "^douyin\\.list\\.commentPane$",
+  "dynamic": false,
+  "file": "neox/DouyinDuoLayout.swift",
+  "line": 899,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinDuoLayout.swift:899"
+  ]
+ },
+ {
+  "id": "douyin.description",
+  "pattern": "^douyin\\.description$",
+  "dynamic": false,
+  "file": "neox/DouyinExpandableTitle.swift",
+  "line": 128,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinExpandableTitle.swift:128",
+   "neox/DouyinExpandableTitle.swift:310"
+  ]
+ },
+ {
+  "id": "douyin.description.close",
+  "pattern": "^douyin\\.description\\.close$",
+  "dynamic": false,
+  "file": "neox/DouyinExpandableTitle.swift",
+  "line": 179,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinExpandableTitle.swift:179"
+  ]
+ },
+ {
+  "id": "douyin.description.author",
+  "pattern": "^douyin\\.description\\.author$",
+  "dynamic": false,
+  "file": "neox/DouyinExpandableTitle.swift",
+  "line": 187,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinExpandableTitle.swift:187"
+  ]
+ },
+ {
+  "id": "douyin.description.follow",
+  "pattern": "^douyin\\.description\\.follow$",
+  "dynamic": false,
+  "file": "neox/DouyinExpandableTitle.swift",
+  "line": 205,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinExpandableTitle.swift:205"
+  ]
+ },
+ {
+  "id": "douyin.description.expanded",
+  "pattern": "^douyin\\.description\\.expanded$",
+  "dynamic": false,
+  "file": "neox/DouyinExpandableTitle.swift",
+  "line": 246,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinExpandableTitle.swift:246"
+  ]
+ },
+ {
+  "id": "douyin.description.toggle",
+  "pattern": "^douyin\\.description\\.toggle$",
+  "dynamic": false,
+  "file": "neox/DouyinExpandableTitle.swift",
+  "line": 324,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinExpandableTitle.swift:324"
+  ]
+ },
+ {
+  "id": "title.short",
+  "pattern": "^title\\.short$",
+  "dynamic": false,
+  "file": "neox/DouyinExpandableTitle.swift",
+  "line": 346,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinExpandableTitle.swift:346"
+  ]
+ },
+ {
+  "id": "title.long",
+  "pattern": "^title\\.long$",
+  "dynamic": false,
+  "file": "neox/DouyinExpandableTitle.swift",
+  "line": 348,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinExpandableTitle.swift:348"
+  ]
+ },
+ {
+  "id": "douyin.forward.panel",
+  "pattern": "^douyin\\.forward\\.panel$",
+  "dynamic": false,
+  "file": "neox/DouyinForwardPanel.swift",
+  "line": 75,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinForwardPanel.swift:75",
+   "neox/DouyinForwardPanel.swift:289"
+  ]
+ },
+ {
+  "id": "douyin.forward.contact.\\(contact.id)",
+  "pattern": "^douyin\\.forward\\.contact\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DouyinForwardPanel.swift",
+  "line": 142,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinForwardPanel.swift:142",
+   "neox/DouyinForwardPanel.swift:362"
+  ]
+ },
+ {
+  "id": "douyin.forward.more",
+  "pattern": "^douyin\\.forward\\.more$",
+  "dynamic": false,
+  "file": "neox/DouyinForwardPanel.swift",
+  "line": 164,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinForwardPanel.swift:164",
+   "neox/DouyinForwardPanel.swift:384"
+  ]
+ },
+ {
+  "id": "douyin.forward.action.\\(action.id)",
+  "pattern": "^douyin\\.forward\\.action\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DouyinForwardPanel.swift",
+  "line": 213,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinForwardPanel.swift:213",
+   "neox/DouyinForwardPanel.swift:432"
+  ]
+ },
+ {
+  "id": "douyin.forward.actions",
+  "pattern": "^douyin\\.forward\\.actions$",
+  "dynamic": false,
+  "file": "neox/DouyinForwardPanel.swift",
+  "line": 219,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinForwardPanel.swift:219"
+  ]
+ },
+ {
+  "id": "live.chat.\\(m.kind.rawValue)",
+  "pattern": "^live\\.chat\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/DouyinLiveChat.swift",
+  "line": 571,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinLiveChat.swift:571"
+  ]
+ },
+ {
+  "id": "live.chat.ticker",
+  "pattern": "^live\\.chat\\.ticker$",
+  "dynamic": false,
+  "file": "neox/DouyinLiveChat.swift",
+  "line": 579,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinLiveChat.swift:579"
+  ]
+ },
+ {
+  "id": "live.chat",
+  "pattern": "^live\\.chat$",
+  "dynamic": false,
+  "file": "neox/DouyinLiveChat.swift",
+  "line": 592,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinLiveChat.swift:592"
+  ]
+ },
+ {
+  "id": "douyin.relations.back",
+  "pattern": "^douyin\\.relations\\.back$",
+  "dynamic": false,
+  "file": "neox/DouyinRelations.swift",
+  "line": 180,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinRelations.swift:180"
+  ]
+ },
+ {
+  "id": "douyin.relations.row",
+  "pattern": "^douyin\\.relations\\.row$",
+  "dynamic": false,
+  "file": "neox/DouyinRelations.swift",
+  "line": 194,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinRelations.swift:194"
+  ]
+ },
+ {
+  "id": "douyin.relations.remove",
+  "pattern": "^douyin\\.relations\\.remove$",
+  "dynamic": false,
+  "file": "neox/DouyinRelations.swift",
+  "line": 198,
+  "dangerous": true,
+  "also": [
+   "neox/DouyinRelations.swift:198"
+  ]
+ },
+ {
+  "id": "douyin.web.back",
+  "pattern": "^douyin\\.web\\.back$",
+  "dynamic": false,
+  "file": "neox/DouyinWebView.swift",
+  "line": 112,
+  "dangerous": false,
+  "also": [
+   "neox/DouyinWebView.swift:112"
+  ]
+ },
+ {
+  "id": "fc.feedback.add",
+  "pattern": "^fc\\.feedback\\.add$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 422,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:422"
+  ]
+ },
+ {
+  "id": "fc.feedback.video",
+  "pattern": "^fc\\.feedback\\.video$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 470,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:470"
+  ]
+ },
+ {
+  "id": "fc.feedback.videoStatus",
+  "pattern": "^fc\\.feedback\\.videoStatus$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 496,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:496"
+  ]
+ },
+ {
+  "id": "fc.feedback.submit",
+  "pattern": "^fc\\.feedback\\.submit$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 538,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:538"
+  ]
+ },
+ {
+  "id": "fc.feedback.text",
+  "pattern": "^fc\\.feedback\\.text$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 720,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:720"
+  ]
+ },
+ {
+  "id": "fc.feedback.log",
+  "pattern": "^fc\\.feedback\\.log$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 745,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:745"
+  ]
+ },
+ {
+  "id": "fc.feedback.doneID",
+  "pattern": "^fc\\.feedback\\.doneID$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 761,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:761"
+  ]
+ },
+ {
+  "id": "fc.feedback.openMine",
+  "pattern": "^fc\\.feedback\\.openMine$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 770,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:770"
+  ]
+ },
+ {
+  "id": "fc.feedback.row.\\(r.id)",
+  "pattern": "^fc\\.feedback\\.row\\.[^\\s]+$",
+  "dynamic": true,
+  "file": "neox/FCFeedback.swift",
+  "line": 799,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:799"
+  ]
+ },
+ {
+  "id": "fc.feedback.stage",
+  "pattern": "^fc\\.feedback\\.stage$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 897,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:897"
+  ]
+ },
+ {
+  "id": "fc.feedback.reply",
+  "pattern": "^fc\\.feedback\\.reply$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 939,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:939"
+  ]
+ },
+ {
+  "id": "fc.feedback.supplement",
+  "pattern": "^fc\\.feedback\\.supplement$",
+  "dynamic": false,
+  "file": "neox/FCFeedback.swift",
+  "line": 952,
+  "dangerous": true,
+  "also": [
+   "neox/FCFeedback.swift:952"
+  ]
+ },
+ {
+  "id": "douyin.video.ambient",
+  "pattern": "^douyin\\.video\\.ambient$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 623,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:623"
+  ]
+ },
+ {
+  "id": "douyin.video.zoom",
+  "pattern": "^douyin\\.video\\.zoom$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 687,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:687"
+  ]
+ },
+ {
+  "id": "douyin.video.fitMode",
+  "pattern": "^douyin\\.video\\.fitMode$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 690,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:690"
+  ]
+ },
+ {
+  "id": "douyin.video.boostStarts",
+  "pattern": "^douyin\\.video\\.boostStarts$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 693,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:693"
+  ]
+ },
+ {
+  "id": "douyin.video.lift",
+  "pattern": "^douyin\\.video\\.lift$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 698,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:698"
+  ]
+ },
+ {
+  "id": "douyin.video.playback",
+  "pattern": "^douyin\\.video\\.playback$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 700,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:700"
+  ]
+ },
+ {
+  "id": "douyin.video.pipState",
+  "pattern": "^douyin\\.video\\.pipState$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 703,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:703"
+  ]
+ },
+ {
+  "id": "douyin.progress",
+  "pattern": "^douyin\\.progress$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 730,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:730"
+  ]
+ },
+ {
+  "id": "douyin.playbackSpeedHint",
+  "pattern": "^douyin\\.playbackSpeedHint$",
+  "dynamic": false,
+  "file": "neox/ShortVideoPlayer.swift",
+  "line": 1189,
+  "dangerous": false,
+  "also": [
+   "neox/ShortVideoPlayer.swift:1189"
+  ]
+ }
+]

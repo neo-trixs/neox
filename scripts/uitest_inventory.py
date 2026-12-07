@@ -40,7 +40,8 @@ def literals(text: str) -> str:
 
 def collect():
     rows = []
-    for path in sorted((ROOT / "neox").glob("*.swift")):
+    # 递归：neox/Features/*.swift 这类子目录也曾被漏掉（功能中心的 20 个行 id 全在里面）
+    for path in sorted((ROOT / "neox").rglob("*.swift")):
         for lineno, line in enumerate(path.read_text(errors="replace").split("\n"), 1):
             for match in IDENTIFIER.finditer(line):
                 raw = match.group(1)
