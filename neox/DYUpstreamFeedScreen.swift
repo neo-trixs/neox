@@ -257,6 +257,20 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             }
             #endif
             Task { myUser = try? await bridge.selfProfile() }
+            #if DEBUG
+            // UI 测试的「落页」开关必须抢在联网之前：
+            // DOUDUO_OPEN 原本只在下文那个 switch 里生效，而那个 switch 排在
+            // `await feed.loadMore(bridge)` 之后 —— 模拟器没有登录态时那次请求会拖很久，
+            // 测试 25 秒内根本等不到页签切过去（CI 实测：页签值一直是空）。
+            if let open = ProcessInfo.processInfo.environment["DOUDUO_OPEN"] {
+                switch open {
+                case "mango": tab = .mango
+                case "follow": tab = .follow
+                case "mine": showMine = true
+                default: break
+                }
+            }
+            #endif
             if tab == .live { return }   // 起手就是直播页（调试）时别把推荐流的播放器都拉起来
             if DYOfflineDownloads.shared.isOffline {
                 await updateOfflineFeed(true)
