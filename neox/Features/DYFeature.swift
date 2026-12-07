@@ -124,7 +124,7 @@ struct DYFeatureRow: View {
             } else {
                 Toggle("", isOn: $on).labelsHidden().tint(Color(uiColor: .systemGreen))
                     .accessibilityIdentifier("feature.\(feature.id)")
-                    .onChange(of: on) { _, value in
+                    .ddOnChange(of: on) { _, value in
                         if let key = feature.key { UserDefaults.standard.set(value, forKey: key) }
                         feature.onChange?()
                         DYLiveModel.log("DDFEATURE \(feature.id)=\(value)")
