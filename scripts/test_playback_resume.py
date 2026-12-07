@@ -2,7 +2,10 @@
 """Compile the resume policy; no device or account interaction."""
 import pathlib, re, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
-source = (root / 'neox/ShortVideoPlayer.swift').read_text()
+# DYResumePolicy 已搬到 SwiftPM 包 Packages/NeoxCore（核心策略从 App 层下沉），
+# 判据必须跟着搬，否则它读的是「策略还在 App 里」那个已经不存在的世界。
+policy = (root / 'Packages/NeoxCore/Sources/NeoxCore/DYPlaybackPolicy.swift').read_text()
+source = policy + '\n' + (root / 'neox/ShortVideoPlayer.swift').read_text()
 m = re.search(r'enum DYResumePolicy \{.*?\n\}', source, re.S)
 assert m, 'RED: resume policy is missing'
 assert 'DYResumePolicy.shouldResumeAfterBackground(userPaused: userPaused)' in source, \

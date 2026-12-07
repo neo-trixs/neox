@@ -10,7 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "neox/DYAccountSnapshot.swift"
+# 快照模型搬到了 neox/Models/（不递归的 glob 当年就是在这里漏的）
+SOURCE = ROOT / "neox/Models/DYAccountSnapshot.swift"
 STORE = ROOT / "neox/DYAccounts.swift"
 
 

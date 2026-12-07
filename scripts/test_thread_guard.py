@@ -9,7 +9,16 @@ PROBE = (ROOT / "neox/DYSwipeProbe.swift").read_text()
 FEED = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
 
 # 1) 所有 VLC 播放器只从 makePlayer 建，且共用一个 libVLC 实例
-src = "\n".join(l for p in (ROOT / "neox").glob("*.swift") for l in p.read_text().splitlines() if not l.strip().startswith("//"))
+# 递归扫描（原来 glob 不递归，子目录的播放器根本看不见）；
+# 排除 VLCStubMac.swift：它是 Mac 上 `#if !canImport(VLCKitSPM)` 的惰性替身，
+# 故意不建 libVLC（那个 `VLCMediaPlayer()` 是空壳，不是真播放器）。
+src = "\n".join(
+    line
+    for path in (ROOT / "neox").rglob("*.swift")
+    if path.name != "VLCStubMac.swift"
+    for line in path.read_text().splitlines()
+    if not line.strip().startswith("//")
+)
 assert len(re.findall(r"VLCMediaPlayer\(options:", src)) == 0, "不许再用 VLCMediaPlayer(options:)（每个都带一套 libVLC）"
 assert src.count("VLCMediaPlayer(") == src.count("VLCMediaPlayer(library: VLCPlayerCensus.library("), "VLC 播放器必须走共享实例"
 assert "if let shared { return shared }" in VLC
