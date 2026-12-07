@@ -36,6 +36,10 @@ struct DYFeature: Identifiable {
 
     let id: String
     let group: Group
+    /// 常用：功能中心顶部单独一区（不用翻组就能碰到的 6 个）。
+    /// ⚠ 声明在 title 之前：合成 memberwise init 按声明顺序收参数，
+    /// 调用处写 `id:group:pinned:title:` 才合得上（CI 报过 “argument 'title' must precede 'pinned'”）。
+    var pinned = false
     let title: String
     var subtitle: String? = nil
     /// UserDefaults 键；`planned` 的可以留空
@@ -43,8 +47,6 @@ struct DYFeature: Identifiable {
     var `default` = true
     /// 还没接线：面板上灰掉并显示原因
     var planned: String? = nil
-    /// 常用：功能中心顶部单独一区（不用翻组就能碰到的 6 个）
-    var pinned = false
     /// 开关一变就要通知的人（例如清缓存）
     var onChange: (() -> Void)? = nil
 }
