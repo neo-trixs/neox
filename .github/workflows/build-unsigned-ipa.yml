@@ -19,6 +19,16 @@ on:
         default: 'Release'
         type: choice
         options: [Release, Debug]
+      sweep:
+        description: '同时跑交互扫描（每个屏幕把所有可点元素点一遍 + 出覆盖率）'
+        required: true
+        default: false
+        type: boolean
+      sweep_max:
+        description: '每个屏幕最多点多少个元素'
+        required: false
+        default: '30'
+        type: string
   push:
     branches: [main, ios16-port]
 
@@ -443,4 +453,120 @@ jobs:
             xcodebuild-tests-build.log
             test-ledger.txt
             build/TestResults.xcresult
+          if-no-files-found: ignore
+
+  ui-sweep:
+    # 交互扫描：把每个屏幕「当前可点的东西」逐个点一遍，只判「点完 App 还在不在」，
+    # 并打出 SWEEP_TAP 行；再与全量标识符清单对比算覆盖率（scripts/uitest_inventory.py）。
+    # 手动触发（sweep=true）：它不是回归门，是一次「摸底」——先知道哪些交互点不动/会崩。
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.sweep == 'true'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 取 VLCKit
+        uses: actions/cache@v4
+        id: vlckit-cache
+        with:
+          path: Vendor/VLCKit/VLCKit-all.xcframework
+          key: vlckit-3.6.0
+
+      - name: 下载 VLCKit
+        if: steps.vlckit-cache.outputs.cache-hit != 'true'
+        run: ./scripts/fetch-vlckit.sh
+
+      - name: 安装 xcbeautify
+        run: which xcbeautify || brew install xcbeautify
+
+      - name: 生成 Xcode 工程
+        timeout-minutes: 3
+        run: xcodegen generate
+
+      - name: 选模拟器 + 算 dyld fallback + boot
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          set -x
+          python3 scripts/sim_runtime_choice.py > sim_choice.env
+          cat sim_choice.env
+          grep -E '^(UDID|DYLD_FALLBACK_SWIFT)=' sim_choice.env >> "$GITHUB_ENV"
+          . ./sim_choice.env
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b || true
+
+      - name: 预编译扫描靶
+        if: env.UDID != ''
+        timeout-minutes: 25
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project neox.xcodeproj -scheme neox -sdk iphonesimulator \
+            -destination "id=$UDID" -derivedDataPath build-sweep \
+            -only-testing:neoxUITests/DYInteractionSweepTests \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee sweep-build.log | xcbeautify --renderer github-actions
+        env:
+          UDID: ${{ env.UDID }}
+
+      - name: 注入 dyld fallback + 扫描参数（xcodebuild 传不进测试进程 env，只能写进 .xctestrun）
+        if: env.UDID != ''
+        run: |
+          set -x
+          XCTRUN="$(ls build-sweep/Build/Products/*.xctestrun | head -1)"
+          test -n "$XCTRUN" || { echo "❌ 扫描靶没编出 .xctestrun"; exit 1; }
+          python3 scripts/patch_xctestrun_env.py "$XCTRUN" \
+            "DYLD_FALLBACK_LIBRARY_PATH=${DYLD_FALLBACK_SWIFT}" \
+            "SWEEP_MAX=${{ github.event.inputs.sweep_max || '30' }}" \
+            "SWEEP_SHARDS=1" "SWEEP_SHARD=0"
+
+      - name: 跑交互扫描
+        if: env.UDID != ''
+        timeout-minutes: 40
+        # continue-on-error：单点失败/超时不许让整轮扫描白跑，结论看覆盖率那一步
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project neox.xcodeproj -scheme neox -sdk iphonesimulator \
+            -destination "id=$UDID" -derivedDataPath build-sweep \
+            -only-testing:neoxUITests/DYInteractionSweepTests \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 600 \
+            -maximum-test-execution-time-allowance 900 \
+            -resultBundlePath build/SweepResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee sweep.log | xcbeautify --renderer github-actions
+        env:
+          UDID: ${{ env.UDID }}
+
+      - name: 覆盖率对账（清单 vs 真点过的）
+        if: always()
+        run: |
+          grep -a '^SWEEP_' sweep.log > sweep-taps.txt || true
+          echo "===== 扫描清单 ====="
+          grep -aE '^SWEEP_(SCREEN|DONE)' sweep-taps.txt || echo '(没有 SWEEP_SCREEN 行 —— 扫描没跑起来)'
+          echo "===== 总交互数 ====="
+          grep -ac '^SWEEP_TAP' sweep-taps.txt || true
+          echo "===== 覆盖率 ====="
+          python3 scripts/uitest_inventory.py --coverage sweep-taps.txt | tee sweep-coverage.txt || true
+          python3 scripts/uitest_inventory.py --md docs/uitest-inventory.md >/dev/null
+          python3 scripts/uitest_inventory.py --write uitest-inventory.tsv >/dev/null
+
+      - name: 上传扫描结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neox-ui-sweep
+          path: |
+            sweep-taps.txt
+            sweep-coverage.txt
+            sweep.log
+            uitest-inventory.tsv
+            docs/uitest-inventory.md
+            build/SweepResults.xcresult
           if-no-files-found: ignore
