@@ -74,7 +74,9 @@ final class DYBlankScreenTests: XCTestCase {
 
         let mangoTab = app.buttons["douyin.channel.mango"]
         XCTAssertTrue(mangoTab.waitForExistence(timeout: 30), app.debugDescription)
-        mangoTab.tap()
+        // 顶栏页签压在视频层之上，XCUITest 的 AX「滚动到可见」在这层会报
+        // kAXErrorCannotComplete（CI 实测 2026-12-07）；改按坐标点。
+        mangoTab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
 
         let refresh = app.buttons["mango.refresh"]
         XCTAssertTrue(refresh.waitForExistence(timeout: 20), "瓜果页没有刷新按钮\n" + app.debugDescription)
