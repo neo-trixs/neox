@@ -11,10 +11,10 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-FEED = (ROOT / "neox/DouyinFeedView.swift").read_text()
+FEED = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
 UPSTREAM_ROOT = FEED[FEED.index("struct DYUpstreamFeedScreen:"):FEED.index("enum DDChromeMode:")]
 UPSTREAM_PAGE = FEED[FEED.index("struct DYUpstreamVideoPage:"):FEED.index("struct DYClassicVideoPage:")]
-EXTRAS = (ROOT / "neox/DouyinExtras.swift").read_text()
+EXTRAS = (ROOT / "neox/DouyinExtrasBridge.swift").read_text()
 
 
 def block(source, marker):
@@ -69,7 +69,7 @@ class MenuPolicyTests(unittest.TestCase):
         self.assertNotIn("发现更多", after_live)
         self.assertIn("publishQueuedLiveModule()", menu)
         self.assertNotIn("NotificationCenter", menu)
-        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DYLiveFeed.swift").read_text()
         preview = room.split("if !model.entered", 1)[1].split("if placement.role", 1)[0]
         self.assertIn("previewChrome(in: geo, pane: shown.interaction)", preview)
         self.assertNotIn("DYRailReservedNudge", preview)

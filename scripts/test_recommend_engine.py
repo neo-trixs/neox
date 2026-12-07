@@ -17,7 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = (ROOT / "neox" / "DYRecommendEngine.swift").read_text(encoding="utf-8")
 MANGO = (ROOT / "neox" / "DYMangoTab.swift").read_text(encoding="utf-8")
 HOST = (ROOT / "neox" / "DYRecommendFeedHost.swift").read_text(encoding="utf-8")
-SEARCH = (ROOT / "neox" / "DouyinExtras.swift").read_text(encoding="utf-8")
+SEARCH = (ROOT / "neox" / "DouyinExtrasBridge.swift").read_text(encoding="utf-8")
 
 # ---- 1. 权重阶梯：从源码里读出来，避免门和实现各说一套
 def constant(name):

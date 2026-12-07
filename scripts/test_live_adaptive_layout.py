@@ -424,7 +424,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertIn("DYLiveAdaptiveLayout passed", completed.stdout)
 
     def test_live_feed_keeps_one_surface(self):
-        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DYLiveFeed.swift").read_text()
         feed = room.split("struct DYLiveFeed: View", 1)[1].split("private struct DYLiveRoomPage", 1)[0]
         # 只有一个画面挂载点；挂的是当前这一路自己的视图（换到预加载的下一间时整块搬进来）
         self.assertEqual(feed.count("DYLiveVideoHost("), 1)
@@ -475,7 +475,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertNotIn("mediaPlayer.play()", time_changed)
         self.assertIn("publishAcceptedVideoSize(epoch: epoch)", playing)
         self.assertIn("publishAcceptedVideoSize(epoch: epoch)", added)
-        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DYLiveFeed.swift").read_text()
         layout = room.split("private func resolvedLayout", 1)[1].split("private func layoutTogglePlacement", 1)[0]
         self.assertIn("presentationSize(ready: model.ready, videoSize: model.playbackVideoSize)", layout)
         self.assertNotIn("model.vlc.videoSize", layout)
@@ -487,7 +487,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertIn("onVideoSize?(next)", bridge)
 
     def test_toggle_placement_and_override(self):
-        room = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
+        room = (ROOT / "neox/DYLiveFeed.swift").read_text()
         start = "// MARK: - live-layout-toggle\n"
         end = "// MARK: - live-layout-toggle-end\n"
         if start not in room or end not in room:
@@ -525,7 +525,7 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertIn("shown.layout == .layoutA", anchor)
         self.assertIn(".named(\"douduo.feed\")", anchor)
         self.assertIn("offsetBy(dx: origin.x, dy: origin.y)", anchor)
-        screen = (ROOT / "neox/DouyinFeedView.swift").read_text()
+        screen = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
         button = screen.split("private var layoutAModuleButton", 1)[1].split("private var moduleCircleLabel", 1)[0]
         self.assertIn("layoutAModuleFrame", button)
         self.assertIn("place.midX - feedHost.minX", button)

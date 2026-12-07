@@ -145,7 +145,7 @@ class PeopleCacheTests(unittest.TestCase):
         self.assertTrue(source.exists(), 'DYPeopleCache production module is missing')
         contact = declaration(ROOT / 'neox/DouyinForwardPanel.swift', 'struct DYForwardContact:')
         contact = contact.replace('Decodable', 'Codable')
-        friend = declaration(ROOT / 'neox/DouyinExtras.swift', 'struct DYFriend:')
+        friend = declaration(ROOT / 'neox/DouyinExtrasBridge.swift', 'struct DYFriend:')
         scratch = Path(os.environ.get('TMPDIR', str(Path.home() / '.cache'))) / 'douduo-people-tests'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as temporary:

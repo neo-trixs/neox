@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""把所有 `scripts/test_*.py` 判据一次跑完（并行），并对照隔离台账。
+
+为什么需要它：这个仓库有 80+ 个判据脚本，CI 只点名跑了 10 个 —— 其余 70 多个
+**从来没有被执行过**，其中 48 个已经烂在旧文件名上（`DouyinMessages.swift` 之类
+早就改名成 `DYMessagesScreen.swift`），没人发现。判据不执行 = 假防线。
+
+三条规矩（脚本会强制）：
+  1. 每个 `test_*.py` 都会被自动发现并执行 —— 新增判据不需要再改 CI。
+  2. 跑不过的必须进 `config/gates-quarantine.json`，写清原因和负责人，**而且只准减不准增**
+     （budget 只能在台账里下调）。
+  3. 台账里的判据一旦转绿，必须立刻从台账删掉，否则下一次它又红了你不会知道。
+
+用法：
+    python3 scripts/run_gates.py                # 全跑，结果表 + 退出码
+    python3 scripts/run_gates.py --strict       # 隔离项也算失败（烧台账时用）
+    python3 scripts/run_gates.py --json out.json
+    python3 scripts/run_gates.py --only device  # 只跑名字含 device 的
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+QUARANTINE = ROOT / "config/gates-quarantine.json"
+SELF = Path(__file__).name
+TIMEOUT = float(os.environ.get("GATE_TIMEOUT", "180"))
+
+
+def discover(only: str | None) -> list[Path]:
+    gates = sorted(p for p in SCRIPTS.glob("test_*.py") if p.name != SELF)
+    if only:
+        gates = [p for p in gates if only in p.name]
+    return gates
+
+
+def run_one(gate: Path) -> dict:
+    started = time.time()
+    try:
+        finished = subprocess.run([sys.executable, str(gate)], capture_output=True,
+                                  text=True, timeout=TIMEOUT, cwd=ROOT)
+        ok = finished.returncode == 0
+        output = (finished.stdout + finished.stderr).strip()
+    except subprocess.TimeoutExpired:
+        ok, output = False, f"超时（>{TIMEOUT:.0f}s）"
+    lines = [line for line in output.splitlines() if line.strip()]
+    return {
+        "gate": gate.name,
+        "ok": ok,
+        "seconds": round(time.time() - started, 2),
+        "last": lines[-1][:200] if lines else "",
+    }
+
+
+def load_quarantine() -> dict:
+    if not QUARANTINE.exists():
+        return {"budget": 0, "items": {}}
+    return json.loads(QUARANTINE.read_text())
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="并行跑全部静态判据")
+    parser.add_argument("--strict", action="store_true", help="隔离项也算失败")
+    parser.add_argument("--json", help="把结果写成 JSON")
+    parser.add_argument("--only", help="只跑文件名含该词的判据")
+    parser.add_argument("--jobs", type=int, default=min(8, (os.cpu_count() or 4)))
+    args = parser.parse_args(argv)
+
+    gates = discover(args.only)
+    if not gates:
+        print("没有匹配的判据")
+        return 2
+
+    started = time.time()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        results = list(pool.map(run_one, gates))
+    results.sort(key=lambda r: (r["ok"], r["gate"]))
+
+    ledger = load_quarantine()
+    quarantined = set(ledger.get("items", {}))
+    budget = int(ledger.get("budget", len(quarantined)))
+
+    green = [r for r in results if r["ok"]]
+    red = [r for r in results if not r["ok"]]
+    known_red = [r for r in red if r["gate"] in quarantined]
+    surprise_red = [r for r in red if r["gate"] not in quarantined]
+    healed = [r for r in green if r["gate"] in quarantined]
+
+    print(f"判据 {len(results)} 个：绿 {len(green)}，红 {len(red)}"
+          f"（台账内 {len(known_red)}，台账外 {len(surprise_red)}）；"
+          f"{time.time() - started:.1f}s，{args.jobs} 并发")
+
+    if healed:
+        print("\n已转绿但还在台账里（立刻从 config/gates-quarantine.json 删掉）：")
+        for item in healed:
+            print(f"  ✓ {item['gate']}")
+    if surprise_red:
+        print("\n台账外的红（新问题，必须修或显式登记）：")
+        for item in surprise_red:
+            print(f"  ✗ {item['gate']}: {item['last']}")
+    if known_red:
+        print("\n台账内（待烧）：")
+        for item in known_red:
+            print(f"  · {item['gate']}: {item['last']}")
+
+    if len(quarantined) > budget:
+        print(f"\n✗ 隔离项 {len(quarantined)} 个超过预算 {budget} —— 只准减不准增")
+        surprise_red = surprise_red + [{"gate": "budget", "last": "台账膨胀"}]
+
+    failed = bool(surprise_red) or bool(healed) or (args.strict and red)
+
+    if args.json:
+        Path(args.json).write_text(json.dumps({
+            "total": len(results), "green": len(green), "red": len(red),
+            "quarantined": sorted(quarantined), "results": results,
+            "seconds": round(time.time() - started, 2),
+        }, ensure_ascii=False, indent=1))
+        print(f"\n结果已写入 {args.json}")
+
+    print("\n结论：" + ("通过" if not failed else "不通过"))
+    return 0 if not failed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

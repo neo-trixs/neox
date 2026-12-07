@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "neox/DouyinLiveAmbientBackground.swift"
 LAYOUT = ROOT / "neox/DouyinLiveAdaptiveLayout.swift"
-ROOM = ROOT / "neox/DouyinLiveRoom.swift"
+ROOM = ROOT / "neox/DYLiveFeed.swift"
 
 HARNESS = r'''
 var failures: [String] = []

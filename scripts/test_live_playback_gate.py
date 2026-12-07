@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
+SOURCE = (ROOT / "neox/DYLiveFeed.swift").read_text()
 START = "// MARK: - live-playback-gate\n"
 END = "// MARK: - live-playback-gate-end\n"
 
@@ -276,7 +276,7 @@ class LivePlaybackGateTests(unittest.TestCase):
         background_pause = player.split("func pauseForBackground()", 1)[1].split("func resumeAfterBackground()", 1)[0]
         self.assertIn(".pause()", background_pause)
         self.assertNotIn("setActive(false", background_pause)
-        messages = (ROOT / "neox/DouyinMessages.swift").read_text()
+        messages = (ROOT / "neox/DYMessagesScreen.swift").read_text()
         # Classic native sharing keeps playing; upstream native and web covers pause.
         native_share = messages.split("struct DYForwardPresentation:", 1)[1].split("struct DYForwardMenu:", 1)[0]
         self.assertNotIn("pauseAll", native_share)

@@ -4,8 +4,8 @@ No simulator, account requests, or real writes. UI wiring guards supplement beha
 """
 import os, pathlib, re, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
-extras = (root/'neox/DouyinExtras.swift').read_text()
-feed = (root/'neox/DouyinFeedView.swift').read_text()
+extras = (root/'neox/DouyinExtrasBridge.swift').read_text()
+feed = (root/'neox/DYUpstreamFeedScreen.swift').read_text()
 relogin = (root/'neox/DYRelogin.swift').read_text()
 def section(s, begin, end):
     return s[s.index(begin):s.index(end, s.index(begin))]
@@ -14,7 +14,7 @@ methods = section(extras, '    func publishComment(', '    /// 删除评论')
 recovery = section(relogin, '@MainActor\nenum DYRelogin', '\nstruct DYReloginSheet')
 verify_method = section(relogin, '    @MainActor private func verify()', '\n}\n\nextension View').replace('private func verify', 'func verify')
 send_method = section(feed, '    /// 点发送：先把评论放进列表', '    @ViewBuilder\n    private func row(').replace('private func ', 'func ')
-messages = (root/'neox/DouyinMessages.swift').read_text()
+messages = (root/'neox/DYMessagesScreen.swift').read_text()
 reply_method = section(messages, '    private func sendReply() async {', '    private func showToast(').replace('private func sendReply()', 'func sendReply()')
 # View structs permit implicit self; the harness stores their @State equivalents in a class.
 send_method = send_method.replace('DYRelogin.start { showRelogin = true }', 'DYRelogin.start { [self] in showRelogin = true }')
@@ -217,7 +217,7 @@ with tempfile.TemporaryDirectory(prefix='comment-recovery-', dir=os.environ['TMP
     result = subprocess.run([str(p/'tests')])
     if result.returncode: raise SystemExit(result.returncode)
 # Supplemental UI wiring: only the confirmed-success path may clear composer state.
-for filename, marker, end, draft in [('DouyinFeedView.swift','} catch is DYLoginExpired','private func replaceLocal','draft'),('DouyinMessages.swift','} catch is DYLoginExpired','private func showToast','replyDraft')]:
+for filename, marker, end, draft in [('DYUpstreamFeedScreen.swift','} catch is DYLoginExpired','private func replaceLocal','draft'),('DYMessagesScreen.swift','} catch is DYLoginExpired','private func showToast','replyDraft')]:
     s=(root/'neox'/filename).read_text(); block=section(s,marker,end)
     assert not re.search(r'\b'+draft+r'\s*=',block), 'recovery must preserve draft'
     assert 'clearCommentImage()' not in block and 'closeReply()' not in block

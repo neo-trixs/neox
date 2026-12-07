@@ -93,7 +93,7 @@ print("PASS net policy: wifi/cellular saver x network")
         cache = CACHE
         self.assertIn("let whole = DYNetPolicy.current.whole", cache)
         self.assertIn("let follow = Array(rest.prefix(whole))", cache)
-        self.assertIn("DYNetPolicy.current.preload", (ROOT / "neox/DouyinFeedView.swift").read_text())
+        self.assertIn("DYNetPolicy.current.preload", (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text())
 
     def test_telemetry_is_release(self):
         tel = (ROOT / "neox/DYPlaybackTelemetry.swift").read_text()

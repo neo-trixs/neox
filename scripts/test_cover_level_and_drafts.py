@@ -3,7 +3,7 @@
 import os, pathlib, re, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
 player = (root/'neox/ShortVideoPlayer.swift').read_text()
-live = (root/'neox/DouyinLiveRoom.swift').read_text()
+live = (root/'neox/DYLiveFeed.swift').read_text()
 pending = (root/'neox/DYCommentPending.swift').read_text().replace('import Foundation', '')
 playback = player[player.index('enum DDPlaybackPauseReason'):player.index('/// 抖音视频 CDN')]
 m = re.search(r'    static func apply\(appIsActive: Bool, command: DYLiveSceneCommand\) -> Bool \{.*?\n    \}\n', live, re.S)
@@ -11,7 +11,7 @@ assert m, 'live gate apply() not found'
 apply = m[0]
 assert 'coverLevel: coverLevel' in player, 'PlayerPage must register with its cover level'
 assert 'DDPlayback.shared.isUncovered(level: coverLevel)' in player, 'foreground resume must honour cover level'
-assert '.environment(\\.ddCoverLevel' in (root/'neox/DouyinExtras.swift').read_text(), 'DYListPlayer must publish its level'
+assert '.environment(\\.ddCoverLevel' in (root/'neox/DouyinExtrasBridge.swift').read_text(), 'DYListPlayer must publish its level'
 swift = r'''
 import Foundation
 enum UIApplication { enum State { case active, background }; static let shared = Fake(); final class Fake { var applicationState = State.active } }

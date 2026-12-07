@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "neox/FollowLiveLogic.swift"
+SOURCE = ROOT / "neox/FollowLiveLogicMain.swift"
 
 
 class FollowLiveLogicTests(unittest.TestCase):

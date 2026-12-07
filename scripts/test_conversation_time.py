@@ -3,7 +3,7 @@
 from pathlib import Path
 import os, subprocess
 root = Path(__file__).resolve().parents[1]
-s = (root/'neox/DouyinMessages.swift').read_text()
+s = (root/'neox/DYMessagesScreen.swift').read_text()
 a=s.index('extension DYConversationRow {'); b=s.index('\nenum DYNoticeGroup:',a)
 code='import Foundation\nstruct DYConversationStreak: Codable, Equatable {}\n'+s[s.index('struct DYConversationRow:'):b]+r'''
 let cal = Calendar.current

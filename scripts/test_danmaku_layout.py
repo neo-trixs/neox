@@ -16,7 +16,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "neox" / "DouyinExtras.swift"
+SOURCE = ROOT / "neox" / "DouyinExtrasBridge.swift"
 START = "// MARK: - 弹幕调度策略"
 END = "// MARK: - 弹幕层（视频）"
 

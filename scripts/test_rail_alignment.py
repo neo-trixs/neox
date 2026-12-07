@@ -12,7 +12,7 @@ capture = json.loads((root/'scripts/fixtures/rail-alignment-build84.json').read_
 scale = capture['railWidthPixels'] / capture['railWidthPoints']
 corrected = capture['railCenterX'] - optical * scale
 assert abs(corrected-capture['signalCenterX']) <= 1, f'RED: measured build84 residual {corrected-capture["signalCenterX"]:.2f}px'
-feed = (root/'neox/DouyinFeedView.swift').read_text()
+feed = (root/'neox/DYUpstreamFeedScreen.swift').read_text()
 assert 'opticalLeadingInset: theme.media.expandedRailOpticalInset' in feed
 for key, old in [('actionItemSpacing', 6), ('actionGroupSpacing', 10)]:
     value = re.search(r'let '+key+r': CGFloat = ([0-9.]+)', theme)

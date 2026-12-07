@@ -3,7 +3,7 @@
 import re, sys, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 s = (R / "DYSettingsScreen.swift").read_text()
-feed = (R / "DouyinFeedView.swift").read_text()
+feed = (R / "DYUpstreamFeedScreen.swift").read_text()
 fails = []
 def check(ok, msg):
     print(("PASS " if ok else "FAIL ") + msg)

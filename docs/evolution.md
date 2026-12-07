@@ -1,0 +1,99 @@
+# 核心进化机制（上帝视角的那一份）
+
+这份文档只回答一个问题：**这个仓库怎么保证「装到手机上不翻车」这件事不再靠运气。**
+不是流程口号，每一条都对应仓库里一个会跑的东西。
+
+## 0. 一次事故的复盘，定了后面全部设计
+
+白屏事故：12 处 `#if NEOX_DUO_APIS` 把整个 `body` 包住、没有 `#else`，宏默认关着 ⇒
+编译成 `EmptyView`。**编译通过、测试全绿、装上全黑。**
+
+三条结论，逐条变成了机制：
+
+| 结论 | 机制 |
+| --- | --- |
+| 「能编译」不代表「有画面」：`EmptyView` 是合法 SwiftUI | **L2 离屏渲染反证**：`scripts/test_duo_api_fallback_render.swift` 用真 `ImageRenderer` 数像素，缺 `#else` = 0 像素 |
+| 静态判据只能管「文本形状」，管不住运行结果 | **验证阶梯**（下面第 1 节）：每层不依赖下一层，但上层没跑不许说 done |
+| 模拟器 XCUITest 点不到某些控件（`kAXErrorCannotComplete`），覆盖假象 | **L3 真机驱动**：`scripts/device_drive.py` 按 a11y id 在真机上点 |
+
+## 1. 验证阶梯：四层，各自独立可跑
+
+| 层 | 是什么 | 工具 | 需要什么 |
+| --- | --- | --- | --- |
+| **L0 静态** | 源码形状/契约（键真接线、参数顺序、媒体源可放） | `scripts/test_*.py`（87 个） | python |
+| **L1 纯逻辑** | 不碰 UI 的逻辑，`swift test`，带覆盖率门槛 | `neoxCoreTests/` | swift |
+| **L2 离屏渲染** | 真 SwiftUI 渲出像素，`ImageRenderer` 数非透明像素 | `scripts/test_duo_api_fallback_render.swift` | macOS + SwiftUI |
+| **L3 真机** | 装上真机，按 a11y id 点、等、截图、读日志 | `scripts/device_drive.py` + iphone-control | 一台手机 |
+
+**规矩**：说「做完了」之前，得说清跑到第几层。只跑到 L0 就说「验证过」= 撒谎。
+CI 里 L0/L1/L2 全跑；L3 在开发者本机跑（GitHub runner 上没有真机，所以 CI 只跑
+用假 MCP 服务端验驱动逻辑的 `scripts/test_device_drive.py`）。
+
+## 2. 教训 → 判据：一条经验必须变成一个会红的脚本
+
+任何一次事故/返工，交付物里必须包含一个**能红的判据**，否则这次教训不算吸收。
+
+当前的关键几条：
+
+| 教训 | 判据 |
+| --- | --- |
+| `#if` 包住 body 没 `#else` ⇒ 白屏 | `test_duo_api_fallbacks.py`（静态）+ `test_duo_api_fallback_render.swift`（像素） |
+| 特性表的键写成常量就没人接线 | `test_feature_catalog.py` |
+| 参数顺序写反只有 CI 编到才报 | 同上（按 struct 声明顺序校验每个调用） |
+| 媒体源里塞了没有 `mediaURL` 的条目 ⇒ 视频转圈 | `test_neo_media_sources.py` |
+| 真机点两下（`delivery=unknown` 时重试） | `test_device_drive.py` |
+| **判据写了没人跑 = 假防线** | `test_gate_manifest.py` + `scripts/run_gates.py` |
+
+## 3. 判据必须被强制执行的机制（刚刚补上的最大窟窿）
+
+发现：仓库有 87 个判据脚本，CI 只点名跑了 10 个。剩下 77 个**从未执行**，
+其中 47 个早已烂掉（引用了改名前的老文件、锚点字符串漂移）。
+
+修法：
+
+1. `scripts/run_gates.py` 自动发现并**并行**跑全部 `test_*.py`（8 并发，约 50 秒）。
+   新增判据不用改 CI。
+2. `config/gates-quarantine.json` 是**隔离台账**：跑不过的可以登记，但必须写
+   `reason`（为什么红）和 `fix`（怎么修），且有 `budget`。
+3. 台账**只准减不准增**：`run_gates.py` 在 `len(items) > budget` 时直接失败；
+   `test_gate_manifest.py` 再核一遍，并检查「登记了但文件已不存在」「没写原因」。
+4. 台账里的判据一旦转绿，`run_gates.py` 会点名要求你**立刻删掉那一条**，
+   否则下次它又红了没人知道。
+5. `test_gate_manifest.py` 还管三件结构性正确：
+   - CI 里引用的脚本必须存在（没有幽灵引用）；
+   - CI 必须调用 `run_gates.py`（不许退回点名模式）；
+   - **模拟器链路的范围判断必须覆盖 `neox/**`**：白屏是编译期产生的，只改视图也会黑，
+     所以视图改动不许被当作「便宜的改动」跳过。
+
+当前读数：`判据 87 个：绿 40，红 47（全部在台账内，台账外 0）；结论：通过`。
+
+## 4. 烧台账的顺序（并行修复的编排）
+
+47 个红的按「红的性质」分三类，修法完全不同，所以并行推进而不是逐个啃：
+
+| 类别 | 数量 | 修法 | 谁先 |
+| --- | --- | --- | --- |
+| 锚点漂移（`substring not found` / `ValueError`） | 26 | 判据按旧源码切片，锚点字符串改名了。只改判据、不动产品代码 | 先做，一次能清一大片 |
+| 断言与实现不一致（`AssertionError: 中文说明`） | 20 | 读两边代码判定谁对：产品代码错了就改代码，判据过时了就废弃并写清理由 | 逐个判，最花时间 |
+| 判据自带 swiftc 探针编译失败 | 1 | 按当前 Swift 版本修探针 | 顺手 |
+
+**并行方式**：三类互不依赖（改判据 vs 改产品代码 vs 修探针），可以同时开；
+同一类内部按文件分组（一个文件一个 agent），避免同一个文件两处改动打架。
+
+## 5. 单一真源登记
+
+同一件事只能有一个真源，否则两处都会漂：
+
+| 什么 | 唯一的家 | 别人只能 |
+| --- | --- | --- |
+| 运行时交互标识符 | `scripts/uitest_inventory.py` 扫源码 | `device_drive.py` 读它并展开两处插值 |
+| 特性开关表 | `neox/Features/DYFeature.swift` | 面板/设置页只引用，不各写一遍键 |
+| 不可调项的值 | `DYFeatureCatalog.applyVendorDefaults()` | 启动时压回默认，别在别处再写一遍 |
+| 媒体源清单 | `config/neo-media-sources.json` → `neox/Resources/media_feed.json` | 只通过 `scripts/neo_media_sources.py` 改 |
+| 判据清单 | `scripts/run_gates.py` 自动发现 | 台账只登记「暂时红」的，不登记「不跑」的 |
+
+## 6. 实时合并主树
+
+- 每次 CI 绿就 ff 到 `main`；不留长分支。
+- 未经过 CI 的推断不许写进 `main` 的文档当事实。
+- 出现「只有装上才发现」的问题 ⇒ 立即补一条 L2 或 L3 的判据，再合。

@@ -2,7 +2,7 @@
 import pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent / "neox"
 app = (root / "NeoxApp.swift").read_text()
-feed = (root / "DouyinFeedView.swift").read_text()
+feed = (root / "DYUpstreamFeedScreen.swift").read_text()
 assert ".statusBarHidden(statusBar.hidden)" in app, "根视图要按合并后的 hidden 藏状态栏"
 m = re.search(r"final class DDStatusBarPolicy: ObservableObject \{(.*?)\n\}", app, re.S)
 assert m, "缺 DDStatusBarPolicy"

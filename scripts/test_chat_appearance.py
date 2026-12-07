@@ -14,7 +14,7 @@ def raw(source, name):
     assert found, name
     return found.group(1)
 
-messages = (ROOT / 'neox/DouyinMessages.swift').read_text()
+messages = (ROOT / 'neox/DYMessagesScreen.swift').read_text()
 bridge = (ROOT / 'neox/DYChatWebBridge.swift').read_text()
 fixture = raw((ROOT / 'neox/DYMessageFixture.swift').read_text(), 'html')
 css = raw(messages, 'chatChromeCSS')

@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEN = (ROOT / "neox/DYSeenHistory.swift").read_text()
-FEED = (ROOT / "neox/DouyinFeedView.swift").read_text()
+FEED = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
 HOST = (ROOT / "neox/DYRecommendFeedHost.swift").read_text()
 APP = (ROOT / "neox/NeoxApp.swift").read_text()
 SETTINGS = (ROOT / "neox/DYSettingsScreen.swift").read_text()
@@ -27,7 +27,7 @@ assert "清空看过记录" not in SETTINGS, "清空入口去掉"
 key = SEEN.split('UserDefaults.standard.string(forKey: "')[1].split('"')[0]
 assert f'currentKey = "{key}"' in ACCOUNTS, f"账号 key 要与 DYAccountStore 一致: {key}"
 # 关注页不过滤（关注流按时间，过滤会空）
-assert "unseen(" not in (ROOT / "neox/DouyinExtras.swift").read_text()
+assert "unseen(" not in (ROOT / "neox/DouyinExtrasBridge.swift").read_text()
 
 # --- 运行真实 DYSeenHistory ---
 unseen_fn = FEED[FEED.index("    nonisolated(unsafe) static var isSeen"):FEED.index("        return kept\n    }") + len("        return kept\n    }")]

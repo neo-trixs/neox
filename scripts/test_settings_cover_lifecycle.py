@@ -301,7 +301,7 @@ def main():
     args = parser.parse_args()
     app = args.source_root / "neox"
     source = (app / "ShortVideoPlayer.swift").read_text()
-    live = (app / "DouyinLiveRoom.swift").read_text()
+    live = (app / "DYLiveFeed.swift").read_text()
     playback = extract(source, "final class DDPlayback {")
     reason = extract(source, "enum DDPlaybackPauseReason: Equatable {")
     command = extract(live, "enum DYLiveSceneCommand: Equatable {")

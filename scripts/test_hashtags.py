@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class HashtagTests(unittest.TestCase):
     def test_swift_filter_and_feed_ingress(self):
-        source = (ROOT / 'neox/DouyinFeedView.swift').read_text()
+        source = (ROOT / 'neox/DYUpstreamFeedScreen.swift').read_text()
         model = source[source.index('struct DYAweme:'):source.index('/// 点赞/收藏的结果')]
         feed = source[source.index('@MainActor\nfinal class DYFeedModel'):source.index('private struct DYFeedHostFrameKey')]
         stubs = r'''
@@ -125,8 +125,8 @@ private extension Double {
             subprocess.run([str(d/'verify')], check=True)
 
     def test_observed_search_login_response(self):
-        source = (ROOT / 'neox/DouyinExtras.swift').read_text()
-        feed = (ROOT / 'neox/DouyinFeedView.swift').read_text()
+        source = (ROOT / 'neox/DouyinExtrasBridge.swift').read_text()
+        feed = (ROOT / 'neox/DYUpstreamFeedScreen.swift').read_text()
         # Use exactly the production decoder and response validation method.
         page = next(line for line in source.splitlines() if line.startswith('private struct DYListPage:'))
         method = source[source.index('    private func list('):source.index('    func selfSecUid()')].replace('private func list', 'func list')
@@ -199,6 +199,6 @@ a.text_extra = undefined; a.cha_list = undefined;
 if (vm.runInNewContext(js+'\nmapA(a)',{a,URLSearchParams}).hashtagNames.length) throw new Error('missing metadata');
 console.log('PASS bridge mapper and absent metadata');
 '''
-        subprocess.run(['node','-e',script,str(ROOT/'neox/DouyinFeedView.swift')],check=True)
+        subprocess.run(['node','-e',script,str(ROOT/'neox/DYUpstreamFeedScreen.swift')],check=True)
 
 if __name__ == '__main__': unittest.main()

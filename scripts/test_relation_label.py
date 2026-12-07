@@ -4,7 +4,7 @@ import pathlib, re, subprocess, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CELL = (ROOT / "neox" / "DYConversationCell.swift").read_text()
-MSG = (ROOT / "neox" / "DouyinMessages.swift").read_text()
+MSG = (ROOT / "neox" / "DYMessagesScreen.swift").read_text()
 
 
 class RelationLabel(unittest.TestCase):

@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-source = (ROOT / 'neox/DouyinMessages.swift').read_text()
+source = (ROOT / 'neox/DYMessagesScreen.swift').read_text()
 start = source.index('    private func openPanel() {')
 end = source.index('    func webView(', start)
 opening = source[start:end]

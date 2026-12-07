@@ -6,7 +6,7 @@ stage = (R / "DYCommentStage.swift").read_text()
 pad = (R / "DYTouchpad.swift").read_text()
 player = (R / "ShortVideoPlayer.swift").read_text()
 host = (R / "DYRecommendFeedHost.swift").read_text()
-feed = (R / "DouyinFeedView.swift").read_text()
+feed = (R / "DYUpstreamFeedScreen.swift").read_text()
 fails = []
 def check(ok, msg):
     print(("PASS " if ok else "FAIL ") + msg)

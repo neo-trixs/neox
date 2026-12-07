@@ -2,9 +2,9 @@
 """播放期间屏幕常亮：短视频出画 / 直播在前台时关闭自动锁定，暂停、切后台、离开页面时撤销。"""
 import pathlib, re, sys
 R = pathlib.Path(__file__).resolve().parent.parent / "neox"
-extras = (R / "DouyinExtras.swift").read_text()
+extras = (R / "DouyinExtrasBridge.swift").read_text()
 player = (R / "ShortVideoPlayer.swift").read_text()
-live = (R / "DouyinLiveRoom.swift").read_text()
+live = (R / "DYLiveFeed.swift").read_text()
 fails = []
 def check(ok, msg):
     print(("PASS " if ok else "FAIL ") + msg)

@@ -21,15 +21,15 @@ for ok_url in ['https://www.douyin.com/passport/token/beat/web/', 'https://www.d
     check(not pat.search(ok_url), 'not blocked: ' + ok_url.split('.com')[1])
 
 # 各后台网页都挂拦截
-src = {f: (root / 'neox' / f).read_text() for f in ['DouyinFeedView.swift', 'DouyinWebView.swift', 'DouyinLiveChat.swift', 'DouyinMessages.swift', 'NeoxApp.swift', 'DYAccounts.swift', 'DYAppLogin.swift', 'DYRelogin.swift']}
-check('DYLogoutBlock.install(in: cfg)  // 后台签名页' in src['DouyinFeedView.swift'], 'signing page blocks logout')
+src = {f: (root / 'neox' / f).read_text() for f in ['DYUpstreamFeedScreen.swift', 'DouyinWebView.swift', 'DouyinLiveChat.swift', 'DYMessagesScreen.swift', 'NeoxApp.swift', 'DYAccounts.swift', 'DYAppLogin.swift', 'DYRelogin.swift']}
+check('DYLogoutBlock.install(in: cfg)  // 后台签名页' in src['DYUpstreamFeedScreen.swift'], 'signing page blocks logout')
 check(re.search(r'if isChat \{\s*//[^\n]*\n\s*DYLogoutBlock.install\(in: cfg\)', src['DouyinWebView.swift']) is not None, 'chat web blocks logout (only chat)')
 check('DYLogoutBlock.install(in: cfg)\n        web = WKWebView' in src['DouyinLiveChat.swift'], 'live chat blocks logout')
-check('DYLogoutBlock.install(in: config)' in src['DouyinMessages.swift'], 'forward page blocks logout')
+check('DYLogoutBlock.install(in: config)' in src['DYMessagesScreen.swift'], 'forward page blocks logout')
 check('DYSessionWatch.shared.start()' in src['NeoxApp.swift'], 'watch starts at launch')
 check('DYSessionWatch.shared.suppressed += 1' in src['DYAccounts.swift'], 'app sign-out/switch suppresses alert')
 check('loginScreenOpen = true' in src['DYAppLogin.swift'], 'login screen suppresses alert')
-check('DYSessionLostAlert' in src['DouyinFeedView.swift'], 'root shows session-lost alert')
+check('DYSessionLostAlert' in src['DYUpstreamFeedScreen.swift'], 'root shows session-lost alert')
 check('sessionGone' in src['DYRelogin.swift'] and 'Button("重新登录")' in src['DYRelogin.swift'], 'comment recovery offers relogin when session gone')
 check('passport/web/logout' not in re.sub(r'//[^\n]*', '', src['DYAccounts.swift']), 'app itself never calls douyin logout')
 

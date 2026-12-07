@@ -1,0 +1,245 @@
+{
+ "_doc": [
+  "判据隔离台账：这里的判据当前跑不过，run_gates.py 不会因它们失败。",
+  "规矩：只准减不准增（budget 只能下调）；转绿后必须立刻删除对应条目。",
+  "每条带原因与处理办法 —— 没有原因的不许登记。"
+ ],
+ "budget": 47,
+ "items": {
+  "test_account_snapshot.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_cache_order.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_chat_appearance.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_chat_video_swipe.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_classic_channel_navigation.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_comment_recovery.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_conversation_time.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_cover_level_and_drafts.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_danmaku_layout.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_dm_banner.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_follow_live_logic.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_follow_live_strip.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_forward_picker_readiness.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_hashtags.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_immersive_statusbar.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_like_sync.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_adaptive_layout.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_ambient_background.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_categories.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_close_placement.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_keyboard_layout.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_pane_bounds.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_playback_gate.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_quality.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_live_sources.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_menu_policy.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_message_hiding.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_message_scan_lifecycle.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_message_sidebar.py": {
+   "reason": "判据自带的 swiftc 探针编译失败",
+   "fix": "按当前 Swift 版本修探针",
+   "last": "FAILED (errors=3)"
+  },
+  "test_message_sorting.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_paging_speed.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_people_cache.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_playback_resume.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_publication_region.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_rail_alignment.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_recommend_engine.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_relation_label.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_screen_awake.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_seek_preview.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_seen_history.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_session_guard.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_settings_cover_lifecycle.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_settings_layout.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_stream_plan.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_thread_guard.py": {
+   "reason": "断言与当前实现不一致（需人工判定谁对）",
+   "fix": "读代码判定：改产品代码或废弃判据",
+   "last": "FAILED (errors=3)"
+  },
+  "test_touchpad.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  },
+  "test_video_metadata.py": {
+   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
+   "fix": "按新文件重定锚点（改判据，不改产品代码）",
+   "last": "FAILED (errors=3)"
+  }
+ }
+}

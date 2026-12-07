@@ -24,7 +24,7 @@ check(p.count("finishSeek()") >= 3, "两种松手路径都走 finishSeek")
 check('"DDSEEKNET' in p and "DDSeekProbe.drain()" in p, "快进日志：松手到在播耗时 + 预览命中/落空")
 
 # 真跑：peek 规则对已缓存/未缓存位置的反应（只读 DYStreamPlan.contiguous，与 servePeek 同一判断）
-plan = (R / "DYStreamPlan.swift").read_text()
+plan = (R / "DYStreamCache.swift").read_text()
 harness = plan + """
 let MB = Int64(1 << 20)
 let ranges: [Range<Int64>] = [0..<(20 * MB), (50 * MB)..<(52 * MB)]

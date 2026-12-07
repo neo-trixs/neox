@@ -5,8 +5,8 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-messages = (root / "neox/DouyinMessages.swift").read_text()
-extras = (root / "neox/DouyinExtras.swift").read_text()
+messages = (root / "neox/DYMessagesScreen.swift").read_text()
+extras = (root / "neox/DouyinExtrasBridge.swift").read_text()
 chat = (root / "neox/DYNativeChatView.swift").read_text()
 
 assert "var loadingOlder = false" in extras, "播放状态要有独立的翻旧页标志"

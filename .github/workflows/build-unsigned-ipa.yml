@@ -155,6 +155,11 @@ jobs:
       - name: 功能中心（开关表每个键必须真接线）
         run: python3 scripts/test_feature_catalog.py
 
+      - name: 全部静态判据（并行 + 隔离台账只准减不准增）
+        # 以前这里只点名跑 10 个脚本，剩下 70 多个从来没执行过，48 个已经烂掉。
+        # 现在 run_gates.py 自动发现全部判据；跑不过的必须进 config/gates-quarantine.json。
+        run: python3 scripts/run_gates.py --json gates.json
+
       - name: 真机驱动（吸收 iphone-control 的三条硬规矩：delivery / wait_for / 清单真源）
         # 用假 MCP 服务端跑，不需要真机也不需要装 iphone-control：
         # 验的是驱动逻辑（不重试、先等后动、标识符来自清单）本身。
@@ -244,10 +249,12 @@ jobs:
           git fetch -q --depth=1 origin "$base" 2>/dev/null || { echo "run=true" >> "$GITHUB_OUTPUT"; echo "取不到 base ⇒ 跑"; exit 0; }
           files="$(git diff --name-only "$base" "${{ github.sha }}" || true)"
           echo "--- 本次改动 $(echo "$files" | grep -c . || true) 个文件 ---"; echo "$files" | head -40
-          if echo "$files" | grep -qE '^(neoxCoreTests/|neoxTests/|neoxUITests/|Packages/|project\.yml|neox/NeoxApp\.swift|neox/DYAccounts\.swift)'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"; echo "⇒ 命中相关路径，跑模拟器链路"
+          # 只要动了 App 源码就跑：白屏那类是**编译期**产生的（#if 包住 body 没有 #else ⇒ EmptyView），
+          # 编译过、纯逻辑测试也过，装上才黑。所以视图改动不能当「便宜的改动」跳过。
+          if echo "$files" | grep -qE '^(neox/|neoxCoreTests/|neoxTests/|neoxUITests/|Packages/|project\.yml)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "⇒ 动了 App 源码或测试/工程配置，跑模拟器链路"
           else
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "⇒ 只改了视图/文档/流水线，跳过模拟器链路"
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "⇒ 只改了文档/脚本/流水线，跳过模拟器链路"
           fi
 
   tests:

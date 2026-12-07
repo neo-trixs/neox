@@ -83,9 +83,9 @@ print("paging decision passed")
         self.assertIn('let dragged = scrollView.contentOffset.y - startY', SOURCE)
         self.assertNotIn('abs(velocity.y) > 0.6', SOURCE)
     def test_scope_and_standard_path(self):
-        feed = (ROOT / 'neox/DouyinFeedView.swift').read_text()
-        extras = (ROOT / 'neox/DouyinExtras.swift').read_text()
-        live = (ROOT / 'neox/DouyinLiveRoom.swift').read_text()
+        feed = (ROOT / 'neox/DYUpstreamFeedScreen.swift').read_text()
+        extras = (ROOT / 'neox/DouyinExtrasBridge.swift').read_text()
+        live = (ROOT / 'neox/DYLiveFeed.swift').read_text()
         pager = (ROOT / 'neox/DYFeedPager.swift').read_text()
         # 推荐流四种界面共用 DYFeedPager：桥只挂在这一处，两套根视图都必须走它（经典布局曾漏挂）
         self.assertEqual(pager.count('.background(DYPagingSpeedBridge('), 1)

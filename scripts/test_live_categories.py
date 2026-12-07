@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "neox/DouyinLiveRoom.swift").read_text()
+SOURCE = (ROOT / "neox/DYLiveFeed.swift").read_text()
 
 
 class LiveCategoryTests(unittest.TestCase):

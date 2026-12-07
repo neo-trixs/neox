@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FEED = (ROOT / "neox/DouyinFeedView.swift").read_text()
+FEED = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
 START = "// MARK: - classic-channel-navigation\n"
 END = "// MARK: - classic-channel-navigation-end\n"
 

@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VLC = (ROOT / "neox/VLCPlayerBridge.swift").read_text()
 WARM = (ROOT / "neox/DYFeedLiveWarm.swift").read_text()
 PROBE = (ROOT / "neox/DYSwipeProbe.swift").read_text()
-FEED = (ROOT / "neox/DouyinFeedView.swift").read_text()
+FEED = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
 
 # 1) 所有 VLC 播放器只从 makePlayer 建，且共用一个 libVLC 实例
 src = "\n".join(l for p in (ROOT / "neox").glob("*.swift") for l in p.read_text().splitlines() if not l.strip().startswith("//"))
