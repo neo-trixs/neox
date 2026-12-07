@@ -393,7 +393,7 @@ jobs:
         timeout-minutes: 2
         run: |
           echo '===== UI 关键词 ====='
-          grep -aE 'MANGO_TAB=|MANGO_TREE_BEGIN|MANGO_TREE_END|Test Case .*(passed|failed)' xcodebuild-ui.log 2>/dev/null | head -40 || echo '(无)'
+          grep -aE 'MANGO_SELECTED=|MANGO_TREE_BEGIN|MANGO_TREE_END|Test Case .*(passed|failed)' xcodebuild-ui.log 2>/dev/null | head -40 || echo '(无)'
           echo '===== 元素树（只在失败时有） ====='
           sed -n '/MANGO_TREE_BEGIN/,/MANGO_TREE_END/p' xcodebuild-ui.log 2>/dev/null | head -120 || echo '(无)'
           echo '===== UI 错误行 ====='
