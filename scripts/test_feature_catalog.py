@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""功能中心（一张表 + 一堆开关）的判据。
+
+参考的那几份抖音插件（DY778 / DYins / HJJHelper）共同骨架就是「主模块 + 功能表 + 键名带版本」，
+但它们的弱点也一样：开关一堆，**有的根本没接线**，点了没反应也没人知道。
+这条门就是防这个：
+
+  1. 每个登记项的 `id` / `key` 唯一；
+  2. 有 `key` 的项，那个键必须**在别处真被读过**（catalog 文件之外出现这个字符串字面量），
+     否则它就是装饰品 ⇒ 红；
+  3. 标了 `planned` 的项不许带 key（不然会误以为能开）。
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / "neox/Features/DYFeature.swift"
+
+ENTRY = re.compile(
+    r'DYFeature\(\s*id:\s*"(?P<id>[^"]+)"(?P<body>.*?)\)\s*,?\s*(?://[^\n]*)?\n',
+    re.S,
+)
+KEY = re.compile(r'key:\s*"([^"]+)"')
+PLANNED = re.compile(r'planned:\s*"([^"]+)"')
+
+
+def entries() -> list[dict]:
+    text = CATALOG.read_text()
+    out = []
+    for match in ENTRY.finditer(text):
+        body = match.group("body")
+        key = KEY.search(body)
+        planned = PLANNED.search(body)
+        out.append({
+            "id": match.group("id"),
+            "key": key.group(1) if key else None,
+            "planned": planned.group(1) if planned else None,
+        })
+    return out
+
+
+def main() -> int:
+    items = entries()
+    problems: list[str] = []
+
+    if len(items) < 10:
+        problems.append(f"只解析到 {len(items)} 个登记项，解析器可能没对上格式")
+
+    ids = [i["id"] for i in items]
+    keys = [i["key"] for i in items if i["key"]]
+    if len(ids) != len(set(ids)):
+        problems.append("id 有重复")
+    if len(keys) != len(set(keys)):
+        dup = {k for k in keys if keys.count(k) > 1}
+        problems.append(f"key 有重复：{sorted(dup)}")
+
+    sources = [p for p in (ROOT / "neox").rglob("*.swift") if p != CATALOG]
+    haystack = "\n".join(p.read_text(errors="replace") for p in sources)
+    settings = (ROOT / "neox/DYSettingsScreen.swift").read_text()
+
+    wired, loose, planned = [], [], []
+    for item in items:
+        if item["planned"]:
+            planned.append(item["id"])
+            if item["key"]:
+                problems.append(f"{item['id']} 标了 planned 却还带 key（{item['key']}）—— 会让人以为能开")
+            continue
+        if not item["key"]:
+            problems.append(f"{item['id']} 既没 key 也没 planned —— 这个开关点了不会有任何事")
+            continue
+        # 键要在 catalog 之外真被读到（静态出现即可：AppStorage 参数、常量声明、字符串键读取）
+        if item["key"] not in haystack:
+            problems.append(f"{item['id']} 的键 {item['key']} 在 catalog 之外没有任何读取点 ⇒ 未接线")
+        else:
+            wired.append(item["id"])
+
+    if "DYFeatureCenterScreen()" not in settings:
+        problems.append("设置页没有入口（DYFeatureCenterScreen() 未挂）")
+
+    print(f"登记 {len(items)} 项：已接线 {len(wired)}，未接线 {len(planned)}；"
+          f"键 {len(keys)} 个")
+    if planned:
+        print("  未接线：" + "、".join(planned))
+    for p in problems:
+        print("  ✗ " + p)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

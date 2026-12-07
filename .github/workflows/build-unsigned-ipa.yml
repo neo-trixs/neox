@@ -152,6 +152,9 @@ jobs:
       - name: 静态门：NEOX_DUO_APIS 兜底（白屏回归）
         run: python3 scripts/test_duo_api_fallbacks.py
 
+      - name: 功能中心（开关表每个键必须真接线）
+        run: python3 scripts/test_feature_catalog.py
+
       - name: 媒体源契约（打进包的 media_feed.json 不许有放不出来的条目）
         run: |
           python3 scripts/test_neo_media_sources.py

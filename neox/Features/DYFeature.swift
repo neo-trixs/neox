@@ -1,0 +1,159 @@
+import SwiftUI
+
+/// 功能中心：把散在各个菜单里的开关熔成**一张表 + 一个开关面板**。
+///
+/// 为什么这么做：这批能力原先散在播放页菜单、设置页、我的页里，同一件事有好几处入口，
+/// 状态键也各写各的（静音在 3 处、缓存条数在 2 处）。参考的几份抖音插件（DY778 / DYins /
+/// HJJHelper）共同的做法恰好相反：**一个主模块 + 一张功能表 + 一堆开关**，
+/// 键名带版本前缀（`dai_v104_auto_spark_enabled`），默认值集中声明。
+/// 这里照这个骨架重做一遍，但功能是我们自己实现的（不 hook 官方 App、不搬别人代码）。
+///
+/// 三条纪律：
+///   1. 一行一个开关，`default` 是权威默认值 —— 代码里别处再写一份默认就是在制造第二个真源；
+///   2. `key` 必须真被某处读过（`scripts/test_feature_catalog.py` 会核对，没接线就红）；
+///   3. 做不到的写进 `planned`（灰掉 + 说明），不许假装能点。
+struct DYFeature: Identifiable {
+    enum Group: String, CaseIterable, Identifiable {
+        case playback, interface, sources, storage
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .playback: "播放"
+            case .interface: "界面"
+            case .sources: "内容源"
+            case .storage: "存储与清理"
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .playback: "play.rectangle"
+            case .interface: "rectangle.on.rectangle"
+            case .sources: "square.stack.3d.up"
+            case .storage: "internaldrive"
+            }
+        }
+    }
+
+    let id: String
+    let group: Group
+    let title: String
+    var subtitle: String? = nil
+    /// UserDefaults 键；`planned` 的可以留空
+    var key: String? = nil
+    var `default` = true
+    /// 还没接线：面板上灰掉并显示原因
+    var planned: String? = nil
+    /// 开关一变就要通知的人（例如清缓存）
+    var onChange: (() -> Void)? = nil
+}
+
+enum DYFeatureCatalog {
+    /// 单表：所有开关按组排列。**新增能力只加一行**，别去别处再造一个入口。
+    static let all: [DYFeature] = [
+        // 播放
+        DYFeature(id: "autoplay", group: .playback, title: "自动连播",
+                  subtitle: "播完自动滑到下一条", key: "douyin_autoplay_v1", default: false),
+        DYFeature(id: "mute", group: .playback, title: "默认静音",
+                  subtitle: "进来先不出声，需要时在播放页取消", key: "douyin_muted_v1", default: false),
+        DYFeature(id: "bgplay", group: .playback, title: "后台播放",
+                  subtitle: "切后台继续出声", key: "douyin_bg_play_v1", default: false),
+        DYFeature(id: "precache", group: .playback, title: "自动缓存下一个视频",
+                  subtitle: "滑到下一条秒开；关掉更省流量和存储", key: "douyin_precache_next_v1"),
+        DYFeature(id: "autopip", group: .playback, title: "离开应用自动画中画",
+                  key: "douyin_auto_pip_v1", default: false),
+        DYFeature(id: "ambient", group: .playback, title: "环境光",
+                  subtitle: "画面外溢到背景", key: "douyin_ambient_dim_v1"),
+        DYFeature(id: "danmaku", group: .playback, title: "显示弹幕", key: "douyin_danmaku_v1"),
+        DYFeature(id: "backgroundsound", group: .playback, title: "后台直播声音",
+                  subtitle: "切后台后直播继续响", key: "douyin_live_background_sound_v1", default: false),
+
+        // 界面
+        DYFeature(id: "portraitmix", group: .interface, title: "竖屏时 70% 竖屏视频",
+                  subtitle: "关掉按推荐原顺序", key: "douyin_portrait_mix_v1", default: false),
+        DYFeature(id: "landscapeonly", group: .interface, title: "横屏只放横屏内容",
+                  key: "douyin_wide_landscape_v1", default: false),
+        DYFeature(id: "union", group: .interface, title: "统一媒体源",
+                  subtitle: "瓜果 + 推荐合成一条流，去重并去掉放不出来的", key: "douyin_union_media_v1"),
+        // 参考的插件里有「顶栏净化 / 隐藏红点」（HJJHelper: dai_v101_topbar_cleaner_enabled）。
+        // 我们换成 INS 底部标签后顶栏已经清了，红点仍在；这条先登记、后接线。
+        DYFeature(id: "hidebadge", group: .interface, title: "隐藏未读红点",
+                  subtitle: "顶栏与信息标签都不显红点", planned: "还没接线：红点由 noticeUnread 驱动，接进底部标签即可"),
+
+        // 内容源
+        DYFeature(id: "feedlive", group: .sources, title: "推荐里插入直播间",
+                  key: "douyin_feed_live_v1"),
+        DYFeature(id: "feedads", group: .sources, title: "推荐里显示广告",
+                  key: "douyin_feed_ads_v1"),
+        DYFeature(id: "feedproduct", group: .sources, title: "显示商品（小黄车）",
+                  key: "douyin_feed_product_v1"),
+
+        // 存储
+        DYFeature(id: "autodownload", group: .storage, title: "自动下载观看过的视频",
+                  subtitle: "占存储；Wi-Fi 下才下载", key: "douyin_offline_auto_download", default: false),
+    ]
+
+    static func features(_ group: DYFeature.Group) -> [DYFeature] {
+        all.filter { $0.group == group }
+    }
+}
+
+/// 一行的开关：直接读写 UserDefaults，不走 @AppStorage（键是动态的）。
+struct DYFeatureRow: View {
+    let feature: DYFeature
+    @State private var on: Bool
+
+    init(feature: DYFeature) {
+        self.feature = feature
+        let stored = feature.key.flatMap { UserDefaults.standard.object(forKey: $0) as? Bool }
+        _on = State(initialValue: stored ?? feature.default)
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(feature.title).font(.body)
+                if let note = feature.planned {
+                    Text(note).font(.footnote).foregroundStyle(.secondary)
+                } else if let subtitle = feature.subtitle {
+                    Text(subtitle).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 8)
+            if feature.planned != nil {
+                Text("未接线").font(.caption).foregroundStyle(.tertiary)
+            } else {
+                Toggle("", isOn: $on).labelsHidden().tint(Color(uiColor: .systemGreen))
+                    .accessibilityIdentifier("feature.\(feature.id)")
+                    .onChange(of: on) { _, value in
+                        if let key = feature.key { UserDefaults.standard.set(value, forKey: key) }
+                        feature.onChange?()
+                        DYLiveModel.log("DDFEATURE \(feature.id)=\(value)")
+                    }
+            }
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+struct DYFeatureCenterScreen: View {
+    var body: some View {
+        List {
+            ForEach(DYFeature.Group.allCases) { group in
+                Section {
+                    ForEach(DYFeatureCatalog.features(group)) { feature in
+                        DYFeatureRow(feature: feature)
+                    }
+                } header: {
+                    Label(group.title, systemImage: group.symbol)
+                }
+            }
+            Section {
+                Text("这张表就是全部开关：能做的都在这里，做不到的标「未接线」并写明原因。")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("功能中心")
+        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("feature.center")
+    }
+}

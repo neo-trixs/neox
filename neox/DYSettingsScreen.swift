@@ -41,6 +41,19 @@ struct DYSettingsScreen: View {
         NavigationStack {
             List {
                 Section {
+                    // 功能中心：所有开关熔成一张表（见 neox/Features/DYFeature.swift）
+                    NavigationLink {
+                        DYFeatureCenterScreen()
+                    } label: {
+                        DDSettingRow(icon: "switch.2", tint: DDSettingTint.blue, title: "功能中心",
+                                     subtitle: "全部开关在一处，含未接线的登记项") {
+                            Text("\(DYFeatureCatalog.all.count) 项")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.feature.center")
+                }
+                Section {
                     DDSettingRow(icon: "circle.lefthalf.filled", tint: DDSettingTint.gray, title: "外观") {
                         Picker("外观", selection: $appearance) {
                             ForEach(DDAppearance.allCases) { mode in
