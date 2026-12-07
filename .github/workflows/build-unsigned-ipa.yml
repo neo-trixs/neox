@@ -155,6 +155,9 @@ jobs:
       - name: 功能中心（开关表每个键必须真接线）
         run: python3 scripts/test_feature_catalog.py
 
+      - name: 判据空洞探针（绿的判据可能什么都没在验）
+        run: python3 scripts/gate_vacuity_probe.py
+
       - name: 全部静态判据（并行 + 隔离台账只准减不准增）
         # 以前这里只点名跑 10 个脚本，剩下 70 多个从来没执行过，48 个已经烂掉。
         # 现在 run_gates.py 自动发现全部判据；跑不过的必须进 config/gates-quarantine.json。

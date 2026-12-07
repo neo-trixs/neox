@@ -2,8 +2,9 @@
 """Run the production ordering model without WebKit, cookies or account data."""
 import os, pathlib, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
-source = (root / 'neox/DYMessagesScreen.swift').read_text()
-model = source[source.index('struct DYConversationRow:'):source.index('enum DYNoticeGroup:')]
+# 模型已搬到 neox/Models/DYConversationRow.swift；这里只切这个文件里的模型片段
+source = (root / 'neox/Models/DYConversationRow.swift').read_text()
+model = source[source.index('struct DYConversationRow'):source.index('\n}\n', source.index('static func parseTime')) + 3]
 tests = r'''
 func row(_ id: String, _ time: String = "", pinned: Bool = false, server: Double? = nil) -> DYConversationRow {
  .init(id:id,name:id,avatar:nil,preview:"",time:time,badge:"",index:"0",stranger:false,isPinned:pinned,lastMessageTime:server)

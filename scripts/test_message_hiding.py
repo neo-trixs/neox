@@ -6,9 +6,12 @@ import subprocess
 import tempfile
 
 root = pathlib.Path(__file__).resolve().parents[1]
-source = (root / 'neox/DYMessagesScreen.swift').read_text()
-model = source[source.index('struct DYConversationRow:'):source.index('enum DYNoticeGroup:')]
-snapshot = source[source.index('    struct Snapshot:'):source.index('    var snapshot =')]
+# 模型已搬到 neox/Models/DYConversationRow.swift；这里只切这个文件里的模型片段
+source = (root / 'neox/Models/DYConversationRow.swift').read_text()
+model = source[source.index('struct DYConversationRow'):source.index('\n}\n', source.index('static func parseTime')) + 3]
+# Snapshot（隐藏水位快照）住在 DYMessageCache.swift 里，跟着模型搬家不一样
+cache = (root / 'neox/DYMessageCache.swift').read_text()
+snapshot = cache[cache.index('    struct Snapshot:'):cache.index('    var snapshot =')]
 tests = r'''
 func row(_ preview: String = "same", time: String = "刚刚", badge: String = "", stamp: Double? = nil,
          messageID: String? = nil) -> DYConversationRow {

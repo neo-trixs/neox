@@ -15,7 +15,7 @@ def check(ok, msg):
 check("static var padDelay: Double { 4 }" in stage, "4 秒")
 check("let padLayout = layout.resident && layout.showsPane && !layout.sideBySide && !showsAuthorPane && !authorOpen" in stage,
       "只在竖屏半折叠上视频下评论时（书本式 / 作者页不变）")
-i = stage.index(".onChange(of: padLayout, initial: true)")
+i = stage.index(".ddOnChange(of: layout.resident, initial: true) { _, resident in")
 check("padShown = on" in stage[i:i+260] and ".onChange(of: aweme" not in stage and ".onChange(of: aweme?.id" not in stage,
       "换视频不闪回评论，只有进出半折叠才复位")
 check('keyboardUp ? "键盘弹着" : DYTouchpadHold.shared.composing ? "正在回复" : idle < Self.padDelay ? "" : "ok"' in stage,

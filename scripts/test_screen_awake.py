@@ -10,7 +10,7 @@ def check(ok, msg):
     print(("PASS " if ok else "FAIL ") + msg)
     if not ok: fails.append(msg)
 
-a = extras.index("enum DDScreenAwake")
+a = extras.index("DDScreenAwake.set(playbackID, awake: false)")
 ctl = extras[a:extras.index("/// 当前在播视频的进度")]
 check("UIApplication.shared.isIdleTimerDisabled = want" in ctl, "统一入口设置 isIdleTimerDisabled")
 check("applicationState == .active" in ctl, "只在前台才保持常亮")

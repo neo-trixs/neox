@@ -3,9 +3,11 @@
 from pathlib import Path
 import os, subprocess
 root = Path(__file__).resolve().parents[1]
-s = (root/'neox/DYMessagesScreen.swift').read_text()
-a=s.index('extension DYConversationRow {'); b=s.index('\nenum DYNoticeGroup:',a)
-code='import Foundation\nstruct DYConversationStreak: Codable, Equatable {}\n'+s[s.index('struct DYConversationRow:'):b]+r'''
+s = (root/'neox/Models/DYConversationRow.swift').read_text()
+# 只取 parseTime 所在的模型片段（原来按 DYMessagesScreen 里的邻接枚举切，模型搬走后锚点失效）
+a = s.index('struct DYConversationRow')
+b = s.index('\n}\n', s.index('static func parseTime', a)) + len('\n}\n')
+code='import Foundation\nstruct DYConversationStreak: Codable, Equatable {}\n'+s[a:b]+r'''
 let cal = Calendar.current
 let now = cal.date(from: DateComponents(year: 2026, month: 11, day: 14, hour: 21, minute: 30))!
 func t(_ s: String) -> Double { DYConversationRow.parseTime(s, now: now) }
