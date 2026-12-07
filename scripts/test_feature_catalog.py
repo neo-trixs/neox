@@ -22,6 +22,29 @@ CATALOG = ROOT / "neox/Features/DYFeature.swift"
 ENTRY = re.compile(r'DYFeature\(\s*id:\s*"(?P<id>[^"]+)"')
 
 
+DECLARED_ORDER = ['id', 'group', 'adjustable', 'pinned', 'title', 'subtitle', 'key', 'planned', 'choices', 'defaultChoice', 'choiceIsInt', 'onChange']
+FIELDS_FOUND = []
+
+
+def top_level_labels(body: str):
+    """参数体里顶层（括号/闭包深度 0）的 label，按出现顺序。"""
+    labels, depth, word, i = [], 0, "", 0
+    while i < len(body):
+        c = body[i]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif depth == 0 and (c.isalnum() or c == "_"):
+            word += c
+        else:
+            if word and depth == 0 and i < len(body) and body[i] == ":":
+                labels.append(word)
+            word = ""
+        i += 1
+    return labels
+
+
 def entries_source(text: str):
     """按括号配平切出每个 DYFeature(...)，返回 (id, 参数文本)。
     正则做不到：参数里有闭包（map { ... }），非贪婪会在闭包里的第一个 ')' 就断。"""
@@ -133,6 +156,13 @@ def main() -> int:
             problems.append(f"{entry_id} 有 choices 但没有 defaultChoice")
 
     text = CATALOG.read_text()
+    # 参数顺序：memberwise init 按声明顺序，写反了只有 CI 编到才报 —— 这里按声明顺序校验每个调用
+    order = [f for f in FIELDS_FOUND if f in DECLARED_ORDER]
+    for entry_id, body in entries_source(text):
+        labels = top_level_labels(body)
+        known = [DECLARED_ORDER.index(l) for l in labels if l in DECLARED_ORDER]
+        if known != sorted(known):
+            problems.append(f"{entry_id} 参数顺序与 struct 声明不一致（memberwise init 会报错）：{labels}")
     adjustable = len(re.findall(r"adjustable:\s*true", text))
     if not 3 <= adjustable <= 8:
         problems.append(f"可自由选择的开关有 {adjustable} 个（只该留几个：3~8）")

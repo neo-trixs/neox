@@ -87,7 +87,7 @@ enum DYFeatureCatalog {
                   subtitle: "播完自动滑到下一条", key: "douyin_autoplay_v1", default: false),
         DYFeature(id: "mute", group: .playback, adjustable: true, pinned: true, title: "默认静音",
                   subtitle: "进来先不出声，需要时在播放页取消", key: "douyin_muted_v1", default: false),
-        DYFeature(id: "bgplay", adjustable: true, group: .playback, title: "后台播放",
+        DYFeature(id: "bgplay", group: .playback, adjustable: true, title: "后台播放",
                   subtitle: "切后台继续出声", key: "douyin_bg_play_v1", default: false),
         DYFeature(id: "precache", group: .playback, adjustable: true, pinned: true, title: "自动缓存下一个视频",
                   subtitle: "滑到下一条秒开；关掉更省流量和存储", key: "douyin_precache_next_v1"),
@@ -119,7 +119,7 @@ enum DYFeatureCatalog {
                   subtitle: "关掉按推荐原顺序", key: "douyin_portrait_mix_v1", default: false),
         DYFeature(id: "landscapeonly", group: .interface, title: "横屏只放横屏内容",
                   key: "douyin_wide_landscape_v1", default: false),
-        DYFeature(id: "union", group: .interface, pinned: true, adjustable: true, title: "统一媒体源",
+        DYFeature(id: "union", group: .interface, adjustable: true, pinned: true, title: "统一媒体源",
                   subtitle: "瓜果 + 推荐合成一条流，去重并去掉放不出来的", key: "douyin_union_media_v1"),
         // 参考的插件里有「顶栏净化 / 隐藏红点」（HJJHelper: dai_v101_topbar_cleaner_enabled /
         // dai_v101_topbar_hide_reddot）。顶栏我们已经整排删掉；红点这条现在真接线了：
