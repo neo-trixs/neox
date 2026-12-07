@@ -152,6 +152,11 @@ jobs:
       - name: 静态门：NEOX_DUO_APIS 兜底（白屏回归）
         run: python3 scripts/test_duo_api_fallbacks.py
 
+      - name: 媒体源契约（打进包的 media_feed.json 不许有放不出来的条目）
+        run: |
+          python3 scripts/test_neo_media_sources.py
+          python3 scripts/neo_media_sources.py --check
+
       - name: 运行时反证：缺 #else 的 body 真的画 0 像素（离屏 ImageRenderer，不用模拟器）
         # 静态门只管文本形状；这一脚用真 SwiftUI 渲染数像素，把
         # 「EmptyView 也无所谓吧」这个辞解卷掉。

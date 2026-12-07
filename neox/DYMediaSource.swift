@@ -67,13 +67,23 @@ struct DYMediaItem: Identifiable, Codable, Hashable {
     var scoreText: String?
 }
 
-/// 一个站源（对应 guoapp 的一个模块仓库）。
+/// 一个站源（guoapp 的一个模块仓库，或 Neo 登记表里的一个合规目录）。
 struct DYMediaSource: Identifiable, Codable, Hashable {
     let id: String
     let name: String
     var baseURL: String?
     var adult: Bool = false
     var capabilities: [String] = []
+    /// 许可标识（Neo 登记表原样带过来，如 public-domain / per-file-cc / platform-terms）。
+    /// 可选：老产物没有这几个键也要能解（合成 Codable 不吃默认值，所以必须显式 Optional）。
+    var license: String? = nil
+    /// 接口/文档地址（登记表的 doc 字段）
+    var doc: String? = nil
+    /// 登记来源：neo-registry / guoapp …
+    var category: String? = nil
+    /// 是否需要 API key（登记表 requires_key）
+    var requiresKey: Bool? = nil
+    var priority: Int? = nil
 }
 
 /// 整份媒体源数据。

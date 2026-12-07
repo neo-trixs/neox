@@ -1,0 +1,411 @@
+{
+  "schema": 1,
+  "notice": "NeoTrix 媒体源配置。只登记公开文档与合规目录；不提供、不存储、不分发内容。来源与许可逐条对账。",
+  "update": {
+    "version": "1.0.0",
+    "build": 1,
+    "url": "https://github.com/neo-trixs/NeoTrix",
+    "notes": "初始融合配置：github.com/ios151 One 的 one-config.json 六槽结构 + 公开目录/API 源"
+  },
+  "hosts": [
+    {
+      "id": "archive",
+      "domain": "archive.org",
+      "category": "public_domain",
+      "license": "public-domain-or-item-license",
+      "doc": "https://archive.org/advancedsearch.php"
+    },
+    {
+      "id": "nasa",
+      "domain": "images-api.nasa.gov",
+      "category": "public_domain",
+      "license": "US-government-public-domain",
+      "doc": "https://images-api.nasa.gov/search"
+    },
+    {
+      "id": "wikimedia",
+      "domain": "commons.wikimedia.org",
+      "category": "open_license",
+      "license": "per-file-cc",
+      "doc": "https://commons.wikimedia.org/w/api.php"
+    },
+    {
+      "id": "librivox",
+      "domain": "librivox.org",
+      "category": "public_domain",
+      "license": "public-domain",
+      "doc": "https://librivox.org/api/feed/audiobooks"
+    },
+    {
+      "id": "podcastindex",
+      "domain": "api.podcastindex.org",
+      "category": "open_index",
+      "license": "MIT-api-doc",
+      "doc": "https://github.com/Podcastindex-org/docs-api"
+    },
+    {
+      "id": "chinese_immersion",
+      "domain": "krmanik.github.io",
+      "category": "open_catalog",
+      "license": "CC0",
+      "doc": "https://github.com/krmanik/chinese-immersion-library"
+    },
+    {
+      "id": "bilibili",
+      "domain": "api.bilibili.com",
+      "category": "public_api",
+      "license": "CC-BY-NC-docs",
+      "doc": "https://github.com/bilibili-plugins/bilibili-api-collect"
+    },
+    {
+      "id": "youtube",
+      "domain": "youtube.com",
+      "category": "public_web",
+      "license": "platform-terms",
+      "doc": "https://www.youtube.com/"
+    },
+    {
+      "id": "vimeo",
+      "domain": "vimeo.com",
+      "category": "public_api",
+      "license": "platform-terms",
+      "doc": "https://developer.vimeo.com/api"
+    }
+  ],
+  "prefixes": [
+    {
+      "id": "youtube",
+      "prefix": "https://www.youtube.com/",
+      "source": "youtube"
+    },
+    {
+      "id": "youtu_be",
+      "prefix": "https://youtu.be/",
+      "source": "youtube"
+    },
+    {
+      "id": "bilibili",
+      "prefix": "https://www.bilibili.com/video/",
+      "source": "bilibili"
+    },
+    {
+      "id": "vimeo",
+      "prefix": "https://vimeo.com/",
+      "source": "vimeo"
+    },
+    {
+      "id": "archive_details",
+      "prefix": "https://archive.org/details/",
+      "source": "archive"
+    },
+    {
+      "id": "commons_file",
+      "prefix": "https://commons.wikimedia.org/wiki/File:",
+      "source": "wikimedia"
+    }
+  ],
+  "paths": {
+    "archive_search": {
+      "host": "archive.org",
+      "path": "/advancedsearch.php",
+      "query": [
+        "q",
+        "fl",
+        "rows",
+        "start"
+      ],
+      "cursor": "start"
+    },
+    "archive_metadata": {
+      "host": "archive.org",
+      "path": "/metadata/{identifier}",
+      "query": []
+    },
+    "nasa_search": {
+      "host": "images-api.nasa.gov",
+      "path": "/search",
+      "query": [
+        "q",
+        "media_type",
+        "page"
+      ],
+      "cursor": "page"
+    },
+    "commons_api": {
+      "host": "commons.wikimedia.org",
+      "path": "/w/api.php",
+      "query": [
+        "action",
+        "format",
+        "generator",
+        "gsearch"
+      ],
+      "cursor": "gsroffset"
+    },
+    "librivox_feed": {
+      "host": "librivox.org",
+      "path": "/api/feed/audiobooks",
+      "query": []
+    },
+    "podcast_search": {
+      "host": "api.podcastindex.org",
+      "path": "/search",
+      "query": [
+        "q"
+      ],
+      "cursor": ""
+    },
+    "chinese_catalog": {
+      "host": "krmanik.github.io",
+      "path": "/chinese-immersion-library/v1/feeds.json",
+      "query": []
+    }
+  },
+  "crypto": {
+    "podcastindex": {
+      "scheme": "sha1(key+secret+date)",
+      "headers": [
+        "X-Auth-Date",
+        "X-Auth-Key",
+        "Authorization"
+      ],
+      "requires_key": true,
+      "doc": "https://github.com/Podcastindex-org/docs-api"
+    },
+    "bilibili_wbi": {
+      "scheme": "wts+w_rid",
+      "requires_key": false,
+      "doc": "https://github.com/bilibili-plugins/bilibili-api-collect"
+    }
+  },
+  "media": [
+    {
+      "id": "archive",
+      "name": "Internet Archive",
+      "kinds": [
+        "image",
+        "text",
+        "video",
+        "audio"
+      ],
+      "domains": [
+        "archive.org"
+      ],
+      "license": "public-domain-or-item-license",
+      "requires_key": false,
+      "doc": "https://archive.org/advancedsearch.php",
+      "priority": 100
+    },
+    {
+      "id": "nasa",
+      "name": "NASA Images",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "domains": [
+        "images-api.nasa.gov"
+      ],
+      "license": "US-government-public-domain",
+      "requires_key": false,
+      "doc": "https://images-api.nasa.gov/search",
+      "priority": 95
+    },
+    {
+      "id": "wikimedia",
+      "name": "Wikimedia Commons",
+      "kinds": [
+        "image",
+        "video",
+        "audio"
+      ],
+      "domains": [
+        "commons.wikimedia.org"
+      ],
+      "license": "per-file-cc",
+      "requires_key": false,
+      "doc": "https://commons.wikimedia.org/w/api.php",
+      "priority": 90
+    },
+    {
+      "id": "librivox",
+      "name": "LibriVox",
+      "kinds": [
+        "audio",
+        "text"
+      ],
+      "domains": [
+        "librivox.org"
+      ],
+      "license": "public-domain",
+      "requires_key": false,
+      "doc": "https://librivox.org/api/feed/audiobooks",
+      "priority": 85
+    },
+    {
+      "id": "podcastindex",
+      "name": "Podcast Index",
+      "kinds": [
+        "audio"
+      ],
+      "domains": [
+        "api.podcastindex.org"
+      ],
+      "license": "MIT-api-doc",
+      "requires_key": true,
+      "doc": "https://github.com/Podcastindex-org/docs-api",
+      "priority": 80
+    },
+    {
+      "id": "chinese_immersion",
+      "name": "Chinese Immersion Library",
+      "kinds": [
+        "video",
+        "audio",
+        "text"
+      ],
+      "domains": [
+        "krmanik.github.io"
+      ],
+      "license": "CC0",
+      "requires_key": false,
+      "doc": "https://github.com/krmanik/chinese-immersion-library",
+      "priority": 78
+    },
+    {
+      "id": "bilibili",
+      "name": "Bilibili",
+      "kinds": [
+        "video"
+      ],
+      "domains": [
+        "bilibili.com",
+        "bilivideo.com"
+      ],
+      "license": "CC-BY-NC-docs",
+      "requires_key": false,
+      "doc": "https://github.com/bilibili-plugins/bilibili-api-collect",
+      "priority": 70
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "kinds": [
+        "video"
+      ],
+      "domains": [
+        "youtube.com",
+        "youtu.be"
+      ],
+      "license": "platform-terms",
+      "requires_key": false,
+      "doc": "https://www.youtube.com/",
+      "priority": 68
+    },
+    {
+      "id": "vimeo",
+      "name": "Vimeo",
+      "kinds": [
+        "video"
+      ],
+      "domains": [
+        "vimeo.com",
+        "vimeocdn.com"
+      ],
+      "license": "platform-terms",
+      "requires_key": false,
+      "doc": "https://developer.vimeo.com/api",
+      "priority": 66
+    }
+  ],
+  "officialBundles": [
+    {
+      "id": "one-config-schema",
+      "name": "One config schema",
+      "version": "1",
+      "url": "https://gist.githubusercontent.com/ios151/17454c8d4caf1f813735e87710e4f24c/raw/one-config.json",
+      "license": "unknown-no-code-copied"
+    },
+    {
+      "id": "open-media-explorer",
+      "name": "Open Media Explorer providers",
+      "version": "2026-11",
+      "url": "https://github.com/aivrar/Open-Media-Explorer/blob/main/docs/PROVIDERS.md",
+      "license": "see-upstream"
+    },
+    {
+      "id": "podcastindex-openapi",
+      "name": "Podcast Index API",
+      "version": "1.12.1",
+      "url": "https://github.com/Podcastindex-org/docs-api/blob/master/docs/pi_api.yaml",
+      "license": "MIT"
+    },
+    {
+      "id": "bilibili-api-collect",
+      "name": "Bilibili API collect",
+      "version": "master",
+      "url": "https://github.com/bilibili-plugins/bilibili-api-collect",
+      "license": "CC-BY-NC-4.0"
+    }
+  ],
+  "tvboxCompat": {
+    "source": "qist/tvbox fty.json (schema-only)",
+    "licenseNote": "upstream license null; README forbids commercial use and PRC use; design-only absorption",
+    "ingestPolicy": "schema-only",
+    "externalParserRef": {
+      "fields": [
+        "spider",
+        "md5"
+      ],
+      "defaultLoad": false,
+      "digestRequired": true
+    },
+    "siteFields": [
+      "key",
+      "name",
+      "type",
+      "api",
+      "indexs",
+      "searchable",
+      "quickSearch",
+      "changeable",
+      "style",
+      "timeout",
+      "playerType",
+      "ext"
+    ],
+    "capabilityFlags": [
+      "searchable",
+      "quickSearch",
+      "changeable",
+      "indexs"
+    ],
+    "ruleShape": [
+      "name",
+      "hosts",
+      "regex"
+    ],
+    "hostRewritePolicy": {
+      "enabled": false,
+      "requiresAudit": true
+    },
+    "liveSchema": [
+      "name",
+      "type",
+      "url",
+      "ua",
+      "playerType"
+    ]
+  },
+  "_snapshot": {
+    "from": "neo-trixs/Neo config/manifests/media-sources.json",
+    "reason": "拷贝一份快照：neox 仓 CI 读不到 Neo 仓。上游变了由 scripts/neo_media_sources.py --diff-registry 提示。",
+    "keys_kept": [
+      "schema",
+      "hosts",
+      "prefixes",
+      "media",
+      "officialBundles"
+    ]
+  }
+}

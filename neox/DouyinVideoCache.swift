@@ -159,6 +159,16 @@ actor DYVideoCache {
 
     func focus(current: DYAweme?, ahead: [DYAweme]) {
         guard !clearing, !manualBatch else { return }
+        // 设置里关了「自动缓存下一个视频」：不整条预下、也不预下开头几秒，
+        // 只留当前条的边下边播（播放器自己取流）。开关见 DYPrecache。
+        guard DYPrecache.enabled else {
+            if jobID != nil || job != nil {
+                DYLiveModel.log("DDCACHE 自动缓存已关 → 停在 \(jobID?.suffix(4) ?? "-")")
+            }
+            job?.cancel(); job = nil; jobID = nil; focusedItems = []
+            prepare()
+            return
+        }
         // 整条下几条看流量策略（DYNetPolicy）：用流量且省流量开 → 0（开头几秒由预热播放器经 ddstream 取，
         // 看完的条由边下边播自然拼成完整文件再收进来）；Wi-Fi 省流量关 → 按预缓存数量整条下
         let whole = DYNetPolicy.current.whole

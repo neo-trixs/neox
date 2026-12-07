@@ -72,3 +72,21 @@ INCLUDE_ADULT=1 node scripts/extract_guoapp_sources.mjs  # 默认排除 adult �
 - 需要播放（`resolveMedia`）：把返回值写进 `mediaURL`，瓜果页点开就直接播；现在视频条目多数只有 `pageUrl`（跳原站）。
 - 音频源：新增只出音频的模块并在 `manifest.capabilities` 声明，提取器按 `kind: audio` 归档，UI 不用改。
 - 定时刷新：把提取脚本挂到 GitHub Actions（和 `build-unsigned-ipa` 同 runner），产物提交回 `neox/Resources/` 即可。
+
+## 与 Neo 登记表合并（2026-12-07）
+
+`scripts/neo_media_sources.py` 把 Neo 仓的 `config/manifests/media-sources.json`（公开文档/合规目录
+登记表，快照在 `config/neo-media-sources.json`）并进 `neox/Resources/media_feed.json`：
+
+| 做什么 | 命令 |
+| --- | --- |
+| 只登记源（不动条目） | `python3 scripts/neo_media_sources.py` |
+| 再抓一批可播条目（Internet Archive，公共领域） | `HTTPS_PROXY=… python3 scripts/neo_media_sources.py --fetch archive --limit 12` |
+| 只校验产物的 App 契约 | `python3 scripts/neo_media_sources.py --check` |
+| 转换判据（5 组，CI 真跑） | `python3 scripts/test_neo_media_sources.py` |
+
+**顺手挖出来的真问题**：仓里原来那份产物有 **108 条 `video` 条目没有 `mediaURL`**
+（guoapp 的 `prepareWebMedia` 没实现，提取阶段只拿到了目录与封面）。App 之前把它们当视频展示，
+点开当然放不出来 —— 「瓜果的视频加载不出来」的根因就在这里。现在转换脚本会
+`prune_unplayable` 把它们剪掉（与 App 侧 `DYUnifiedMedia` 同一口径），并只能靠真抓到的、
+带 http(s) 播放地址的条目进场。

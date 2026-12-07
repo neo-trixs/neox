@@ -16,6 +16,7 @@ struct DYSettingsScreen: View {
     @AppStorage(DDChromeMode.key) private var chromeMode = DDChromeMode.classic.rawValue
     @AppStorage(DYVideoAmbient.key) private var ambientLevel = DYVideoAmbient.defaultLevel
     @AppStorage(DYAutoPiP.storageKey) private var autoPiP = false
+    @AppStorage(DYPrecache.key) private var precacheNext = true
     @AppStorage(DYLaunchMute.key) private var launchMuted = false
     @AppStorage(DYHashtagFilter.storageKey) private var blockedHashtags = ""
     @AppStorage(DYFeedExtras.liveKey) private var feedLive = true
@@ -104,6 +105,13 @@ struct DYSettingsScreen: View {
                     DDSettingRow(icon: "pip.enter", tint: DDSettingTint.orange, title: "离开应用时自动画中画") {
                         Toggle("离开应用时自动画中画", isOn: $autoPiP).labelsHidden().tint(Color(uiColor: .systemGreen))
                             .accessibilityIdentifier("settings.autoPip")
+                    }
+                    DDSettingRow(icon: "arrow.down.circle", tint: DDSettingTint.orange,
+                                 title: "自动缓存下一个视频",
+                                 subtitle: "滑到下一条时秒开；关掉更省流量和存储") {
+                        Toggle("自动缓存下一个视频", isOn: $precacheNext).labelsHidden()
+                            .tint(Color(uiColor: .systemGreen))
+                            .accessibilityIdentifier("settings.precache.next")
                     }
                 } header: { Text("播放") } footer: {
                     Text("倍速、静音、听书、自动连播、铺满宽度、发弹幕在播放页菜单里。")
