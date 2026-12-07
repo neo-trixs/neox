@@ -76,44 +76,22 @@ struct DYSettingsScreen: View {
                 } header: { Text("界面") }
 
                 Section {
-                    DDSettingRow(icon: "wifi", tint: DDSettingTint.blue, title: "Wi-Fi 清晰度") {
-                        Picker("Wi-Fi 清晰度", selection: $wifiQuality) {
-                            ForEach(DYVideoQuality.allCases) { Text($0.title).tag($0.rawValue) }
+                    // 清晰度与弹幕密度是引擎参数，已搬进功能中心（单一真源，改一处就够）
+                    NavigationLink {
+                        DYFeatureCenterScreen()
+                    } label: {
+                        DDSettingRow(icon: "dial.medium", tint: DDSettingTint.blue, title: "清晰度 / 弹幕密度",
+                                     subtitle: "已移到功能中心，跟其它开关放在一起") {
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
                         }
-                        .labelsHidden()
-                        .accessibilityIdentifier("settings.quality.wifi")
                     }
-                    DDSettingRow(icon: "antenna.radiowaves.left.and.right", tint: DDSettingTint.blue, title: "蜂窝数据清晰度") {
-                        Picker("蜂窝数据清晰度", selection: $cellularQuality) {
-                            ForEach(DYVideoQuality.allCases) { Text($0.title).tag($0.rawValue) }
-                        }
-                        .labelsHidden()
-                        .accessibilityIdentifier("settings.quality.cellular")
-                    }
-                } header: { Text("清晰度") } footer: {
-                    Text("自动：用这条视频最清晰的一档。选固定清晰度时，没有这一档就用比它低的最近一档。")
-                }
+                    .accessibilityIdentifier("settings.engine.center")
+                } header: { Text("播放引擎") }
 
                 Section {
-                    DDSettingRow(icon: "sun.max.fill", tint: DDSettingTint.orange, title: "环境光", subtitle: "视频没铺满时四周跟随画面颜色") {
-                        Toggle("环境光", isOn: ambientOn).labelsHidden().tint(Color(uiColor: .systemGreen))
-                            .accessibilityIdentifier("settings.ambient")
-                    }
                     DDSettingRow(icon: "speaker.slash.fill", tint: DDSettingTint.orange, title: "打开时默认静音", subtitle: "不打断正在放的音乐") {
                         Toggle("打开时默认静音", isOn: $launchMuted).labelsHidden().tint(Color(uiColor: .systemGreen))
                             .accessibilityIdentifier("settings.launch.muted")
-                    }
-                    DDSettingRow(icon: "text.bubble.fill", tint: DDSettingTint.orange, title: "弹幕") {
-                        Toggle("显示弹幕", isOn: $danmakuEnabled).labelsHidden().tint(Color(uiColor: .systemGreen))
-                            .accessibilityIdentifier("douyin.danmaku.enabled")
-                    }
-                    DDSettingRow(icon: "line.3.horizontal.decrease", tint: DDSettingTint.orange, title: "弹幕密度") {
-                        Picker("弹幕密度", selection: $density) {
-                            ForEach(DYDanmakuPolicy.Density.allCases) { Text($0.title).tag($0.rawValue) }
-                        }
-                        .labelsHidden()
-                        .disabled(!danmakuEnabled)
-                        .accessibilityIdentifier("douyin.danmaku.density")
                     }
                     DDSettingRow(icon: "pip.enter", tint: DDSettingTint.orange, title: "离开应用时自动画中画") {
                         Toggle("离开应用时自动画中画", isOn: $autoPiP).labelsHidden().tint(Color(uiColor: .systemGreen))
@@ -127,7 +105,7 @@ struct DYSettingsScreen: View {
                             .accessibilityIdentifier("settings.precache.next")
                     }
                 } header: { Text("播放") } footer: {
-                    Text("倍速、静音、听书、自动连播、铺满宽度、发弹幕在播放页菜单里。")
+                    Text("环境光 / 弹幕等按默认厂商行为运行；可自由选择的开关都在「功能中心」。")
                 }
 
                 Section {

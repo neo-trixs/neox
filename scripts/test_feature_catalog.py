@@ -19,24 +19,41 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "neox/Features/DYFeature.swift"
 
-ENTRY = re.compile(
-    r'DYFeature\(\s*id:\s*"(?P<id>[^"]+)"(?P<body>.*?)\)\s*,?\s*(?://[^\n]*)?\n',
-    re.S,
-)
+ENTRY = re.compile(r'DYFeature\(\s*id:\s*"(?P<id>[^"]+)"')
+
+
+def entries_source(text: str):
+    """按括号配平切出每个 DYFeature(...)，返回 (id, 参数文本)。
+    正则做不到：参数里有闭包（map { ... }），非贪婪会在闭包里的第一个 ')' 就断。"""
+    for match in ENTRY.finditer(text):
+        start = match.end()
+        depth = 1
+        index = start
+        while index < len(text) and depth:
+            char = text[index]
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+            index += 1
+        yield match.group("id"), text[start:index]
 KEY = re.compile(r'key:\s*"([^"]+)"')
+KEY_EXPR = re.compile(r'key:\s*([A-Za-z_][A-Za-z0-9_.]*)\s*[,)]')
+CONST = re.compile(r'static let (\w+)\s*=\s*"([^"]+)"')
 PLANNED = re.compile(r'planned:\s*"([^"]+)"')
 
 
 def entries() -> list[dict]:
     text = CATALOG.read_text()
     out = []
-    for match in ENTRY.finditer(text):
-        body = match.group("body")
+    for entry_id, body in entries_source(text):
         key = KEY.search(body)
+        expr = KEY_EXPR.search(body)
         planned = PLANNED.search(body)
         out.append({
-            "id": match.group("id"),
+            "id": entry_id,
             "key": key.group(1) if key else None,
+            "keyexpr": expr.group(1).split(".")[-1] if expr else None,
             "planned": planned.group(1) if planned else None,
         })
     return out
@@ -61,19 +78,23 @@ def main() -> int:
     haystack = "\n".join(p.read_text(errors="replace") for p in sources)
     settings = (ROOT / "neox/DYSettingsScreen.swift").read_text()
 
-    wired, loose, planned = [], [], []
+    wired, planned = [], []
+    consts = dict((m.group(1), m.group(2)) for m in CONST.finditer(haystack))
     for item in items:
         if item["planned"]:
             planned.append(item["id"])
             if item["key"]:
                 problems.append(f"{item['id']} 标了 planned 却还带 key（{item['key']}）—— 会让人以为能开")
             continue
-        if not item["key"]:
+        # key 可以是字面量，也可以写成常量（key: DYVideoQuality.wifiKey）
+        literal = item["key"]
+        if literal is None and item["keyexpr"]:
+            literal = consts.get(item["keyexpr"])
+        if literal is None:
             problems.append(f"{item['id']} 既没 key 也没 planned —— 这个开关点了不会有任何事")
             continue
-        # 键要在 catalog 之外真被读到（静态出现即可：AppStorage 参数、常量声明、字符串键读取）
-        if item["key"] not in haystack:
-            problems.append(f"{item['id']} 的键 {item['key']} 在 catalog 之外没有任何读取点 ⇒ 未接线")
+        if literal not in haystack:
+            problems.append(f"{item['id']} 的键 {literal} 在 catalog 之外没有任何读取点 ⇒ 未接线")
         else:
             wired.append(item["id"])
 
@@ -98,10 +119,31 @@ def main() -> int:
     if "onOpenFeatures: { showFeatures = true }" not in (ROOT / "neox/DYVideoPages.swift").read_text():
         problems.append("DYVideoPages 没把 onOpenFeatures 接上（面板里的按钮会是死的）")
 
-    # 常用区至少要 6 个，否则「常用」这个区没意义
-    pinned = len(re.findall(r"pinned:\s*true", CATALOG.read_text()))
-    if pinned < 6:
-        problems.append(f"常用区只有 {pinned} 个（应 ≥6）")
+    # 引擎参数已搬进功能中心：设置页不许再留同一批键的控制（两个真源）
+    for legacy in ("settings.quality.wifi", "settings.quality.cellular", "douyin.danmaku.density"):
+        if legacy in settings:
+            problems.append(f"设置页还留着 {legacy} —— 它已搬进功能中心，两处会打架")
+    if "settings.engine.center" not in settings:
+        problems.append("设置页没有再指向功能中心的入口（settings.engine.center）")
+
+    # 选择器行必须带 choices 与 defaultChoice（不然 Picker 没选项/没默认值）
+    text = CATALOG.read_text()
+    for entry_id, body in entries_source(text):
+        if "choices:" in body and "defaultChoice:" not in body:
+            problems.append(f"{entry_id} 有 choices 但没有 defaultChoice")
+
+    text = CATALOG.read_text()
+    adjustable = len(re.findall(r"adjustable:\s*true", text))
+    if not 3 <= adjustable <= 8:
+        problems.append(f"可自由选择的开关有 {adjustable} 个（只该留几个：3~8）")
+    pinned = len(re.findall(r"pinned:\s*true", text))
+    if pinned > adjustable:
+        problems.append("pinned 数量多于可调项 —— 常用区里会出现不能动的行")
+    # 「非可调项按默认厂商行为」必须有代码把它压回默认，否则就是暗地里生效
+    if "applyVendorDefaults" not in (ROOT / "neox/NeoxApp.swift").read_text():
+        problems.append("NeoxApp 启动时没调 DYFeatureCatalog.applyVendorDefaults() —— 旧值会继续生效")
+    if "static func applyVendorDefaults" not in text:
+        problems.append("catalog 里没有 applyVendorDefaults 实现")
 
     print(f"登记 {len(items)} 项：已接线 {len(wired)}，未接线 {len(planned)}；"
           f"键 {len(keys)} 个；常用 {pinned} 个")

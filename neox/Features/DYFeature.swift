@@ -37,7 +37,10 @@ struct DYFeature: Identifiable {
 
     let id: String
     let group: Group
-    /// 常用：功能中心顶部单独一区（不用翻组就能碰到的 6 个）。
+    /// 可自由选择：只有 true 的行在面板上出现一个开关；
+    /// false = 跟随「默认厂商行为」，不在界面上给入口（值由 applyVendorDefaults 统一压回默认）。
+    var adjustable = false
+    /// 常用：功能中心顶部单独一区（不用翻组就能碰到的几个）。
     /// ⚠ 声明在 title 之前：合成 memberwise init 按声明顺序收参数，
     /// 调用处写 `id:group:pinned:title:` 才合得上（CI 报过 “argument 'title' must precede 'pinned'”）。
     var pinned = false
@@ -48,6 +51,15 @@ struct DYFeature: Identifiable {
     var `default` = true
     /// 还没接线：面板上灰掉并显示原因
     var planned: String? = nil
+    /// 非空 = 这一行是选择器（清晰度 / 密度这类枚举），选中值按字符串存同一个 key
+    var choices: [Choice]? = nil
+    var defaultChoice: String? = nil
+
+    struct Choice: Identifiable, Hashable {
+        let value: String
+        let title: String
+        var id: String { value }
+    }
     /// 开关一变就要通知的人（例如清缓存）
     var onChange: (() -> Void)? = nil
 }
@@ -56,19 +68,32 @@ enum DYFeatureCatalog {
     /// 单表：所有开关按组排列。**新增能力只加一行**，别去别处再造一个入口。
     static let all: [DYFeature] = [
         // 播放
-        DYFeature(id: "autoplay", group: .playback, pinned: true, title: "自动连播",
+        DYFeature(id: "autoplay", group: .playback, pinned: true, adjustable: true, title: "自动连播",
                   subtitle: "播完自动滑到下一条", key: "douyin_autoplay_v1", default: false),
-        DYFeature(id: "mute", group: .playback, pinned: true, title: "默认静音",
+        DYFeature(id: "mute", group: .playback, pinned: true, adjustable: true, title: "默认静音",
                   subtitle: "进来先不出声，需要时在播放页取消", key: "douyin_muted_v1", default: false),
-        DYFeature(id: "bgplay", group: .playback, title: "后台播放",
+        DYFeature(id: "bgplay", adjustable: true, group: .playback, title: "后台播放",
                   subtitle: "切后台继续出声", key: "douyin_bg_play_v1", default: false),
-        DYFeature(id: "precache", group: .playback, pinned: true, title: "自动缓存下一个视频",
+        DYFeature(id: "precache", group: .playback, pinned: true, adjustable: true, title: "自动缓存下一个视频",
                   subtitle: "滑到下一条秒开；关掉更省流量和存储", key: "douyin_precache_next_v1"),
-        DYFeature(id: "autopip", group: .playback, title: "离开应用自动画中画",
+        DYFeature(id: "autopip", group: .playback, adjustable: true, title: "离开应用自动画中画",
                   key: "douyin_auto_pip_v1", default: false),
         DYFeature(id: "ambient", group: .playback, title: "环境光",
                   subtitle: "画面外溢到背景", key: "douyin_ambient_dim_v1"),
         DYFeature(id: "danmaku", group: .playback, title: "显示弹幕", key: "douyin_danmaku_v1"),
+        // 引擎参数（原来在设置页「清晰度」组与弹幕密度行）：搬进来做单一真源
+        DYFeature(id: "quality.wifi", group: .playback, title: "Wi-Fi 清晰度",
+                  key: DYVideoQuality.wifiKey, default: false,
+                  choices: DYVideoQuality.allCases.map { DYFeature.Choice(value: $0.rawValue, title: $0.title) },
+                  defaultChoice: DYVideoQuality.auto.rawValue),
+        DYFeature(id: "quality.cellular", group: .playback, title: "蜂窝数据清晰度",
+                  key: DYVideoQuality.cellularKey, default: false,
+                  choices: DYVideoQuality.allCases.map { DYFeature.Choice(value: $0.rawValue, title: $0.title) },
+                  defaultChoice: DYVideoQuality.auto.rawValue),
+        DYFeature(id: "danmaku.density", group: .playback, title: "弹幕密度",
+                  key: DYDanmakuPolicy.densityKey, default: false,
+                  choices: DYDanmakuPolicy.Density.allCases.map { DYFeature.Choice(value: $0.rawValue, title: $0.title) },
+                  defaultChoice: DYDanmakuPolicy.Density.standard.rawValue),
         DYFeature(id: "backgroundsound", group: .playback, title: "后台直播声音",
                   subtitle: "切后台后直播继续响", key: "douyin_live_background_sound_v1", default: false),
 
@@ -77,12 +102,12 @@ enum DYFeatureCatalog {
                   subtitle: "关掉按推荐原顺序", key: "douyin_portrait_mix_v1", default: false),
         DYFeature(id: "landscapeonly", group: .interface, title: "横屏只放横屏内容",
                   key: "douyin_wide_landscape_v1", default: false),
-        DYFeature(id: "union", group: .interface, pinned: true, title: "统一媒体源",
+        DYFeature(id: "union", group: .interface, pinned: true, adjustable: true, title: "统一媒体源",
                   subtitle: "瓜果 + 推荐合成一条流，去重并去掉放不出来的", key: "douyin_union_media_v1"),
         // 参考的插件里有「顶栏净化 / 隐藏红点」（HJJHelper: dai_v101_topbar_cleaner_enabled /
         // dai_v101_topbar_hide_reddot）。顶栏我们已经整排删掉；红点这条现在真接线了：
         // 关掉后底部标签、模块菜单、页面红点全部不画（见 DYBadges.hidden 的读取点）。
-        DYFeature(id: "hidebadge", group: .interface, pinned: true, title: "隐藏未读红点",
+        DYFeature(id: "hidebadge", group: .interface, title: "隐藏未读红点",
                   subtitle: "底部标签与菜单都不显红点", key: "douyin_hide_badge_v1", default: false),
 
         // 内容源
@@ -103,7 +128,25 @@ enum DYFeatureCatalog {
                   subtitle: "占存储；Wi-Fi 下才下载", key: "douyin_offline_auto_download", default: false),
     ]
 
-    static var pinned: [DYFeature] { all.filter(\.pinned) }
+    /// 面板上真正出现的行：只有「可自由选择」的那几个
+    static var adjustable: [DYFeature] { all.filter(\.adjustable) }
+    static var pinned: [DYFeature] { all.filter(\.pinned && \.adjustable) }
+
+    /// 把「不自由选择」的那些压回默认厂商行为。App 启动时跑一次：
+    /// 旧版本留在 UserDefaults 里的值不再生效 —— 界面上没入口的东西，暗地里生效才是坑。
+    static func applyVendorDefaults(_ defaults: UserDefaults = .standard) {
+        var changed = 0
+        for feature in all where !feature.adjustable {
+            guard let key = feature.key else { continue }
+            let value: Any = feature.choices != nil
+                ? (feature.defaultChoice ?? "")
+                : feature.default
+            if let current = defaults.object(forKey: key), "\\(current)" == "\\(value)" { continue }
+            defaults.set(value, forKey: key)
+            changed += 1
+        }
+        if changed > 0 { DYLiveModel.log("DDFEATURE 默认厂商行为已压回：\(changed) 项") }
+    }
 
     /// 组内列表：已提到「常用」的项不再重复出现
     static func features(_ group: DYFeature.Group) -> [DYFeature] {
@@ -117,12 +160,15 @@ struct DYFeatureRow: View {
     /// 改完通知面板（面板据此弹一行「已保存」＋轻点反馈）
     var onChanged: ((DYFeature, Bool) -> Void)? = nil
     @State private var on: Bool
+    @State private var choice: String
 
     init(feature: DYFeature, onChanged: ((DYFeature, Bool) -> Void)? = nil) {
         self.feature = feature
         self.onChanged = onChanged
         let stored = feature.key.flatMap { UserDefaults.standard.object(forKey: $0) as? Bool }
         _on = State(initialValue: stored ?? feature.default)
+        let storedChoice = feature.key.flatMap { UserDefaults.standard.string(forKey: $0) }
+        _choice = State(initialValue: storedChoice ?? feature.defaultChoice ?? "")
     }
 
     var body: some View {
@@ -136,7 +182,17 @@ struct DYFeatureRow: View {
                 }
             }
             Spacer(minLength: 8)
-            if feature.planned != nil {
+            if let choices = feature.choices {
+                Picker("", selection: $choice) {
+                    ForEach(choices) { Text($0.title).tag($0.value) }
+                }
+                .labelsHidden()
+                .accessibilityIdentifier("feature.\(feature.id)")
+                .ddOnChange(of: choice) { _, value in
+                    if let key = feature.key { UserDefaults.standard.set(value, forKey: key) }
+                    DYLiveModel.log("DDFEATURE \(feature.id)=\(value)")
+                }
+            } else if feature.planned != nil {
                 Text("未接线").font(.caption).foregroundStyle(.tertiary)
             } else {
                 Toggle("", isOn: $on).labelsHidden().tint(Color(uiColor: .systemGreen))
@@ -200,11 +256,11 @@ struct DYFeatureCenterScreen: View {
                 } header: {
                     Label("常用", systemImage: "pin.fill")
                 } footer: {
-                    Text("这 6 个是日常最常动的；下面按组列全部。改完立刻生效，不用重启。")
+                    Text("只有这几个可以自由选择；其余特性按默认厂商行为运行，不在这里给开关。")
                 }
             }
             ForEach(DYFeature.Group.allCases) { group in
-                let items = DYFeatureCatalog.features(group).filter(matches)
+                let items = DYFeatureCatalog.features(group).filter { $0.adjustable && matches($0) }
                 if !items.isEmpty {
                     Section {
                         ForEach(items) { feature in
@@ -215,7 +271,7 @@ struct DYFeatureCenterScreen: View {
                     }
                 }
             }
-            if DYFeatureCatalog.all.filter(matches).isEmpty {
+            if DYFeatureCatalog.adjustable.filter(matches).isEmpty {
                 Section {
                     Text("没有匹配「\(query)」的开关").foregroundStyle(.secondary)
                 }

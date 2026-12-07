@@ -162,6 +162,9 @@ struct NeoxApp: App {
         // 「一行都没跑」的状态（CI 实测：日志里没有任何 Test Case 行）。
         // 测试只需要一个能拉起 test bundle 的空壳。
         if NeoxApp.isRunningTests { return }
+        // 功能中心只留「可自由选择」的几个开关，其余特性一律按默认厂商行为跑：
+        // 启动时把那些键压回默认，避免旧版本留下的值在没入口的地方继续生效。
+        DYFeatureCatalog.applyVendorDefaults()
         DispatchQueue.main.async { DYDebugSeed.applyIfPresent() }
         // 信息里的图片/封面都走网页：默认的 URLCache 又小又是内存为主，进聊天每次都要重新下载。
         // 放大到 512MB 磁盘（跨启动复用），能省掉大部分重复请求。
