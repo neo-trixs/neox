@@ -54,6 +54,21 @@ struct DYFeature: Identifiable {
     /// 非空 = 这一行是选择器（清晰度 / 密度这类枚举），选中值按字符串存同一个 key
     var choices: [Choice]? = nil
     var defaultChoice: String? = nil
+    /// 键里存的是 Int raw（「弹幕密度」那条 AppStorage 就是 Int）：写回时要转 NSNumber，
+    /// 写成 String 的话按 Int 读的那边读不到。
+    var choiceIsInt = false
+
+    func writeChoice(_ raw: String, into defaults: UserDefaults = .standard) {
+        guard let key else { return }
+        if choiceIsInt, let number = Int(raw) { defaults.set(number, forKey: key) }
+        else { defaults.set(raw, forKey: key) }
+    }
+
+    func storedChoice(from defaults: UserDefaults = .standard) -> String {
+        guard let key else { return defaultChoice ?? "" }
+        if choiceIsInt, let number = defaults.object(forKey: key) as? Int { return String(number) }
+        return defaults.string(forKey: key) ?? defaultChoice ?? ""
+    }
 
     struct Choice: Identifiable, Hashable {
         let value: String
@@ -92,8 +107,10 @@ enum DYFeatureCatalog {
                   defaultChoice: DYVideoQuality.auto.rawValue),
         DYFeature(id: "danmaku.density", group: .playback, title: "弹幕密度",
                   key: DYDanmakuPolicy.densityKey, default: false,
-                  choices: DYDanmakuPolicy.Density.allCases.map { DYFeature.Choice(value: $0.rawValue, title: $0.title) },
-                  defaultChoice: DYDanmakuPolicy.Density.standard.rawValue),
+                  choices: DYDanmakuPolicy.Density.allCases.map {
+                      DYFeature.Choice(value: String($0.rawValue), title: $0.title)
+                  },
+                  defaultChoice: String(DYDanmakuPolicy.Density.standard.rawValue), choiceIsInt: true),
         DYFeature(id: "backgroundsound", group: .playback, title: "后台直播声音",
                   subtitle: "切后台后直播继续响", key: "douyin_live_background_sound_v1", default: false),
 
@@ -137,12 +154,15 @@ enum DYFeatureCatalog {
     static func applyVendorDefaults(_ defaults: UserDefaults = .standard) {
         var changed = 0
         for feature in all where !feature.adjustable {
+            guard feature.key != nil else { continue }
+            if feature.choices != nil {
+                feature.writeChoice(feature.defaultChoice ?? "", into: defaults)
+                changed += 1
+                continue
+            }
             guard let key = feature.key else { continue }
-            let value: Any = feature.choices != nil
-                ? (feature.defaultChoice ?? "")
-                : feature.default
-            if let current = defaults.object(forKey: key), "\\(current)" == "\\(value)" { continue }
-            defaults.set(value, forKey: key)
+            if let current = defaults.object(forKey: key) as? Bool, current == feature.default { continue }
+            defaults.set(feature.default, forKey: key)
             changed += 1
         }
         if changed > 0 { DYLiveModel.log("DDFEATURE 默认厂商行为已压回：\(changed) 项") }
@@ -167,8 +187,7 @@ struct DYFeatureRow: View {
         self.onChanged = onChanged
         let stored = feature.key.flatMap { UserDefaults.standard.object(forKey: $0) as? Bool }
         _on = State(initialValue: stored ?? feature.default)
-        let storedChoice = feature.key.flatMap { UserDefaults.standard.string(forKey: $0) }
-        _choice = State(initialValue: storedChoice ?? feature.defaultChoice ?? "")
+        _choice = State(initialValue: feature.storedChoice())
     }
 
     var body: some View {
@@ -189,7 +208,7 @@ struct DYFeatureRow: View {
                 .labelsHidden()
                 .accessibilityIdentifier("feature.\(feature.id)")
                 .ddOnChange(of: choice) { _, value in
-                    if let key = feature.key { UserDefaults.standard.set(value, forKey: key) }
+                    feature.writeChoice(value)
                     DYLiveModel.log("DDFEATURE \(feature.id)=\(value)")
                 }
             } else if feature.planned != nil {
