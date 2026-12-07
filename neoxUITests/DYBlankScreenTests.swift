@@ -68,18 +68,13 @@ final class DYBlankScreenTests: XCTestCase {
 
     /// 瓜果页：刷新媒体信息（点 ⟳ 与下拉同一条路径），刷新后内容不丢。
     /// 数据来自包内 media_feed.json，不联网、不需要账号。
+    /// 直接用 DOUDUO_OPEN=mango 落页：顶栏页签压在视频层之上，模拟器里点不中。
     func testMangoRefreshMediaFeed() throws {
         continueAfterFailure = false
-        let app = launch()
-
-        let mangoTab = app.buttons["douyin.channel.mango"]
-        XCTAssertTrue(mangoTab.waitForExistence(timeout: 30), app.debugDescription)
-        // 顶栏页签压在视频层之上，XCUITest 的 AX「滚动到可见」在这层会报
-        // kAXErrorCannotComplete（CI 实测 2026-12-07）；改按坐标点。
-        mangoTab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let app = launch(["DOUDUO_OPEN": "mango"])
 
         let refresh = app.buttons["mango.refresh"]
-        XCTAssertTrue(refresh.waitForExistence(timeout: 20), "瓜果页没有刷新按钮\n" + app.debugDescription)
+        XCTAssertTrue(refresh.waitForExistence(timeout: 30), "瓜果页没有刷新按钮\n" + app.debugDescription)
 
         // 包内 media_feed.json 现成数据：四分类计数按钮在，且至少渲染出一条媒体
         XCTAssertTrue(app.buttons["mango.kind.video"].waitForExistence(timeout: 10), app.debugDescription)
