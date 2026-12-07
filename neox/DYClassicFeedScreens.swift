@@ -312,8 +312,6 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
                 case "search": openSearch()
                 case "mine": showMine = true
                 case "follow": tab = .follow
-                // UI 测试：直接落在瓜果页（白屏回归要验「刷新媒体信息」，不能靠顶点栏）
-                case "mango": tab = .mango
                 case "author": authorTarget = current?.author
                 case "comments": showComments = true
                 case "messages": showMessages = true
