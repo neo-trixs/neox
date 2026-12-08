@@ -3,15 +3,39 @@
 import os, pathlib, re, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
 player = (root/'neox/ShortVideoPlayer.swift').read_text()
-live = (root/'neox/DYLiveFeed.swift').read_text()
+import sys
+sys.path.insert(0, str(root / 'scripts'))
+import gate_support  # noqa: E402  —— 按符号找文件，别按老路径找
+
+_live_path, live = gate_support.require_symbol(r'(?:enum|struct) DYLivePlaybackGate\b')
 pending = (root/'neox/DYCommentPending.swift').read_text().replace('import Foundation', '')
-playback = player[player.index('enum DDPlaybackPauseReason'):player.index('/// 抖音视频 CDN')]
+_pp_path, _pp_text = gate_support.require_symbol(r'enum DDPlaybackPauseReason\b')
+playback = gate_support.block(_pp_text, 'enum DDPlaybackPauseReason',
+                              '/// 抖音视频 CDN' if '/// 抖音视频 CDN' in _pp_text else None)
 m = re.search(r'    static func apply\(appIsActive: Bool, command: DYLiveSceneCommand\) -> Bool \{.*?\n    \}\n', live, re.S)
+if not m:
+    # 换行/缩进变了也要能取到：退一步用花括号配平来切
+    start = live.find('static func apply(appIsActive: Bool, command: DYLiveSceneCommand) -> Bool {')
+    if start != -1:
+        depth, i = 0, live.index('{', start)
+        while i < len(live):
+            if live[i] == '{': depth += 1
+            elif live[i] == '}':
+                depth -= 1
+                if depth == 0:
+                    class _M:  # 给下面 m[0] 用
+                        def __init__(self, text): self._text = text
+                        def __getitem__(self, _): return self._text
+                    m = _M(live[start:i + 1])
+                    break
+            i += 1
 assert m, 'live gate apply() not found'
 apply = m[0]
 assert 'coverLevel: coverLevel' in player, 'PlayerPage must register with its cover level'
 assert 'DDPlayback.shared.isUncovered(level: coverLevel)' in player, 'foreground resume must honour cover level'
-assert '.environment(\\.ddCoverLevel' in (root/'neox/DouyinExtrasBridge.swift').read_text(), 'DYListPlayer must publish its level'
+# DYListPlayer 已搬到 neox/DYListPlayer.swift：判据跟着符号走
+_list_path, _list_text = gate_support.require_symbol(r'\.environment\(\\\.ddCoverLevel')
+assert '.environment(\\.ddCoverLevel' in _list_text, 'DYListPlayer must publish its level'
 swift = r'''
 import Foundation
 enum UIApplication { enum State { case active, background }; static let shared = Fake(); final class Fake { var applicationState = State.active } }

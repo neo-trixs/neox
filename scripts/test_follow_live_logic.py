@@ -12,6 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "neox/FollowLiveLogicMain.swift"
 
+import sys
+sys.path.insert(0, str(ROOT / "scripts"))
+import gate_support  # noqa: E402  —— 按符号找文件，别按老路径找
+
 
 class FollowLiveLogicTests(unittest.TestCase):
     def test_logic_suite(self):
@@ -31,7 +35,10 @@ class FollowLiveLogicTests(unittest.TestCase):
         self.assertIn("DYFollowLiveLogicTests passed", ran.stdout)
 
     def test_cache_holds_metadata_only(self):
-        meta = SOURCE.read_text().split("struct DYFollowMetadata", 1)[1].split("struct DYFollowMetadataCache", 1)[0]
+        # DYFollowMetadata / DYFollowMetadataCache 已搬进 Packages/NeoxCore；
+        # 判据跟着符号走，而不是跟着旧路径红。
+        source, text = gate_support.require_symbol(r"struct DYFollowMetadata\b")
+        meta = gate_support.block(text, "struct DYFollowMetadata", "struct DYFollowMetadataCache")
         self.assertNotIn("hls", meta)
         self.assertNotIn("flv", meta)
         self.assertNotIn("cookie", meta.lower())
