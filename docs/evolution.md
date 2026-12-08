@@ -140,3 +140,16 @@ git -c http.version=HTTP/1.1 push origin main
 ```
 
 这条已经在本机反复救过场；不要靠重试碰运气，直接降到 HTTP/1.1。
+
+## 里程碑：隔离台账清零（47 → 0）
+
+`config/gates-quarantine.json` 的 `items` 现在是空的，`budget: 0`。
+这不是「把红的删掉」——每一条都是先判定谁对（代码 or 判据），再动对应那一侧：
+
+- 代码搬了家 → 判据按符号/标记找文件（`scripts/gate_support.py`）
+- 夹具需要跨模块依赖 → 直接编 `Packages/NeoxCore` 源码，不依赖链接产物
+- 断言写的是旧设计 → 改判据（如 `onChange` → `ddOnChange`、环境光不再给自由开关）
+- 实现真的丢了/成了死代码 → 删死代码（`layoutAModuleButton`、`ambientOn`）
+- 需要 UIKit 的类被当纯逻辑编 → 补最小 stub，把要验的行为真跑起来
+
+铁律仍然有效：台账只准减不准增。将来有判据烂掉，先登记再修，登记时必须写清原因与修法。

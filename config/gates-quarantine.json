@@ -4,12 +4,6 @@
   "规矩：只准减不准增（budget 只能下调）；转绿后必须立刻删除对应条目。",
   "每条带原因与处理办法 —— 没有原因的不许登记。"
  ],
- "budget": 1,
- "items": {
-  "test_cover_level_and_drafts.py": {
-   "reason": "夹具把 UIKit 类 DDPlayback 当纯逻辑编译：锚点漂移已按符号修好（gate_support 找符号），但夹具仍需要 DDPlayback 的真实构建产物",
-   "fix": "夹具改用 SwiftPM 产物（swift build 后链接 NeoxCore/neox 模块），或把暂停决策再抽一层纯函数出来单独测",
-   "last": "cannot find 'DDPlayback' in scope（断言部分已绿，仅编译夹具红）"
-  }
- }
+ "budget": 0,
+ "items": {}
 }

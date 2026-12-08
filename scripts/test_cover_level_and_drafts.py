@@ -12,6 +12,8 @@ pending = (root/'neox/DYCommentPending.swift').read_text().replace('import Found
 _pp_path, _pp_text = gate_support.require_symbol(r'enum DDPlaybackPauseReason\b')
 playback = gate_support.block(_pp_text, 'enum DDPlaybackPauseReason',
                               '/// 抖音视频 CDN' if '/// 抖音视频 CDN' in _pp_text else None)
+# 夹具需要 DDPlayback 本体：只给暂停原因枚举的话，测试里 DDPlayback.shared 直接找不到
+_playback_class = gate_support.balanced_block(player, "final class DDPlayback {")
 m = re.search(r'    static func apply\(appIsActive: Bool, command: DYLiveSceneCommand\) -> Bool \{.*?\n    \}\n', live, re.S)
 if not m:
     # 换行/缩进变了也要能取到：退一步用花括号配平来切
@@ -53,7 +55,7 @@ struct DYCommentImageDraft: Equatable {}
 struct DYComment {}
 enum DYLivePlaybackGate {
 ''' + apply + '''}
-''' + playback + pending + r'''
+''' + playback + _playback_class + pending + r'''
 @main struct T { @MainActor static func main() {
   var fails = 0
   func check(_ b: Bool, _ n: String) { print((b ? "PASS " : "FAIL ") + n); if !b { fails += 1 } }
