@@ -52,6 +52,8 @@ require("item.cover" in discover, "发现页没有用条目封面（item.cover�
 require("CachedAsyncImage(url: cover" in discover, "发现页封面没走统一图片缓存")
 require("thumbnailMaxPixel" in discover, "封面没申请缩略图 —— 列表滚动会抖")
 require("placeholder:" in discover, "封面加载中/失败没有占位（会闪白块）")
+require("sourceFilter" in discover, "「发现」的来源不能点着筛选（只能靠搜索找内容）")
+require("accessibilityIdentifier(\"discover.source." in discover, "来源筛选项没有可测标识")
 
 # ---- 4. 深色模式：会话相关页面不许写死黑白色
 for name, text in (("DYIMChatScreen.swift", chat),

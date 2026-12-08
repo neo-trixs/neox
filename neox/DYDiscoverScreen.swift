@@ -18,9 +18,11 @@ struct DYDiscoverScreen: View {
     @State private var feed = DYMediaStore.load()
     @State private var kind: DYMediaKind = .video
     @State private var query = ""
+    /// 点某个来源就只看它（再点一次取消）——「发现」里找内容最快的方式
+    @State private var sourceFilter: String?
 
     private var items: [DYMediaItem] {
-        Array(feed.items(kind: kind, source: nil, query: query).prefix(24))
+        Array(feed.items(kind: kind, source: sourceFilter, query: query).prefix(24))
     }
 
     var body: some View {
@@ -173,18 +175,30 @@ struct DYDiscoverScreen: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(presentation.color(.title))
             ForEach(Array(feed.sources.prefix(8))) { source in
-                HStack(spacing: 10) {
-                    Circle()
-                        .fill(presentation.color(.accent).opacity(0.7))
-                        .frame(width: 8, height: 8)
-                    Text(source.name)
-                        .font(.system(size: 15))
-                        .foregroundStyle(presentation.color(.title))
-                    Spacer()
-                    Text("\(count(of: source.id)) 条")
-                        .font(.system(size: 13))
-                        .foregroundStyle(presentation.color(.subtitle))
+                Button {
+                    sourceFilter = sourceFilter == source.id ? nil : source.id
+                } label: {
+                    HStack(spacing: 10) {
+                        Circle()
+                            .fill(presentation.color(.accent).opacity(sourceFilter == source.id ? 1 : 0.45))
+                            .frame(width: 8, height: 8)
+                        Text(source.name)
+                            .font(.system(size: 15, weight: sourceFilter == source.id ? .semibold : .regular))
+                            .foregroundStyle(presentation.color(.title))
+                        Spacer()
+                        Text("\(count(of: source.id)) 条")
+                            .font(.system(size: 13))
+                            .foregroundStyle(presentation.color(.subtitle))
+                        if sourceFilter == source.id {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(presentation.color(.accent))
+                        }
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("discover.source.\(source.id)")
             }
         }
         .padding(16)
