@@ -22,9 +22,12 @@ class FollowLiveLogicTests(unittest.TestCase):
     def test_logic_suite(self):
         with tempfile.TemporaryDirectory(prefix="doudou-follow-logic-") as tmp:
             binary = Path(tmp) / "follow-logic"
+            # 源码直接编进来：把 `import NeoxCore` 剥掉（同一个编译单元里不需要也不可用）
+            stripped = Path(tmp) / "FollowLiveLogicMain.swift"
+            stripped.write_text(SOURCE.read_text().replace("import NeoxCore\n", ""))
             completed = subprocess.run(
                 ["swiftc", "-parse-as-library", "-D", "FOLLOW_LIVE_LOGIC_MAIN",
-                 *swiftpm_fixture.build_flags(), str(SOURCE), "-o", str(binary)],
+                 *swiftpm_fixture.sources(), str(stripped), "-o", str(binary)],
                 check=False,
                 capture_output=True,
                 text=True,

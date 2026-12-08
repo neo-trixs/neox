@@ -59,6 +59,20 @@ def ensure_built(force: bool = False) -> Path:
     return directory
 
 
+def sources() -> list[str]:
+    """把 NeoxCore 的源码直接编进夹具（最稳的一种：不依赖产物目录布局，也不依赖链接器）。
+
+    为什么最终选这个而不是 `-lNeoxCore`：
+    CI 上产物落在 .build/<triple>/debug，`swift build --product` 未必产出 libNeoxCore.a，
+    链接一步就变成「找不到库」——红的理由和判据要验的东西毫无关系。
+    直接编源码没有这些前提：编译器看到的就是仓库里的那份代码。
+    """
+    source_dir = PACKAGE / "Sources" / PRODUCT
+    if not source_dir.exists():
+        raise RuntimeError(f"找不到 {source_dir}")
+    return sorted(str(p) for p in source_dir.rglob("*.swift"))
+
+
 def build_flags() -> list[str]:
     """给 swiftc 的连接参数：能找到 NeoxCore 的 .swiftmodule 与静态库。
 

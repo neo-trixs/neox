@@ -67,7 +67,7 @@ print("PASS cache order: long current never downloaded (no bandwidth fight); nex
         """"""
         # DYNetPolicy 已下沉到 NeoxCore：夹具直接吃模块，不再从源码切片
         #（切片会把 DYNetPath/DYStreamLoader 这些 UIKit 依赖一起拖进来，永远拼不齐）
-        harness = "import Foundation\nimport NeoxCore\n" + r'''
+        harness = "import Foundation\n" + r'''
 typealias P = DYNetPolicy.Plan
 func plan(_ cell: Bool, _ wifiSaver: Bool, _ cellSaver: Bool, _ n: Int, streaming: Bool = true) -> P {
     DYNetPolicy.plan(cellular: cell, wifiSaver: wifiSaver, cellSaver: cellSaver, streaming: streaming, limit: n)
@@ -97,9 +97,9 @@ print("PASS net policy: wifi/cellular saver x network")
             # 夹具体引用了 DYAweme（模型在 neox/Models，且带 import NeoxCore）
             # DYStreamPlan / DYNetPolicy 都在 NeoxCore 模块里，直接用产物；
             # 只剩 DYAweme（App 侧 Foundation 模型）需要带源码。
-            f = Path(d) / "NP.swift"; f.write_text(harness)
+            f = Path(d) / "main.swift"; f.write_text(harness)
             binary = Path(d) / "np"
-            build = subprocess.run(["swiftc", *swiftpm_fixture.build_flags(), str(f), "-o", str(binary)],
+            build = subprocess.run(["swiftc", *swiftpm_fixture.sources(), str(f), "-o", str(binary)],
                                    text=True, capture_output=True, timeout=300)
             if build.returncode != 0:
                 self.fail(build.stdout + build.stderr)

@@ -14,7 +14,6 @@ FEED = (ROOT / "neox" / "DYUpstreamFeedScreen.swift").read_text()
 
 MAIN = r'''
 import Foundation
-import NeoxCore
 func check(_ c: Bool, _ m: String) { if !c { print("FAIL", m); exit(1) } }
 typealias P = DYStreamPlan
 
@@ -105,7 +104,7 @@ class StreamPlan(unittest.TestCase):
             p = pathlib.Path(d) / "main.swift"
             p.write_text(MAIN)
             binary = pathlib.Path(d) / "sp"
-            build = subprocess.run(["swiftc", *swiftpm_fixture.build_flags(), str(p), "-o", str(binary)],
+            build = subprocess.run(["swiftc", *swiftpm_fixture.sources(), str(p), "-o", str(binary)],
                                    capture_output=True, text=True, timeout=300)
             self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
             r = subprocess.run([str(binary)], capture_output=True, text=True)
