@@ -5,7 +5,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-source = (ROOT / 'neox/DYMessagesScreen.swift').read_text()
+# 转发面板模型搬到了 DYForwardWebModel.swift
+source = (ROOT / 'neox/DYForwardWebModel.swift').read_text()
 start = source.index('    private func openPanel() {')
 end = source.index('    func webView(', start)
 opening = source[start:end]

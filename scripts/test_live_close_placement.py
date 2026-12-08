@@ -9,7 +9,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "neox/DYLiveFeed.swift").read_text()
+# 直播间页搬到 DYLiveRoomPage.swift，close/键盘布局的 MARK 在 DYLiveChrome.swift，
+# 分屏结构在 DYLiveLayoutToggle.swift —— 三处拼起来才是完整的直播间页上下文
+SOURCE = "\n".join((ROOT / p).read_text() for p in (
+    "neox/DYLiveRoomPage.swift", "neox/DYLiveChrome.swift", "neox/DYLiveLayoutToggle.swift",
+    "neox/DYLiveFeed.swift"))
 START = "// MARK: - live-close-placement\n"
 END = "// MARK: - live-close-placement-end\n"
 
@@ -60,7 +64,7 @@ class LiveClosePlacementTests(unittest.TestCase):
         self.assertIn("DYLiveChromePlacement passed", completed.stdout)
 
     def test_room_page_uses_the_placement_and_keeps_the_other_controls(self):
-        page = SOURCE.split("private struct DYLiveRoomPage", 1)[1].split("private struct DYLiveCategories", 1)[0]
+        page = SOURCE.split("struct DYLiveRoomPage", 1)[1].split("struct DYLiveCategories", 1)[0]
         self.assertIn("DYLiveChromePlacement.closeOnBottomTrailing", page)
         self.assertIn("DYDuoMetrics.foldIsActive(geo)", page)
         self.assertIn("geo.safeAreaInsets.bottom", page)

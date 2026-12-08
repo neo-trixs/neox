@@ -10,7 +10,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "neox/DYLiveFeed.swift").read_text()
+SOURCE = "\n".join((ROOT / p).read_text() for p in (
+    "neox/DYLiveFeed.swift", "neox/DYLiveRoomPage.swift", "neox/DYLiveChrome.swift",
+    "neox/DYLiveModels.swift", "neox/DYLivePlaybackGate.swift"))
 START = "// MARK: - live-playback-gate\n"
 END = "// MARK: - live-playback-gate-end\n"
 

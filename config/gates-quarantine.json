@@ -4,7 +4,7 @@
   "规矩：只准减不准增（budget 只能下调）；转绿后必须立刻删除对应条目。",
   "每条带原因与处理办法 —— 没有原因的不许登记。"
  ],
- "budget": 29,
+ "budget": 23,
  "items": {
   "test_cache_order.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
@@ -51,11 +51,6 @@
    "fix": "按新文件重定锚点（改判据，不改产品代码）",
    "last": "FAILED (errors=3)"
   },
-  "test_forward_picker_readiness.py": {
-   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
-   "fix": "按新文件重定锚点（改判据，不改产品代码）",
-   "last": "FAILED (errors=3)"
-  },
   "test_like_sync.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
    "fix": "按新文件重定锚点（改判据，不改产品代码）",
@@ -71,26 +66,6 @@
    "fix": "读代码判定：改产品代码或废弃判据",
    "last": "FAILED (errors=3)"
   },
-  "test_live_categories.py": {
-   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
-   "fix": "按新文件重定锚点（改判据，不改产品代码）",
-   "last": "FAILED (errors=3)"
-  },
-  "test_live_close_placement.py": {
-   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
-   "fix": "按新文件重定锚点（改判据，不改产品代码）",
-   "last": "FAILED (errors=3)"
-  },
-  "test_live_keyboard_layout.py": {
-   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
-   "fix": "按新文件重定锚点（改判据，不改产品代码）",
-   "last": "FAILED (errors=3)"
-  },
-  "test_live_pane_bounds.py": {
-   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
-   "fix": "按新文件重定锚点（改判据，不改产品代码）",
-   "last": "FAILED (errors=3)"
-  },
   "test_live_playback_gate.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
    "fix": "按新文件重定锚点（改判据，不改产品代码）",
@@ -99,11 +74,6 @@
   "test_live_quality.py": {
    "reason": "断言与当前实现不一致（需人工判定谁对）",
    "fix": "读代码判定：改产品代码或废弃判据",
-   "last": "FAILED (errors=3)"
-  },
-  "test_live_sources.py": {
-   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
-   "fix": "按新文件重定锚点（改判据，不改产品代码）",
    "last": "FAILED (errors=3)"
   },
   "test_message_scan_lifecycle.py": {

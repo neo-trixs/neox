@@ -5,13 +5,15 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "neox/DYLiveFeed.swift").read_text()
+# 直播模型在 DYLiveModels.swift，直播间页在 DYLiveRoomPage.swift；分类枚举也搬了
+SOURCE = "\n".join((ROOT / p).read_text() for p in (
+    "neox/DYLiveModels.swift", "neox/DYLiveFeed.swift"))
 
 
 class LiveCategoryTests(unittest.TestCase):
     def test_real_categories_and_partition_mapping(self):
-        start = SOURCE.index("private enum DYLiveCategoryKind")
-        end = SOURCE.index("\n]", SOURCE.index("private let ddLiveCategories:", start)) + 2
+        start = SOURCE.index("enum DYLiveCategoryKind")
+        end = SOURCE.index("\n]", SOURCE.index("let ddLiveCategories:", start)) + 2
         swift = "import Foundation\nstruct DYLiveZone { let id: String; let type: String; let name: String }\n"
         swift += SOURCE[start:end]
         swift += '''

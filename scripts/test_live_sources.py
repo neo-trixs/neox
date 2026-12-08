@@ -4,7 +4,8 @@ from pathlib import Path
 import subprocess
 import unittest
 
-SOURCE = Path(__file__).resolve().parents[1] / "neox/DYUpstreamFeedScreen.swift"
+# 进房脚本的 requestJS 住在 DouyinBridge.swift
+SOURCE = Path(__file__).resolve().parents[1] / "neox/DouyinBridge.swift"
 HELPER = SOURCE.read_text().split('static let requestJS = #"""', 1)[1].split('    const req =', 1)[0]
 
 

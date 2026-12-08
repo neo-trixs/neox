@@ -61,7 +61,9 @@ print("PASS cache order: long current never downloaded (no bandwidth fight); nex
 
     def test_net_policy(self):
         """"""
-        src = (ROOT / "neox/DYStreamCache.swift").read_text()
+        # DYNetPolicy 下沉到 Packages/NeoxCore；DYStreamCache 里只剩 StreamPlan
+        src = "\n".join((ROOT / p).read_text() for p in (
+            "Packages/NeoxCore/Sources/NeoxCore/DYNetPolicy.swift", "neox/DYStreamCache.swift"))
         a = src.index("enum DYNetPolicy {"); b = src.index("    static var current: Plan {", a)
         fn = src[a:b] + "}\n"
         harness = "import Foundation\n" + fn + r'''
@@ -86,7 +88,11 @@ precondition(plan(true, false, true, 5, streaming: false) == P(lowQuality: false
 print("PASS net policy: wifi/cellular saver x network")
 '''
         with tempfile.TemporaryDirectory() as d:
-            f = Path(d) / "NP.swift"; f.write_text(harness)
+            # 夹具体引用了 DYAweme（模型在 neox/Models，且带 import NeoxCore）
+            aweme = "\n".join((ROOT / p).read_text().replace("import NeoxCore\n", "") for p in (
+                "neox/Models/DYAweme.swift",
+                "Packages/NeoxCore/Sources/NeoxCore/DYStreamPlan.swift"))
+            f = Path(d) / "NP.swift"; f.write_text(aweme + "\n" + harness)
             r = subprocess.run(["swift", str(f)], text=True, capture_output=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         print(r.stdout.strip())

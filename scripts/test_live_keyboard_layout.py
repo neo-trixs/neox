@@ -10,7 +10,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "neox/DYLiveFeed.swift").read_text()
+# 直播间页搬到 DYLiveRoomPage.swift，close/键盘布局的 MARK 在 DYLiveChrome.swift，
+# 分屏结构在 DYLiveLayoutToggle.swift —— 三处拼起来才是完整的直播间页上下文
+SOURCE = "\n".join((ROOT / p).read_text() for p in (
+    "neox/DYLiveRoomPage.swift", "neox/DYLiveChrome.swift", "neox/DYLiveLayoutToggle.swift",
+    "neox/DYLiveFeed.swift"))
 START = "// MARK: - live-keyboard-layout\n"
 END = "// MARK: - live-keyboard-layout-end\n"
 
@@ -41,7 +45,8 @@ def layout_source() -> str:
     start = SOURCE.index(START)
     end = SOURCE.index(END, start)
     body = SOURCE[start:end]
-    enum_end = body.index("private struct DYLivePagingKeyboardLock")
+    # 键盘锁结构搬进了 DYLiveLayoutToggle.swift（不在这段里就整段用）
+    enum_end = body.index("struct DYLivePagingKeyboardLock") if "struct DYLivePagingKeyboardLock" in body else len(body)
     return body[:enum_end]
 
 
@@ -58,7 +63,7 @@ class LiveKeyboardLayoutTests(unittest.TestCase):
 
     def test_paging_ignores_keyboard_and_keeps_composer(self):
         pages = SOURCE.split("private func pages(", 1)[1].split("private func syncViewport", 1)[0]
-        room = SOURCE.split("private struct DYLiveRoomPage", 1)[1].split("// MARK: - live-close-placement", 1)[0]
+        room = SOURCE.split("struct DYLiveRoomPage", 1)[1].split("// MARK: - live-close-placement", 1)[0]
         self.assertIn(".ignoresSafeArea(.keyboard)", pages)
         self.assertIn(".scrollDismissesKeyboard(.interactively)", pages)
         self.assertIn("keyboardLocksPaging", pages)

@@ -1,19 +1,11 @@
 # 判据烧台账工作表（自动生成，勿手改）
 
-共 **34** 条在 `config/gates-quarantine.json` 里。重跑生成：`python3 scripts/gate_burndown_report.py`
+共 **23** 条在 `config/gates-quarantine.json` 里。重跑生成：`python3 scripts/gate_burndown_report.py`
 
 分组可以并行：同组内按文件分工，不同组之间修法不同也互不影响。
 
-## 锚点漂移（19 条）
+## 锚点漂移（11 条）
 
-- [ ] **test_cache_order.py** — FAILED (errors=3)
-  - 缺文件：NP.swift、Plan.swift
-  - 锚点找不到 1/2：`enum DYNetPolicy {`
-  - 类型搬家到 `neox/DYExtrasModels.swift`：DYAweme（判据没读它）
-  - 类型搬家到 `neox/DYLiveModel.swift`：DYLiveModel（判据没读它）
-  - 类型搬家到 `neox/DYStreamCache.swift`：DYNetPolicy（判据没读它）
-  - 类型搬家到 `neox/DYPlaybackTelemetry.swift`：DYPlaybackTelemetry（判据没读它）
-  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
 - [ ] **test_classic_channel_navigation.py** — FAILED (errors=3)
   - 缺文件：main.swift
   - 类型搬家到 `neox/DDChrome.swift`：DYClassicChannelDrag、DYFollowFeedSelection、DYTab（判据没读它）
@@ -59,11 +51,6 @@
   - 类型搬家到 `neox/DYFollowLive.swift`：DYFollowLiveSheet、DYFollowLiveSheetLayout（判据没读它）
   - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
   - 类型搬家到 `neox/DYLiveRoomPage.swift`：DYLiveRoomPage（判据没读它）
-- [ ] **test_forward_picker_readiness.py** — FAILED (errors=3)
-  - 缺文件：Harness.swift
-  - 类型搬家到 `neox/DYLiveModel.swift`：DYLiveModel（判据没读它）
-  - 类型搬家到 `neox/DYMessagesScreen.swift`：DYMessagesScreen（判据没读它）
-  - 类型搬家到 `neox/DouyinPeopleCache.swift`：DYPeopleCache（判据没读它）
 - [ ] **test_like_sync.py** — FAILED (errors=3)
   - 缺文件：test_like_sync.swift
   - 类型搬家到 `neox/DYFeedModels.swift`：DYActionResp、DYActionResult、DYDiggEvaluator（判据没读它）
@@ -89,41 +76,6 @@
   - 类型搬家到 `neox/DYCommentUI.swift`：DYTopChromeFrameKey（判据没读它）
   - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
   - 类型搬家到 `Packages/NeoxCore/Sources/NeoxCore/DYVideoFit.swift`：DYVideoFit（判据没读它）
-- [ ] **test_live_categories.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 锚点找不到 2/2：`private enum DYLiveCategoryKind`、`private let ddLiveCategories:`
-  - 类型搬家到 `neox/DYLiveModels.swift`：DYLiveCategoryKind（判据没读它）
-  - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
-  - 类型搬家到 `neox/DYFeedModels.swift`：DYLiveZone（判据没读它）
-- [ ] **test_live_close_placement.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 锚点找不到 2/3：`private struct DYLiveCategories`、`private struct DYLiveRoomPage`
-  - 类型搬家到 `neox/DouyinDuoLayout.swift`：DYDuoMetrics、DYRailReservedNudge（判据没读它）
-  - 类型搬家到 `neox/DYLiveLayoutToggle.swift`：DYLiveCategories（判据没读它）
-  - 类型搬家到 `neox/DYLiveChrome.swift`：DYLiveChromePlacement、DYLiveRoomSwipe（判据没读它）
-  - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
-  - 类型搬家到 `neox/DYLiveRoomPage.swift`：DYLiveRoomPage（判据没读它）
-- [ ] **test_live_keyboard_layout.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 锚点找不到 2/5：`private struct DYLivePagingKeyboar`、`private struct DYLiveRoomPage`
-  - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
-  - 类型搬家到 `neox/DYLiveLayoutToggle.swift`：DYLiveKeyboardLayout、DYLivePagingKeyboardLock（判据没读它）
-  - 类型搬家到 `neox/DYLiveRoomPage.swift`：DYLiveRoomPage（判据没读它）
-- [ ] **test_live_pane_bounds.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 锚点找不到 1/4：`private struct DYLiveRoomPage`
-  - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
-  - 类型搬家到 `neox/DYLiveRoomPage.swift`：DYLiveRoomPage（判据没读它）
-- [ ] **test_live_playback_gate.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 类型搬家到 `neox/ShortVideoPlayer.swift`：DDPlayback（判据没读它）
-  - 类型搬家到 `neox/DYMessageModels.swift`：DYForwardMenu、DYForwardPresentation（判据没读它）
-  - 类型搬家到 `neox/DYLiveModels.swift`：DYLiveBackgroundSound、DYLiveSceneSignal（判据没读它）
-  - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
-  - 类型搬家到 `neox/DYLivePlaybackGate.swift`：DYLivePlaybackGate（判据没读它）
-  - 类型搬家到 `neox/DYMessagesScreen.swift`：DYMessagesScreen（判据没读它）
-- [ ] **test_live_sources.py** — FAILED (errors=3)
-  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
 - [ ] **test_message_scan_lifecycle.py** — FAILED (errors=3)
   - 缺文件：Tests.swift
   - 锚点找不到 1/2：`@MainActor\nenum DYChatOpener`
@@ -141,8 +93,17 @@
   - 缺文件：main.swift
   - 类型搬家到 `neox/DYLiveModels.swift`：DYLiveSceneCommand（判据没读它）
 
-## 断言冲突（9 条）
+## 断言冲突（7 条）
 
+- [ ] **test_cache_order.py** — FAILED (errors=3)
+  - 缺文件：NP.swift、Plan.swift
+  - 锚点找不到 1/2：`enum DYNetPolicy {`
+  - 类型搬家到 `neox/DYExtrasModels.swift`：DYAweme（判据没读它）
+  - 类型搬家到 `neox/DYLiveModel.swift`：DYLiveModel（判据没读它）
+  - 类型搬家到 `neox/DYStreamCache.swift`：DYNetPolicy（判据没读它）
+  - 类型搬家到 `neox/DYPlaybackTelemetry.swift`：DYPlaybackTelemetry（判据没读它）
+  - 类型搬家到 `Packages/NeoxCore/Sources/NeoxCore/DYStreamPlan.swift`：DYStreamPlan（判据没读它）
+  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
 - [ ] **test_chat_appearance.py** — FAILED (errors=3)
   - 类型搬家到 `neox/DDWebAppearance.swift`：DDWebAppearance（判据没读它）
   - 类型搬家到 `neox/DYChatWebBridge.swift`：DYChatWebBridge（判据没读它）
@@ -157,15 +118,19 @@
   - 类型搬家到 `neox/DYMessageModels.swift`：DYMessagePlay（判据没读它）
   - 类型搬家到 `neox/DYMessagesScreen.swift`：DYMessagesScreen（判据没读它）
   - 类型搬家到 `neox/DYNativeChatView.swift`：DYNativeChatView（判据没读它）
-- [ ] **test_danmaku_layout.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 锚点找不到 1/1：`/// 共用在推荐`
-  - 类型搬家到 `neox/DYDanmaku.swift`：DYDanmakuPolicy（判据没读它）
-- [ ] **test_immersive_statusbar.py** — FAILED (errors=3)
 - [ ] **test_live_ambient_background.py** — FAILED (errors=3)
   - 缺文件：main.swift
   - 类型搬家到 `neox/DouyinLiveAmbientBackground.swift`：DYLiveAmbientBitmap、DYLiveAmbientBlur、DYLiveAmbientIdentity（判据没读它）
   - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
+- [ ] **test_live_playback_gate.py** — FAILED (errors=3)
+  - 缺文件：main.swift
+  - 类型搬家到 `neox/ShortVideoPlayer.swift`：DDPlayback（判据没读它）
+  - 类型搬家到 `neox/DYMessageModels.swift`：DYForwardMenu、DYForwardPresentation（判据没读它）
+  - 类型搬家到 `neox/DYLiveModels.swift`：DYLiveBackgroundSound、DYLiveSceneSignal（判据没读它）
+  - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
+  - 类型搬家到 `neox/DYLivePlaybackGate.swift`：DYLivePlaybackGate（判据没读它）
+  - 类型搬家到 `neox/DYLiveRoomPage.swift`：DYLiveRoomPage（判据没读它）
+  - 类型搬家到 `neox/DYMessagesScreen.swift`：DYMessagesScreen（判据没读它）
 - [ ] **test_live_quality.py** — FAILED (errors=3)
   - 锚点找不到 3/5：`.accessibilityIdentifier(\`、`private struct DYLiveCategories`、`private struct DYLiveRoomPage`
   - 类型搬家到 `neox/DYLiveLayoutToggle.swift`：DYLiveCategories（判据没读它）
@@ -174,18 +139,11 @@
   - 类型搬家到 `neox/DYLiveRoomPage.swift`：DYLiveRoomPage（判据没读它）
   - 类型搬家到 `neox/DYSettingsScreen.swift`：DYSettingsScreen（判据没读它）
   - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
-- [ ] **test_rail_alignment.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 类型搬家到 `neox/DYRailCapsule.swift`：DYRailCapsule（判据没读它）
-  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
-- [ ] **test_recommend_engine.py** — FAILED (errors=3)
-- [ ] **test_stream_plan.py** — FAILED (errors=3)
+- [ ] **test_stream_plan.py** — AssertionError: cannot find type 'DYAweme' / 'DYNetPolicy' / 'DYVideoCache'
   - 缺文件：main.swift
 
-## 其它（6 条）
+## 其它（5 条）
 
-- [ ] **test_core_coverage.py** — ✗ 单测没跑通 —— 覆盖率无从谈起（不许把编译失败当成达标）
-  - 锚点找不到 1/1：`Sources/NeoxCore/`
 - [ ] **test_dm_banner.py** — FAILED (errors=3)
   - 缺文件：Banner.swift
   - 锚点找不到 2/9：`// BEGIN DYDMBannerPolicy\n`、`// END DYDMBannerPolicy\n`

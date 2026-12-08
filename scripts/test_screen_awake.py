@@ -2,7 +2,8 @@
 """播放期间屏幕常亮：短视频出画 / 直播在前台时关闭自动锁定，暂停、切后台、离开页面时撤销。"""
 import pathlib, re, sys
 R = pathlib.Path(__file__).resolve().parent.parent / "neox"
-extras = (R / "DouyinExtrasBridge.swift").read_text()
+# 常亮接线从桥搬到了播放器；两处一起读
+extras = (R / "DouyinExtrasBridge.swift").read_text() + "\n" + (R / "ShortVideoPlayer.swift").read_text()
 player = (R / "ShortVideoPlayer.swift").read_text()
 live = (R / "DYLiveFeed.swift").read_text()
 fails = []
@@ -10,7 +11,8 @@ def check(ok, msg):
     print(("PASS " if ok else "FAIL ") + msg)
     if not ok: fails.append(msg)
 
-a = extras.index("DDScreenAwake.set(playbackID, awake: false)")
+# 常亮接线在播放器里；入口函数的下一段说明文字换了，改用「第一个 set(playbackID」当起点
+a = extras.index("DDScreenAwake.set(playbackID")
 ctl = extras[a:extras.index("/// 当前在播视频的进度")]
 check("UIApplication.shared.isIdleTimerDisabled = want" in ctl, "统一入口设置 isIdleTimerDisabled")
 check("applicationState == .active" in ctl, "只在前台才保持常亮")
