@@ -88,7 +88,9 @@ final class DYIMAgent {
 
         var accumulated = ""
         do {
-            for try await piece in DYIMLLM().stream(Array(history)) {
+            let chatConfig = DYIMChatConfigStore.load(chatID)
+            for try await piece in DYIMLLM(model: chatConfig.model,
+                                           systemPrompt: chatConfig.systemPrompt).stream(Array(history)) {
                 if Task.isCancelled { break }
                 accumulated += piece
                 store.updateText(accumulated, messageID: replyID, conversationID: chatID)

@@ -16,6 +16,7 @@ struct DYIMChatScreen: View {
     @State private var revision: UInt64 = 0
     @State private var draft = ""
     @State private var loadFailed = false
+    @State private var showSettings = false
     @FocusState private var composerFocused: Bool
 
     private var store: DYIMStore { .shared }
@@ -63,6 +64,19 @@ struct DYIMChatScreen: View {
         }
         .navigationTitle(chat.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                }
+                .accessibilityIdentifier("im.chat.settings")
+            }
+        }
+        .sheet(isPresented: $showSettings) {
+            DYIMChatSettingsScreen(chatID: chat.id, title: chat.title)
+        }
         .task {
             let ok = await feed.loadMessages(chatID: chat.id)
             loadFailed = !ok

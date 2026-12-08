@@ -189,3 +189,12 @@ struct DYIMNetworkConfig: Codable, Equatable {
         return url.scheme == "ws" || url.scheme == "wss"
     }
 }
+
+// MARK: - 会话级模型配置（数据，不是视图）
+
+struct DYIMChatConfig: Codable, Equatable {
+    /// 空表示跟随全局模型
+    var model: String = ""
+    /// 空表示跟随全局系统提示
+    var systemPrompt: String = ""
+}

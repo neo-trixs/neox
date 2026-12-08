@@ -155,6 +155,49 @@ final class DYIMStore {
         }
     }
 
+    /// 改名（会话设置里改的标题要落到列表上）
+    @discardableResult
+    func rename(conversationID: String, to title: String) -> DYIMTransaction {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return DYIMTransaction() }
+        return mutateConversation(conversationID) { $0.title = trimmed }
+    }
+
+    /// 置顶 / 静音 / 删除：会话行上的三个动作，都走事务（不做整体重排）
+    @discardableResult
+    func setPinned(_ pinned: Bool, conversationID: String) -> DYIMTransaction {
+        mutateConversation(conversationID) { $0.isPinned = pinned }
+    }
+
+    @discardableResult
+    func setMuted(_ muted: Bool, conversationID: String) -> DYIMTransaction {
+        mutateConversation(conversationID) { $0.isMuted = muted }
+    }
+
+    @discardableResult
+    func remove(conversationID: String) -> DYIMTransaction {
+        perform { conversations, allMessages in
+            var txn = DYIMTransaction()
+            guard let index = conversations.firstIndex(where: { $0.id == conversationID }) else { return txn }
+            conversations.remove(at: index)
+            allMessages[conversationID] = nil
+            txn.deletedConversations = [conversationID]
+            txn.orderChanged = true
+            return txn
+        }
+    }
+
+    private func mutateConversation(_ id: String,
+                                    _ body: (inout DYIMChat) -> Void) -> DYIMTransaction {
+        perform { conversations, _ in
+            var txn = DYIMTransaction()
+            guard let index = conversations.firstIndex(where: { $0.id == id }) else { return txn }
+            body(&conversations[index])
+            txn.updatedConversations = [id]
+            return txn
+        }
+    }
+
     @discardableResult
     func markRead(_ conversationID: String) -> DYIMTransaction {
         perform { conversations, _ in

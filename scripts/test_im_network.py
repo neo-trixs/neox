@@ -105,7 +105,7 @@ require("DYIMChatListScreen(" in feed_screen, "会话标签没有指向新版 IM
 # ---- 7. AI 对话接在聊天里
 require("DYIMAgent.shared.reply" in feed, "AI 回复没有接在发送流程里")
 require("kind == .agent" in feed, "发送流程没有区分 AI 会话")
-require("DYIMLLM().stream(" in agent, "AI 回复没有走流式接口")
+require(re.search(r"DYIMLLM\([^)]*\)\.stream\(", agent) is not None, "AI 回复没有走流式接口")
 require("updateText(" in agent, "流式片段没有写回同一条消息")
 
 if problems:

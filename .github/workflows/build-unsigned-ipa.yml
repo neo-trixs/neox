@@ -38,6 +38,9 @@ concurrency:
   group: ipa-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
+permissions:
+  contents: write        # 把 IPA 挂到 Release（release asset 支持 Range，弱网可续传）
+
 jobs:
   ipa:
     runs-on: macos-15
@@ -140,6 +143,23 @@ jobs:
             dist/*.build-info.json
             build/BuildResults.xcresult
           if-no-files-found: error
+
+      - name: 发布到 Release（弱网可续传的分发口）
+        # artifact 的 302 那一跳不支持 Range：断在 90% 只能整包重来（真踩过，24MB 拉了 6 遍）。
+        # release asset 支持 Range，所以同一个包也挂一份到 Release。
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "${{ github.repository }}" \
+              --title "neox $TAG" \
+              --notes "自动构建：commit ${{ github.sha }}，run ${{ github.run_id }}" \
+              --latest
+          fi
+          gh release upload "$TAG" dist/*.ipa dist/*.sha256 dist/*.build-info.json \
+            --repo "${{ github.repository }}" --clobber
 
       - name: 失败时上传编译日志
         if: failure()

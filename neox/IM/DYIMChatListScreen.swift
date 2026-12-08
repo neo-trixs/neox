@@ -52,6 +52,26 @@ struct DYIMChatListScreen: View {
                     .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                     .listRowSeparatorTint(presentation.color(.separator))
                     .accessibilityIdentifier("im.row.\(chat.id)")
+                    .contextMenu {
+                        Button {
+                            store.setPinned(!chat.isPinned, conversationID: chat.id)
+                        } label: {
+                            Label(chat.isPinned ? "取消置顶" : "置顶",
+                                  systemImage: chat.isPinned ? "pin.slash" : "pin")
+                        }
+                        Button {
+                            store.setMuted(!chat.isMuted, conversationID: chat.id)
+                        } label: {
+                            Label(chat.isMuted ? "开启通知" : "静音",
+                                  systemImage: chat.isMuted ? "bell" : "bell.slash")
+                        }
+                        Divider()
+                        Button(role: .destructive) {
+                            store.remove(conversationID: chat.id)
+                        } label: {
+                            Label("删除会话", systemImage: "trash")
+                        }
+                    }
                 }
             }
         }

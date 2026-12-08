@@ -106,10 +106,28 @@ final class DYIMLLM {
 
     private let config: DYIMLLMConfig
     private let apiKey: String
+    /// 会话级覆盖：不同会话可以用不同的模型/角色（同一个接口下换模型是最常见的用法）
+    private let modelOverride: String?
+    private let systemOverride: String?
 
-    init(config: DYIMLLMConfig = DYIMLLMStore.load(), apiKey: String = DYIMKeychain.apiKey()) {
+    init(config: DYIMLLMConfig = DYIMLLMStore.load(),
+         apiKey: String = DYIMKeychain.apiKey(),
+         model: String? = nil,
+         systemPrompt: String? = nil) {
         self.config = config
         self.apiKey = apiKey
+        self.modelOverride = model
+        self.systemOverride = systemPrompt
+    }
+
+    private var effectiveModel: String {
+        let m = (modelOverride ?? "").trimmingCharacters(in: .whitespaces)
+        return m.isEmpty ? config.model : m
+    }
+
+    private var effectiveSystemPrompt: String {
+        let s = (systemOverride ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return s.isEmpty ? config.systemPrompt : s
     }
 
     private var endpoint: URL? {
@@ -128,10 +146,10 @@ final class DYIMLLM {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
             let payload: [String: Any] = [
-                "model": config.model,
+                "model": effectiveModel,
                 "stream": true,
                 "temperature": config.temperature,
-                "messages": ([DYIMLLMTurn(role: .system, text: config.systemPrompt)] + turns)
+                "messages": ([DYIMLLMTurn(role: .system, text: effectiveSystemPrompt)] + turns)
                     .map { ["role": $0.role.rawValue, "content": $0.text] },
             ]
             request.httpBody = try? JSONSerialization.data(withJSONObject: payload)

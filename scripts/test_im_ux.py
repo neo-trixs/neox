@@ -44,6 +44,15 @@ require('accessibilityIdentifier("im.stop")' in chat, "聊天页没有停止键�
 require("DYIMAgent.shared.stop(in:" in chat, "停止键没有真的调 stop —— 键只是摆设")
 require('accessibilityIdentifier("im.retry")' in chat, "失败的消息不能点着重发（只能重新打字）")
 
+# ---- 5. 会话级模型/角色：设置页存在，而且真的进了请求
+settings = read(IM / "DYIMChatSettingsScreen.swift")
+require(bool(settings), "缺会话设置页（不能给单个会话换模型/角色）")
+require("DYIMChatConfigStore.save" in settings, "会话设置没保存")
+agent = read(IM / "DYIMAgent.swift")
+require("DYIMChatConfigStore.load(chatID)" in agent, "AI 回复没读会话级配置 —— 设置页是装饰")
+require("DYIMLLM(model:" in agent, "会话级模型没传进请求")
+require("systemPrompt:" in agent, "会话级角色没传进请求")
+
 # ---- 2. 生成时有在场感
 require('accessibilityIdentifier("im.typing")' in chat, "聊天页缺少「正在输入」标识（im.typing）")
 require("private var generating: Bool" in chat, "没有生成态判断，typing 与停止键无从驱动")
