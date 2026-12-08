@@ -1,10 +1,10 @@
 # 判据烧台账工作表（自动生成，勿手改）
 
-共 **23** 条在 `config/gates-quarantine.json` 里。重跑生成：`python3 scripts/gate_burndown_report.py`
+共 **22** 条在 `config/gates-quarantine.json` 里。重跑生成：`python3 scripts/gate_burndown_report.py`
 
 分组可以并行：同组内按文件分工，不同组之间修法不同也互不影响。
 
-## 锚点漂移（11 条）
+## 锚点漂移（10 条）
 
 - [ ] **test_classic_channel_navigation.py** — FAILED (errors=3)
   - 缺文件：main.swift
@@ -88,14 +88,13 @@
   - 类型搬家到 `neox/DouyinForwardPanel.swift`：DYForwardContact（判据没读它）
   - 类型搬家到 `neox/DYExtrasModels.swift`：DYFriend（判据没读它）
   - 类型搬家到 `neox/DouyinPeopleCache.swift`：DYPeopleCache（判据没读它）
-- [ ] **test_screen_awake.py** — FAILED (errors=3)
 - [ ] **test_settings_cover_lifecycle.py** — FAILED (errors=3)
   - 缺文件：main.swift
   - 类型搬家到 `neox/DYLiveModels.swift`：DYLiveSceneCommand（判据没读它）
 
 ## 断言冲突（7 条）
 
-- [ ] **test_cache_order.py** — FAILED (errors=3)
+- [ ] **test_cache_order.py** — cannot find 'DYStreamLoader' in scope
   - 缺文件：NP.swift、Plan.swift
   - 锚点找不到 1/2：`enum DYNetPolicy {`
   - 类型搬家到 `neox/DYExtrasModels.swift`：DYAweme（判据没读它）
@@ -122,7 +121,7 @@
   - 缺文件：main.swift
   - 类型搬家到 `neox/DouyinLiveAmbientBackground.swift`：DYLiveAmbientBitmap、DYLiveAmbientBlur、DYLiveAmbientIdentity（判据没读它）
   - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
-- [ ] **test_live_playback_gate.py** — FAILED (errors=3)
+- [ ] **test_live_playback_gate.py** — UIKit 不可用 + 旧守卫结构消失
   - 缺文件：main.swift
   - 类型搬家到 `neox/ShortVideoPlayer.swift`：DDPlayback（判据没读它）
   - 类型搬家到 `neox/DYMessageModels.swift`：DYForwardMenu、DYForwardPresentation（判据没读它）

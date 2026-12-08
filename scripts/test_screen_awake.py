@@ -3,17 +3,21 @@
 import pathlib, re, sys
 R = pathlib.Path(__file__).resolve().parent.parent / "neox"
 # 常亮接线从桥搬到了播放器；两处一起读
-extras = (R / "DouyinExtrasBridge.swift").read_text() + "\n" + (R / "ShortVideoPlayer.swift").read_text()
+# 常亮入口（DDScreenAwake）搬进 DDDevice.swift；播放器只负责调用
+extras = "\n".join((R / n).read_text() for n in (
+    "DouyinExtrasBridge.swift", "ShortVideoPlayer.swift", "DDDevice.swift"))
 player = (R / "ShortVideoPlayer.swift").read_text()
-live = (R / "DYLiveFeed.swift").read_text()
+# 直播间的常亮接线在 DYLiveModel.swift（syncScreenAwake），不是信息流页
+live = "\n".join((R / n).read_text() for n in (
+    "DYLiveFeed.swift", "DYLiveModel.swift", "DYLiveRoomPage.swift"))
 fails = []
 def check(ok, msg):
     print(("PASS " if ok else "FAIL ") + msg)
     if not ok: fails.append(msg)
 
-# 常亮接线在播放器里；入口函数的下一段说明文字换了，改用「第一个 set(playbackID」当起点
-a = extras.index("DDScreenAwake.set(playbackID")
-ctl = extras[a:extras.index("/// 当前在播视频的进度")]
+# 常亮入口（DDScreenAwake）在 DDDevice.swift，直接切这一块，不靠相邻注释定位
+a = extras.index("enum DDScreenAwake")
+ctl = extras[a:extras.index("\n}\n", a) + 3]
 check("UIApplication.shared.isIdleTimerDisabled = want" in ctl, "统一入口设置 isIdleTimerDisabled")
 check("applicationState == .active" in ctl, "只在前台才保持常亮")
 check("!holders.isEmpty" in ctl, "没有登记者就交还系统自动锁定")

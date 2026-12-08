@@ -8,7 +8,7 @@
 
 | 指标 | 现在 | 备注 |
 | --- | --- | --- |
-| 静态判据 | 86 个，绿 63 / 红 23（全部台账内） | 起点 87 个 / 绿 40 / 红 47 |
+| 静态判据 | 86 个，绿 64 / 红 22（全部台账内） | 起点 87 个 / 绿 40 / 红 47 |
 | 判据空洞 | 0（预算 0） | `gate_vacuity_probe.py` |
 | 判据盲区 | 0（预算 0） | `gate_scope_probe.py` |
 | 真机证据（L3） | **0** | `device_drive.py --run` 一次没跑 |
@@ -19,7 +19,7 @@
 | # | 事项 | 为什么现在 | 完成判据 |
 | --- | --- | --- | --- |
 | N1 | 台账剩 23 条：17 锚点漂移 + 6 断言冲突 | 工作表 `docs/gate-burndown.md` 已把每条缺什么列出来 | 台账 ≤ 10，且每条烧掉时 `python3 scripts/test_x.py` 真绿 |
-| N2 | `test_cache_order` / `test_screen_awake` / `test_live_playback_gate` 三条半修 | 文件绑定已改正，只差夹具依赖与锚点 | 三条真绿并退场 |
+| N2 | ~~screen_awake~~ 已绿；剩 `cache_order` / `live_playback_gate` 两条 | 两条都撞上「编译夹具依赖 iOS SDK / 依赖链无底洞」，与 N3 同源 | 随 N3 一起修：夹具改用 SwiftPM 产物 + iOS SDK |
 | N3 | `test_stream_plan` 换成 SwiftPM 产物编译 | 单文件夹具依赖链拖进整个包，再补源文件是无底洞 | 夹具 `swift build` 后链接 NeoxCore |
 | N4 | 慢判据治理：`test_hashtags` 77s、`live_pane_bounds` 40s | CI 静态步骤预算 8 分钟，两个就吃掉 1/4 | 单判据 ≤ 20s，或标 `gate-heavy` 另起一步 |
 | N5 | 真实 L3：装 `iphone-control` 跑通 `device_drive.py --run` | 白屏那类 bug 只有真机能兜底，至今零证据 | 一次完整 7 步冒烟 + 截图证据落 `reports/` |
