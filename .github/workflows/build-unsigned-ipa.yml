@@ -122,6 +122,13 @@ jobs:
           python3 scripts/package_unsigned.py \
             "build/Build/Products/${CONFIGURATION}-iphoneos/${APP_NAME}.app" dist
 
+      - name: 出厂检查 IPA（结构 / 架构 / 必需键 / 资源）
+        # 本机没有 iOS SDK，IPA 只能在 CI 里产出 —— 所以「包对不对」必须在这里被机器检查：
+        # 打成模拟器包、混进非 arm64 切片、带 _CodeSignature、少 media_feed.json、少了后台音频，
+        # 这几种都会让"装上去才发现"变成"构建就红"。
+        timeout-minutes: 3
+        run: python3 scripts/check_ipa.py dist/*.ipa
+
       - name: 上传 IPA
         timeout-minutes: 10
         uses: actions/upload-artifact@v4
