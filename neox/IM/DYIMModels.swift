@@ -1,0 +1,131 @@
+//
+//  DYIMModels.swift
+//  IM 领域模型（吸收 Telegram-iOS 的架构判断：模型只描述状态，不持有视图、不发请求）
+//
+//  Telegram 的做法值得抄的地方（判断，不是代码）：
+//  1. 会话与消息是**值类型模型**，界面只读；所有变更是「事务」，不是随手改数组。
+//  2. 一条消息的**投递状态**是模型的一部分（draft/sending/sent/delivered/failed），
+//     不是视图里的临时变量 —— 否则切页回来状态就丢了。
+//  3. 附件（媒体）与消息解耦：消息只引用附件，由单独的媒体管线负责本地缓存/远程下载。
+//
+
+import Foundation
+
+// MARK: - 会话
+
+enum DYIMPeerKind: String, Codable {
+    case direct      // 单聊（人）
+    case group       // 群聊
+    case agent       // 会话背后是 Neo（阶段三要接的）
+}
+
+struct DYIMConversation: Identifiable, Codable, Equatable {
+    let id: String
+    var title: String
+    var avatarURL: String?
+    var kind: DYIMPeerKind
+    /// 列表预览：最后一条消息的摘要（媒体类消息显示成「[视频]」这种）
+    var preview: String
+    /// 最后活动时间（秒）；相对文案在展示层算，模型不存「昨天」这种会过期的字符串
+    var lastAt: TimeInterval
+    var unreadCount: Int
+    var isPinned: Bool
+    var isMuted: Bool
+    /// 未读里是否有人 @ 我 / 是 agent 的提问：Telegram 用不同颜色标出来
+    var hasAttention: Bool
+}
+
+// MARK: - 消息
+
+enum DYIMMessageAuthor: String, Codable {
+    case me, peer, agent, system
+}
+
+enum DYIMMessageKind: String, Codable {
+    case text, image, video, file, voice, toolCall
+}
+
+/// 投递状态：Telegram 靠这套小状态建立信任感，我们的会话也要有
+enum DYIMMessageState: String, Codable {
+    case draft, sending, sent, delivered, failed
+}
+
+/// 附件：只描述「是什么、从哪取」，不描述怎么播放（那是媒体管线的事）
+struct DYIMAttachment: Codable, Equatable {
+    enum Source: String, Codable {
+        case video      // 走 DYVideoCache / ShortVideoPlayer
+        case image
+        case file
+    }
+    var source: Source
+    var remoteURL: String?
+    /// 已经在本地缓存里时的路径（视频走 DYVideoCache.localURL）
+    var localPath: String?
+    var duration: TimeInterval?
+    var byteCount: Int64?
+    /// 图片/视频首帧的占位尺寸，避免加载时列表跳动
+    var pixelSize: CGSize?
+
+    private enum CodingKeys: String, CodingKey {
+        case source, remoteURL, localPath, duration, byteCount
+    }
+}
+
+struct DYIMMessage: Identifiable, Codable, Equatable {
+    let id: String
+    let conversationID: String
+    var author: DYIMMessageAuthor
+    var kind: DYIMMessageKind
+    var text: String
+    var attachment: DYIMAttachment?
+    var sentAt: TimeInterval
+    var state: DYIMMessageState
+    var failure: String?
+    /// agent 的工具步骤（阶段三用；人能折叠展开看它在干什么）
+    var toolSteps: [String]
+
+    var isOutgoing: Bool { author == .me }
+}
+
+// MARK: - 事务（唯一允许的变更形态）
+
+/// 一次变更的结果：谁新增、谁更新、谁删除、顺序是否变了。
+/// 视图拿到事务就知道该插哪一行、刷新哪一行，不需要整体 diff（Telegram 的 MessageHistoryTransaction 思路）。
+struct DYIMTransaction: Equatable {
+    var insertedConversations: [String] = []
+    var updatedConversations: [String] = []
+    var deletedConversations: [String] = []
+    var insertedMessages: [String] = []
+    var updatedMessages: [String] = []
+    var deletedMessages: [String] = []
+    var orderChanged = false
+
+    var isEmpty: Bool {
+        insertedConversations.isEmpty && updatedConversations.isEmpty && deletedConversations.isEmpty
+            && insertedMessages.isEmpty && updatedMessages.isEmpty && deletedMessages.isEmpty && !orderChanged
+    }
+
+    static func conversationUpdated(_ id: String) -> DYIMTransaction {
+        var txn = DYIMTransaction(); txn.updatedConversations = [id]; return txn
+    }
+
+    static func messageInserted(_ id: String) -> DYIMTransaction {
+        var txn = DYIMTransaction(); txn.insertedMessages = [id]; return txn
+    }
+
+    static func messageUpdated(_ id: String) -> DYIMTransaction {
+        var txn = DYIMTransaction(); txn.updatedMessages = [id]; return txn
+    }
+
+    func merged(with other: DYIMTransaction) -> DYIMTransaction {
+        var out = self
+        out.insertedConversations += other.insertedConversations
+        out.updatedConversations += other.updatedConversations
+        out.deletedConversations += other.deletedConversations
+        out.insertedMessages += other.insertedMessages
+        out.updatedMessages += other.updatedMessages
+        out.deletedMessages += other.deletedMessages
+        out.orderChanged = orderChanged || other.orderChanged
+        return out
+    }
+}
