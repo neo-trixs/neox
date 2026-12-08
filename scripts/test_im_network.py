@@ -96,7 +96,8 @@ require('case .recommend: "发现"' in tabs, "第二个标签应叫「发现」"
 discover = read(ROOT / "neox/DYDiscoverScreen.swift")
 require(bool(discover), "缺 neox/DYDiscoverScreen.swift（媒体应作为「发现」里的一个模块）")
 require('accessibilityIdentifier("discover.media")' in discover, "发现页缺媒体模块标识")
-require("DYMediaFeed.load()" in discover, "发现页没有读统一媒体源")
+require("DYMediaStore.load()" in discover,
+        "发现页没有读统一媒体源（DYMediaStore.load()）")
 feed_screen = read(ROOT / "neox/DYUpstreamFeedScreen.swift")
 require("DYDiscoverScreen(" in feed_screen, "发现页没有挂到标签上（死代码）")
 require("DYIMChatListScreen(" in feed_screen, "会话标签没有指向新版 IM 列表")

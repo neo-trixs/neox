@@ -52,7 +52,7 @@ final class DYIMLANTransport: NSObject, DYIMTransport {
         state = .connecting
         // 一边当服务端（别人连我），一边当客户端（我去连别人）
         if let listener = try? NWListener(using: .tcp) {
-            listener.service = NWListener.Service(name: Host.current().localizedName ?? "neox", type: serviceType)
+            listener.service = NWListener.Service(name: ProcessInfo.processInfo.hostName, type: serviceType)
             listener.newConnectionHandler = { [weak self] connection in
                 self?.adopt(connection)
             }

@@ -15,14 +15,12 @@ struct DYDiscoverScreen: View {
     var onClose: () -> Void
     var onOpenFeed: () -> Void
 
-    @State private var feed = DYMediaFeed.load()
-    @State private var kind: DYMediaKind? = nil
+    @State private var feed = DYMediaStore.load()
+    @State private var kind: DYMediaKind = .video
     @State private var query = ""
 
     private var items: [DYMediaItem] {
-        let base = kind.map { feed.items(kind: $0, source: nil, query: query) }
-            ?? feed.items(kind: .video, source: nil, query: query)
-        return Array(base.prefix(24))
+        Array(feed.items(kind: kind, source: nil, query: query).prefix(24))
     }
 
     var body: some View {
@@ -67,9 +65,9 @@ struct DYDiscoverScreen: View {
                     .foregroundStyle(presentation.color(.title))
                 Spacer()
                 Picker("类型", selection: $kind) {
-                    Text("视频").tag(DYMediaKind?.some(.video))
-                    Text("图片").tag(DYMediaKind?.some(.image))
-                    Text("文字").tag(DYMediaKind?.some(.text))
+                    ForEach(DYMediaKind.allCases) { kind in
+                        Text(label(for: kind)).tag(kind)
+                    }
                 }
                 .pickerStyle(.segmented)
                 .frame(width: 190)
@@ -136,11 +134,21 @@ struct DYDiscoverScreen: View {
         feed.items.filter { $0.sourceID == sourceID }.count
     }
 
+    private func label(for kind: DYMediaKind) -> String {
+        switch kind {
+        case .video: "视频"
+        case .image: "图片"
+        case .text: "文字"
+        case .audio: "音频"
+        }
+    }
+
     private func icon(for kind: DYMediaKind) -> String {
         switch kind {
         case .video: "play.circle"
         case .image: "photo"
         case .text: "text.alignleft"
+        case .audio: "waveform"
         }
     }
 
@@ -151,7 +159,7 @@ struct DYDiscoverScreen: View {
             Text("来源")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(presentation.color(.title))
-            ForEach(feed.sources.prefix(8)) { source in
+            ForEach(Array(feed.sources.prefix(8))) { source in
                 HStack(spacing: 10) {
                     Circle()
                         .fill(presentation.color(.accent).opacity(0.7))
