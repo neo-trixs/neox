@@ -99,7 +99,6 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
     @State private var topBarWidth: CGFloat?
     @State private var topChrome = CGRect.zero
     /// 直播视图报上来的布局 A 下窗格，坐标在 `douduo.feed`。
-    @State private var layoutAModuleAnchor = DYLiveModuleAnchor()
     /// 本视图在 `douduo.feed` 里的框，用来把窗格坐标换成 overlay 的本地坐标。
     @State private var feedHost = CGRect.zero
     @State private var railInputActive = false
@@ -162,17 +161,6 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
         .onPreferenceChange(DYTopChromeFrameKey.self) { next in
             guard abs(next.maxY - topChrome.maxY) > 0.5 || abs(next.minY - topChrome.minY) > 0.5 else { return }
             topChrome = next
-        }
-        .onPreferenceChange(DYLiveModuleAnchorKey.self) { next in
-            let current = layoutAModuleAnchor
-            guard next.active != current.active || next.compact != current.compact
-                    || abs(next.safeBottom - current.safeBottom) > 0.5
-                    || abs(next.safeTrailing - current.safeTrailing) > 0.5
-                    || abs(next.pane.minX - current.pane.minX) > 0.5
-                    || abs(next.pane.minY - current.pane.minY) > 0.5
-                    || abs(next.pane.width - current.pane.width) > 0.5
-                    || abs(next.pane.height - current.pane.height) > 0.5 else { return }
-            layoutAModuleAnchor = next
         }
         .background {
             GeometryReader { proxy in
@@ -795,22 +783,6 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             Button("重新连接", systemImage: "arrow.clockwise") { live.retry() }
             DYSettingsButton()
         }
-    }
-
-    /// 布局 A：同一颗模块圆钮改到下窗格右下。清空层不接点击，只有圆钮自己可点。
-    private var layoutAModuleButton: some View {
-        let place = DYLiveLayoutToggle.layoutAModuleFrame(
-            interaction: layoutAModuleAnchor.pane,
-            button: CGSize(width: 54, height: DDRailMetrics.entryDiameter),
-            compact: layoutAModuleAnchor.compact,
-            safeBottom: layoutAModuleAnchor.safeBottom,
-            safeTrailing: layoutAModuleAnchor.safeTrailing)
-        return ZStack {
-            Color.clear.allowsHitTesting(false)
-            moduleMenu(edge: .trailing, opensUpward: true)
-                .position(x: place.midX - feedHost.minX, y: place.midY - feedHost.minY)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var moduleCircleLabel: some View {

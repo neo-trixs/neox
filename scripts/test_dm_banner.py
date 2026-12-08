@@ -151,7 +151,9 @@ precondition(DYDMDirectCommit.undo(opened: false, allowed: false) == false)
 precondition(DYDMDirectCommit.accept(opened: false, allowed: true) == false, "a not-ready result cannot commit")
 print("PASS DM banner policy: gates, refresh, timer token, alias, generic fallback, motion, direct route")
 '''
-feed = (root / "neox/DYUpstreamFeedScreen.swift").read_text()
+# 两个 feed 页（默认 / 经典）分家了：在一处数两次改成跨两文件数
+feed = (root / "neox/DYUpstreamFeedScreen.swift").read_text() + \
+       (root / "neox/DYClassicFeedScreens.swift").read_text()
 if feed.count("DYDMBannerModifier(messagesVisible: showMessages, openMessages:") != 2:
     raise SystemExit("default and classic must share the banner tap path")
 nav = probe[probe.index("func noteProvisionalNavigation()"):probe.index("func noteDidFinish()")]

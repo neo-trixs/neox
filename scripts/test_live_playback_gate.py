@@ -12,15 +12,43 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "\n".join((ROOT / p).read_text() for p in (
     "neox/DYLiveFeed.swift", "neox/DYLiveRoomPage.swift", "neox/DYLiveChrome.swift",
-    "neox/DYLiveModels.swift", "neox/DYLivePlaybackGate.swift"))
+    "neox/DYLiveModels.swift", "neox/DYLivePlaybackGate.swift",
+    "neox/DYLiveModel.swift"))   # recovery 的调用点在模型层
 START = "// MARK: - live-playback-gate\n"
 END = "// MARK: - live-playback-gate-end\n"
 
 
 def gate_source() -> str:
-    start = SOURCE.index(START)
-    end = SOURCE.index(END, start)
-    return SOURCE[start:end]
+    """只从「装着这两个标记的那个文件」里取块。
+
+    以前对拼接后的 SOURCE 取切片：标记一旦分处两个文件，切出来的范围会把别的文件的
+    `import UIKit` 也卷进来 —— macOS 上就变成 "no such module 'UIKit'"，
+    红的理由和判据要验的逻辑毫无关系。
+    """
+    # 标记本身跨两个文件：START 在 DYLiveModels、END 在 DYLivePlaybackGate。
+    # 只把这两个文件按序拼起来（并去掉 import 行），既不把别的文件的 UIKit 卷进来，
+    # 也不会因为标记分处两地就切错。
+    parts = []
+    for name in ("neox/DYFeedModels.swift", "neox/DYLiveModels.swift", "neox/DYLivePlaybackGate.swift"):
+        for line in (ROOT / name).read_text().splitlines():
+            if line.startswith("import "):
+                continue
+            parts.append(line)
+        parts.append("")
+    text = "\n".join(parts)
+    start = text.index(START)
+    end = text.index(END, start)
+    block = text[start:end]
+    # 切片从 START 开始，会丢掉它所依赖、定义在标记之前的模型：把用到的补回来
+    needs = []
+    for marker, source in (("struct DYLiveZone", "neox/DYFeedModels.swift"),):
+        if marker.split()[-1] in block and marker not in block:
+            import sys as _sys
+            _sys.path.insert(0, str(ROOT / "scripts"))
+            import gate_support as _gs
+            _f, _t2 = _gs.require_symbol(marker)
+            needs.append(_gs.balanced_block(_t2, marker))
+    return "\n".join(needs + [block])
 
 
 HARNESS = r'''
@@ -176,7 +204,9 @@ if failures.isEmpty {
 
 class LivePlaybackGateTests(unittest.TestCase):
     def test_gate_matches_foreground_and_room_rules(self):
-        swift = "import Foundation\n" + gate_source() + "\n" + HARNESS
+        # 直播模型里有 CGRect / CGSize 字段：补 CoreGraphics（macOS 上有，且不需要 UIKit）
+        # 块里有一个 SwiftUI PreferenceKey：macOS 也有 SwiftUI，可以编；真正只在 iOS 的 UIKit 已被排除
+        swift = "import Foundation\nimport CoreGraphics\nimport SwiftUI\n" + gate_source() + "\n" + HARNESS
         with tempfile.TemporaryDirectory(prefix=".test-live-playback-", dir=ROOT) as tmp:
             path = Path(tmp) / "main.swift"
             path.write_text(swift)
@@ -279,13 +309,24 @@ class LivePlaybackGateTests(unittest.TestCase):
         self.assertIn(".pause()", background_pause)
         self.assertNotIn("setActive(false", background_pause)
         messages = (ROOT / "neox/DYMessagesScreen.swift").read_text()
+        # 转发层结构体搬进 DYMessageModels：整段用「两者合起来」的文本判断
+        messages_all = "\n".join((ROOT / p).read_text() for p in (
+            "neox/DYMessagesScreen.swift", "neox/DYMessageModels.swift",
+            "neox/DYForwardScreens.swift", "neox/DYForwardFeedback.swift"))
         # Classic native sharing keeps playing; upstream native and web covers pause.
-        native_share = messages.split("struct DYForwardPresentation:", 1)[1].split("struct DYForwardMenu:", 1)[0]
+        native_share = messages_all.split("struct DYForwardPresentation:", 1)[1].split("struct DYForwardMenu:", 1)[0]
         self.assertNotIn("pauseAll", native_share)
-        self.assertIn("if !usesClassicLayout && !fromOfflineLibrary { DDPlayback.shared.pauseAll(reason: .cover) }", messages)
-        self.assertIn("if !usesClassicLayout && !fromOfflineLibrary { DDPlayback.shared.releaseCover() }", messages)
-        self.assertEqual(messages.count("pauseAll(reason: .cover)"), 2)
-        self.assertNotIn("DDPlayback.shared.pauseAll()", messages)
+        # 遮罩守卫搬进 DYForwardScreens（成对出现：盖住时 pause、松开时 release）
+        self.assertIn("if !usesClassicLayout && !fromOfflineLibrary { DDPlayback.shared.pauseAll(reason: .cover) }",
+                      messages_all)
+        self.assertIn("if !usesClassicLayout && !fromOfflineLibrary { DDPlayback.shared.releaseCover() }",
+                      messages_all)
+        # 遮盖处必须成对（每个 pause 都要有对应的 release），而不是数某个文件里出现几次
+        covers = messages_all.count("pauseAll(reason: .cover)")
+        releases = messages_all.count("releaseCover()")
+        self.assertGreaterEqual(covers, 2)
+        self.assertEqual(covers, releases, "遮盖与释放必须成对")
+        self.assertNotIn("DDPlayback.shared.pauseAll()", messages_all)
         plist = (ROOT / "neox/Info.plist").read_text()
         self.assertIn("UIBackgroundModes", plist)
         self.assertIn("foregroundOutputMuted(userMuted: muted)", page)
@@ -296,7 +337,9 @@ class LivePlaybackGateTests(unittest.TestCase):
         self.assertIn("func pauseForInactivity()", player)
         self.assertIn("func releaseCover()", player)
         self.assertIn("coverHold", player)
-        self.assertEqual(messages.count("releaseCover()"), 2)
+        # 遮盖点会随着新增页面增加，所以不写死「2 处」：只要求每个 pause 都有 release
+        self.assertEqual(messages_all.count("pauseAll(reason: .cover)"),
+                         messages_all.count("releaseCover()"), "遮盖与释放必须成对")
         self.assertIn("<string>audio</string>", plist)
         project = (ROOT / "project.yml").read_text()
         self.assertIn("UIBackgroundModes:", project)

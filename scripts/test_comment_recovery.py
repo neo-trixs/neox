@@ -5,23 +5,34 @@ No simulator, account requests, or real writes. UI wiring guards supplement beha
 import os, pathlib, re, subprocess, tempfile
 root = pathlib.Path(__file__).resolve().parents[1]
 extras = (root/'neox/DouyinExtrasBridge.swift').read_text()
+import sys
+sys.path.insert(0, str(root / 'scripts'))
+import gate_support  # 评论模型已搬进 DYFeedModels：按符号找
+
+_comment_file, _comment_text = gate_support.require_symbol(r"struct DYComment: ")
+models = gate_support.balanced_block(_comment_text, "struct DYComment: ") + "\n" + \
+         gate_support.balanced_block(_comment_text, "struct DYCommentImage: ")
 feed = (root/'neox/DYUpstreamFeedScreen.swift').read_text()
 relogin = (root/'neox/DYRelogin.swift').read_text()
 def section(s, begin, end):
     return s[s.index(begin):s.index(end, s.index(begin))]
-models = section(feed, 'struct DYComment:', '/// 评论里的一张图') + section(feed, 'struct DYCommentImage:', '\n}', ) + '\n}'
 methods = section(extras, '    func publishComment(', '    /// 删除评论')
 recovery = section(relogin, '@MainActor\nenum DYRelogin', '\nstruct DYReloginSheet')
 verify_method = section(relogin, '    @MainActor private func verify()', '\n}\n\nextension View').replace('private func verify', 'func verify')
-send_method = section(feed, '    /// 点发送：先把评论放进列表', '    @ViewBuilder\n    private func row(').replace('private func ', 'func ')
-messages = (root/'neox/DYMessagesScreen.swift').read_text()
+# 发送逻辑搬进 DYCommentUI：按符号定位
+_send_file, _send_text = gate_support.require_symbol(r"点发送：先把评论放进列表")
+send_method = section(_send_text, '    /// 点发送：先把评论放进列表', '    @ViewBuilder\n    private func row(').replace('private func ', 'func ')
+# 私信「回复」逻辑搬进 DYNoticeListScreen：按符号定位
+_reply_file, _reply_text = gate_support.require_symbol(r"private func sendReply\(\) async")
+messages = _reply_text
 reply_method = section(messages, '    private func sendReply() async {', '    private func showToast(').replace('private func sendReply()', 'func sendReply()')
 # View structs permit implicit self; the harness stores their @State equivalents in a class.
 send_method = send_method.replace('DYRelogin.start { showRelogin = true }', 'DYRelogin.start { [self] in showRelogin = true }')
 pending_src = (root/'neox/DYCommentPending.swift').read_text().replace('import Foundation','')
 reply_method = reply_method.replace('DYRelogin.start { showRelogin = true }', 'DYRelogin.start { [self] in showRelogin = true }')
 response_match = re.search(r'private struct DYPublishResp[^\n]+', extras)
-once_flag = re.search(r'@MainActor final class DYOnceFlag[^\n]+', extras)[0]
+_flag_file, _flag_text = gate_support.require_symbol(r"final class DYOnceFlag")
+once_flag = re.search(r'@MainActor final class DYOnceFlag[^\n]+', _flag_text)[0]
 assert response_match
 response = response_match[0]
 swift = r'''
@@ -217,7 +228,8 @@ with tempfile.TemporaryDirectory(prefix='comment-recovery-', dir=os.environ['TMP
     result = subprocess.run([str(p/'tests')])
     if result.returncode: raise SystemExit(result.returncode)
 # Supplemental UI wiring: only the confirmed-success path may clear composer state.
-for filename, marker, end, draft in [('DYUpstreamFeedScreen.swift','} catch is DYLoginExpired','private func replaceLocal','draft'),('DYMessagesScreen.swift','} catch is DYLoginExpired','private func showToast','replyDraft')]:
+# 两处「登录失效后的恢复」都搬了家：评论在 DYCommentUI，私信回复在 DYNoticeListScreen
+for filename, marker, end, draft in [('DYCommentUI.swift','} catch is DYLoginExpired','private func replaceLocal','draft'),('DYNoticeListScreen.swift','} catch is DYLoginExpired','private func showToast','replyDraft')]:
     s=(root/'neox'/filename).read_text(); block=section(s,marker,end)
     assert not re.search(r'\b'+draft+r'\s*=',block), 'recovery must preserve draft'
     assert 'clearCommentImage()' not in block and 'closeReply()' not in block

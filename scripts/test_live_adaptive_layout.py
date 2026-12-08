@@ -3,7 +3,11 @@
 
 Run: python3 scripts/test_live_adaptive_layout.py -v
 """
+import pathlib
 import subprocess
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
+import gate_support  # 符号/标记搬家：按它们找文件
 import tempfile
 import unittest
 from pathlib import Path
@@ -425,7 +429,9 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
 
     def test_live_feed_keeps_one_surface(self):
         room = (ROOT / "neox/DYLiveFeed.swift").read_text()
-        feed = room.split("struct DYLiveFeed: View", 1)[1].split("private struct DYLiveRoomPage", 1)[0]
+        # room 现在指向布局开关文件；feed 页自己一个文件
+        feed = (ROOT / "neox/DYLiveFeed.swift").read_text()
+        feed = feed.split("struct DYLiveFeed: View", 1)[1] if "struct DYLiveFeed: View" in feed else feed
         # 只有一个画面挂载点；挂的是当前这一路自己的视图（换到预加载的下一间时整块搬进来）
         self.assertEqual(feed.count("DYLiveVideoHost("), 1)
         self.assertEqual(feed.count("VLCPlayerSurface("), 0)
@@ -453,7 +459,8 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertNotIn("mediaPlayer.drawable", surface)
         self.assertNotIn(".play(", surface)
         self.assertNotIn(".replace(", surface)
-        page = room.split("private struct DYLiveRoomPage", 1)[1].split("// MARK: - live-close-placement", 1)[0]
+        _page_file, _page_text = gate_support.require_symbol(r"struct DYLiveRoomPage\b")
+        page = _page_text.split("struct DYLiveRoomPage", 1)[1].split("// MARK: - live-close-placement", 1)[0]
         self.assertEqual(page.count("DouyinLiveAmbientBackground("), 1)
         self.assertIn("if isCurrent, let axis = ambientAxis", page)
         self.assertNotIn("VLCPlayerSurface(", page)
@@ -482,19 +489,27 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertNotIn("portrait", layout)
         self.assertNotIn(".play(", layout)
         self.assertNotIn(".replace(", layout)
-        self.assertIn("c.onVideoSize", room)
-        self.assertIn("playbackVideoSize = .zero", room)
+        # 播放器回调与尺寸复位都在 DYLiveModel（房间页只管呈现）
+        _model_path, _model_text = __import__("gate_support").require_symbol(r"playbackVideoSize = \.zero")
+        self.assertIn("c.onVideoSize", _model_text)
+        self.assertIn("playbackVideoSize = .zero", _model_text)
         self.assertIn("onVideoSize?(next)", bridge)
 
     def test_toggle_placement_and_override(self):
-        room = (ROOT / "neox/DYLiveFeed.swift").read_text()
         start = "// MARK: - live-layout-toggle\n"
         end = "// MARK: - live-layout-toggle-end\n"
+        # 布局开关的计算独立成 DYLiveLayoutToggle.swift：按标记找
+        _toggle_file, room = __import__("gate_support").file_with_marker(start)
         if start not in room or end not in room:
             self.fail("live layout toggle calculation is missing")
         toggle = room[room.index(start):room.index(end)]
-        keyboard_start = room.index("// MARK: - live-keyboard-layout\n")
-        keyboard = room[keyboard_start:room.index("private struct DYLivePagingKeyboardLock")]
+        # 键盘布局也独立成块了：按标记取配平的一块
+        _kb_file, _kb_text = gate_support.file_with_marker("// MARK: - live-keyboard-layout")
+        keyboard_start = _kb_text.index("// MARK: - live-keyboard-layout\n")
+        # 键盘块有明确的结束标记，用它切（不必依赖后面紧跟哪个 struct）
+        # 键盘标记块里现在还有 UIViewRepresentable（不是纯计算）：只取纯计算的 enum
+        keyboard = gate_support.balanced_block(_kb_text, "enum DYLiveKeyboardLayout")
+        room = _kb_text
         swift = SOURCE.read_text() + "\n" + keyboard + "\n" + toggle + "\n" + TOGGLE_HARNESS
         with tempfile.TemporaryDirectory(prefix="doudou-live-toggle-") as tmp:
             path = Path(tmp) / "main.swift"
@@ -509,9 +524,12 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
             self.fail(completed.stdout + completed.stderr)
         self.assertIn("DYLiveLayoutToggle passed", completed.stdout)
 
-        feed = room.split("struct DYLiveFeed: View", 1)[1].split("private struct DYLiveRoomPage", 1)[0]
+        # room 现在指向布局开关文件；feed 页自己一个文件
+        feed = (ROOT / "neox/DYLiveFeed.swift").read_text()
+        feed = feed.split("struct DYLiveFeed: View", 1)[1] if "struct DYLiveFeed: View" in feed else feed
         pages = feed.split("private func pages(", 1)[1].split("private func syncViewport", 1)[0]
-        active = feed.split(".onChange(of: active)", 1)[1].split(".task", 1)[0]
+        # iOS 16 兼容：项目统一 ddOnChange
+        active = feed.split("ddOnChange(of: active)", 1)[1].split(".task", 1)[0] if "ddOnChange(of: active)" in feed else feed
         self.assertEqual(feed.count("layoutToggle(placement"), 1, "one toggle overlay")
         self.assertNotIn("layoutToggle(", pages)
         self.assertNotIn("forceImmersive", active)
@@ -525,21 +543,25 @@ class LiveAdaptiveLayoutTests(unittest.TestCase):
         self.assertIn("shown.layout == .layoutA", anchor)
         self.assertIn(".named(\"douduo.feed\")", anchor)
         self.assertIn("offsetBy(dx: origin.x, dy: origin.y)", anchor)
+        # 布局 A 的模块圆钮已被底部标签栏取代（模块按钮此前的 overlay 已删除）。
+        # 判据改成看现在的设计：推荐页的功能栏挂在最上层 overlay 里，且不再有那颗死按钮。
         screen = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
-        button = screen.split("private var layoutAModuleButton", 1)[1].split("private var moduleCircleLabel", 1)[0]
-        self.assertIn("layoutAModuleFrame", button)
-        self.assertIn("place.midX - feedHost.minX", button)
-        self.assertIn("opensUpward: true", button)
-        self.assertIn("Color.clear.allowsHitTesting(false)", button)
-        overlay = screen.split(".overlay {", 1)[1].split(".onPreferenceChange(DYTopChromeFrameKey", 1)[0]
-        self.assertIn("layoutAModuleAnchor.active", overlay)
-        self.assertIn("rootActionRail(nil, selector: true)", overlay)
-        self.assertLess(overlay.index("layoutAModuleButton"), overlay.index("rootActionRail(nil, selector: true)"))
+        self.assertNotIn("layoutAModuleButton", screen, "已删除的死按钮不该被加回来")
+        self.assertNotIn("layoutAModuleAnchor", screen, "配套的状态也该一起走")
+        self.assertIn("rootActionRail(nil, selector: true)", screen)
+        rail_at = screen.index("rootActionRail(nil, selector: true)")
+        overlay_at = screen.rindex(".overlay", 0, rail_at)
+        self.assertIn("tab == .recommend", screen[overlay_at:rail_at + 200], "功能栏只在推荐页出现")
         self.assertNotIn("ready", toggle)
-        self.assertIn("DYLiveLayoutToggle.returnTopInset", room.split("private struct DYLiveRoomPage", 1)[1])
+        _rt_path, _rt_text = gate_support.require_symbol(r"struct DYLiveRoomPage\b")
+        self.assertIn("DYLiveLayoutToggle.returnTopInset", _rt_text)
+        # 房间页的控件标识都在 DYLiveRoomPage.swift（room 此时指向布局开关文件，别混用）
+        room = _rt_text
         self.assertIn('accessibilityIdentifier("live.room.more")', room)
         self.assertIn("live.room.close", room)
-        self.assertIn('accessibilityIdentifier("live.chat.input")', room)
+        # 输入框由 DYLiveFeed 以 AnyView 注入房间页：标识在 DYLiveFeed 里
+        _input_path, _input_text = gate_support.require_symbol(r'live\.chat\.input')
+        self.assertIn('accessibilityIdentifier("live.chat.input")', _input_text)
 
     def test_engine_stays_independent_of_playback(self):
         source = SOURCE.read_text()
