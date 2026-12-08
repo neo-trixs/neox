@@ -26,8 +26,18 @@ PRODUCT = "NeoxCore"
 
 
 def build_dir() -> Path:
-    """swiftpm 的产物目录（macOS 下是 .build/debug）。"""
-    return PACKAGE / ".build" / "debug"
+    """swiftpm 的产物目录。
+
+    不能只认 `.build/debug`：不同 SwiftPM/机器上产物可能落在
+    `.build/arm64-apple-macosx/debug/`，`.build/debug` 只是有时存在的软链。
+    所以先找静态库真身，找到谁就是谁。
+    """
+    default = PACKAGE / ".build" / "debug"
+    if (default / f"lib{PRODUCT}.a").exists():
+        return default
+    for candidate in sorted((PACKAGE / ".build").glob("**/lib" + PRODUCT + ".a")):
+        return candidate.parent
+    return default  # 还没构建：交给 ensure_built 去建
 
 
 def is_built() -> bool:

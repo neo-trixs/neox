@@ -97,7 +97,9 @@ def main(argv: list[str] | None = None) -> int:
     # 夹具要链接 NeoxCore：并行之前串行构建一次，别让各判据去抢 SwiftPM 包锁
     fixture = SCRIPTS / "build_fixture_modules.py"
     if fixture.exists():
-        subprocess.run([sys.executable, str(fixture)], capture_output=True, text=True, timeout=600)
+        built = subprocess.run([sys.executable, str(fixture)], capture_output=True, text=True, timeout=600)
+        # 打出来：CI 上「判据为什么全红」八成先要看这一行
+        print((built.stdout or built.stderr).strip() or "夹具模块：构建步骤无输出")
 
     started = time.time()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
