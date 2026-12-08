@@ -165,3 +165,12 @@ git -c http.version=HTTP/1.1 push origin main
 | `test_gate_paths.py` | 所有 `test_*.py` 里写死的源码路径必须存在 | 是（故意写一个 `neox/DoesNotExist.swift` 的探针判据，立刻点名） |
 
 判据数量因此到 93 条，全绿。新增判据不用登记，meta 判据自动扫。
+
+## CI 会被「下一次 push」取消（不是失败）
+
+工作流开了 `concurrency: cancel-in-progress`。所以：
+- 在一次构建中途 push 新提交 → 老的那次变成 `cancelled`
+- `gh run view --json conclusion` 在 run 层面可能报 `failure`，但 job 结论是 `cancelled`
+
+判断方法：看 job 的 conclusion（`cancelled` ≠ `failed`）。
+要拿到产物就等最新一次跑完；别在构建途中推代码，除非你不在乎那次产物。
