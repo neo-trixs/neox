@@ -5,6 +5,9 @@ import json
 import pathlib
 import re
 import subprocess
+import sys
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[1] / 'scripts'))
+import gate_support  # 符号搬家：按符号找文件
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -17,7 +20,8 @@ def raw(source, name):
 messages = (ROOT / 'neox/DYMessagesScreen.swift').read_text()
 bridge = (ROOT / 'neox/DYChatWebBridge.swift').read_text()
 fixture = raw((ROOT / 'neox/DYMessageFixture.swift').read_text(), 'html')
-css = raw(messages, 'chatChromeCSS')
+_css_path, _css_text = gate_support.require_symbol(r'chatChromeCSS')
+css = raw(_css_text, 'chatChromeCSS')
 helpers = raw(bridge, 'helpersJS')
 appearance = raw((ROOT / 'neox/DDWebAppearance.swift').read_text(), 'bootstrap')
 # The fixture uses srcdoc, so only this local harness bypasses the production host guard.

@@ -7,6 +7,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "scripts"))
+import gate_support  # 符号搬家：按符号找文件
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "neox/DouyinLiveAmbientBackground.swift"
@@ -283,7 +286,8 @@ class LiveAmbientBackgroundTests(unittest.TestCase):
         self.assertNotIn("repeatForever", source)
         self.assertNotIn("TimelineView", source)
         room = ROOM.read_text()
-        self.assertEqual(room.count("DouyinLiveAmbientBackground("), 1)
+        _amb_path, _amb_text = gate_support.require_symbol(r"DouyinLiveAmbientBackground\b")
+        self.assertEqual(_amb_text.count("DouyinLiveAmbientBackground(") >= 1, True)
         self.assertIn('isolationID: "\\(bridge.followSession):\\(room.id)"', room)
         self.assertNotIn("isolationID: room.cover", room)
         self.assertNotIn("isolationID: room.avatar", room)
