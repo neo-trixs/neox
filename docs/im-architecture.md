@@ -83,10 +83,30 @@ DYIMMessage     ──extension──▶ DYIMWireMessage      ──┴─▶ DY
 | `type ≥ 50000` | 丢弃（服务端特殊消息，官方 UI 也不显示） |
 | `isSystem` | `author == .system`，不当成我发的 |
 
+## T6b / T2 / T3 已落地：数据能到界面了
+
+```
+DYNativeIM ──▶ DYIMFeed.refresh()/loadMessages() ──▶ 桥 ──▶ DYIMStore ──▶ 视图（只读快照）
+                                                                ▲
+                                           DYIMFeed.send() ─────┘（本地先落「发送中」）
+```
+
+| 文件 | 只做一件事 |
+| --- | --- |
+| `neox/IM/DYIMFeed.swift` | 拉取 → 过桥 → 进 store → 报错；发送三态（已发 / 被拒 / 未确认） |
+| `neox/IM/DYIMChatListScreen.swift` | 大标题 + 搜索 + 未读蓝色胶囊 + 下拉刷新 + 空态/错误态 |
+| `neox/IM/DYIMChatScreen.swift` | 气泡（自己/对方）、日期分隔、气泡内时间与投递状态、输入栏 |
+
+入口：设置 →「通信 → 会话（新版）」（`settings.im.entry`）。判据 `test_im_architecture.py` 会检查这个入口
+存在 —— 否则新界面就是死代码。
+
+**未确认不重发**：`DYNativeIM.sendText` 抛 `DYIMError.unconfirmed` 时，消息停在 `.sending` 并把话说明白；
+宁可让用户看到不确定，也不静默重发 —— 重发在用户眼里就是「我说了两遍」。
+
 ## 还没做的（诚实）
 
-- **只有骨架 + 桥，没有界面**：列表与聊天页仍是旧的 `DYMessagesScreen`；
-  新 IM 层的界面（气泡/输入栏/日期分隔）是路线图 T2。桥通了但**没有视图消费它**。
+- **新旧两套并存**：底部的「消息」页仍是旧的 `DYMessagesScreen`；新版从设置里进。
+  接管旧页是下一步（先在真机上验过再换，避免又一次「编译通过但用户看到黑屏」）。
 - **没有持久化**：`DYIMStore` 目前是内存态，重启即失（T6 一并解决）。
 - **没有真机验证**：桥是 L1（swiftc 编译 + 运行）级别，仍未上真机看效果。
 - **没接真实网络数据**：桩类型代替协议层跑通映射，但没在真机上用真账号拉过一次（需要登录态）。

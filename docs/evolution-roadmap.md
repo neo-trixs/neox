@@ -24,8 +24,8 @@
 | --- | --- | --- | --- |
 | T0 | ~~IM 架构骨架~~ 已做（`neox/IM/*`：Store/Transaction/Presentation/MediaPipeline） | Telegram-iOS 的四条骨架，先把状态与表现层理顺，否则界面越做越乱 | ✅ `test_im_architecture.py` 绿 |
 | T1 | ~~令牌表 + 会话行~~ 已做（`neox/DYTelegramTheme.swift`） | 数字散在各视图是改不动风格的根本原因 | ✅ `test_telegram_style.py` 绿 |
-| T2 | 聊天页：气泡（自己/对方）、时间戳内嵌、日期分隔、输入栏（附件 + 表情 + 发送键），接到 `DYIMStore` 的事务刷新上 | 骨架有了但没界面，等于没有 | 气泡走 `DYIMPresentation.metrics`；消息列表按事务增量刷新 |
-| T3 | 信息页顶部：大标题「Chats」+ 搜索 + 编辑；空态与分组（未读置顶） | Telegram 的入口结构就是这三件 | 搜索框与未读分组有 a11y id，空态有文案 |
+| T2 | ~~气泡/日期分隔/输入栏~~ 已做（`neox/IM/DYIMChatScreen.swift`，按 store 版本号增量刷新）；剩：附件预览真加载、长按菜单、失败重发 | 有界面了，但附件还是占位块 | 接 `DYIMMediaPipeline` 真出图/出视频 |
+| T3 | ~~大标题 + 搜索 + 空态 + 未读胶囊~~ 已做（`DYIMChatListScreen`）；剩：编辑/多选、未读分组 | 列表能看了，但还不能批量操作 | 补编辑态 |
 | T4 | 底部页签统一成 Telegram 观感（49pt、25pt 图标、10pt 字） | 现在页签是 INS 风，和列表风格不搭 | 页签尺寸走 `DYTelegram.Tab`；判据校验 49/25/10 |
 | T5 | 深色模式逐页过一遍 | 令牌有夜值，但视图里还有 `.white`/`.black` 写死 | 三页（信息/聊天/我）在夜间那张截图里没有纯白块 |
 
