@@ -104,6 +104,18 @@ struct DYSettingsScreen: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        DYIMConnectSettingsScreen()
+                    } label: {
+                        DDSettingRow(icon: "brain.head.profile", tint: DDSettingTint.blue, title: "模型与网络",
+                                     subtitle: "直连自己的大模型；局域网直连或自建中继，无中心服务器") {
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.im.connect")
+                } header: { Text("对话背后") }
+
+                Section {
                     DDSettingRow(icon: "speaker.slash.fill", tint: DDSettingTint.orange, title: "打开时默认静音", subtitle: "不打断正在放的音乐") {
                         Toggle("打开时默认静音", isOn: $launchMuted).labelsHidden().tint(Color(uiColor: .systemGreen))
                             .accessibilityIdentifier("settings.launch.muted")

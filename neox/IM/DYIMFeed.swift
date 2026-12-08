@@ -88,6 +88,20 @@ final class DYIMFeed {
             toolSteps: []
         )
         store.appendMessage(pending)
+
+        // AI 会话：同一套气泡，只是对面是模型
+        if store.conversation(chatID)?.kind == .agent {
+            await DYIMAgent.shared.reply(in: chatID)
+            return
+        }
+
+        // 配了房间口令 + 连上了（局域网或自建中继）⇒ 走端到端直发，不经过任何服务器
+        if store.conversation(chatID)?.kind == .direct,
+           DYIMNetworkRuntime.shared.deliver(text: trimmed, chatID: chatID) {
+            store.updateState(.sent, messageID: clientID, conversationID: chatID)
+            return
+        }
+
         do {
             _ = try await DYNativeIM.shared.sendText(trimmed, to: chatID)
             store.updateState(.sent, messageID: clientID, conversationID: chatID)

@@ -16,6 +16,12 @@ struct DYIMChatListScreen: View {
     @State private var revision: UInt64 = 0
     @State private var query = ""
     @State private var openChat: DYIMChat?
+    @State private var showModelSettings = false
+    @State private var showNetworkSettings = false
+
+    /// 作为标签页被全屏包住时，需要自己收起来；作为导航推入时留空
+    var onClose: (() -> Void)?
+    var onOpenLegacy: (() -> Void)?
 
     private var feed: DYIMFeed { .shared }
     private var store: DYIMStore { .shared }
@@ -72,6 +78,45 @@ struct DYIMChatListScreen: View {
             }
         }
         .ddOnChange(of: store.sequenceMarker) { _, _ in revision &+= 1 }
+        .toolbar {
+            if let onClose {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(presentation.strings.back) { onClose() }
+                        .accessibilityIdentifier("im.close")
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button {
+                        let chat = DYIMAgent.shared.createChat()
+                        openChat = chat
+                    } label: { Label("新建 AI 会话", systemImage: "sparkles") }
+                    .accessibilityIdentifier("im.new.agent")
+                    Button {
+                        showModelSettings = true
+                    } label: { Label("模型与网络", systemImage: "brain") }
+                    if let onOpenLegacy {
+                        Divider()
+                        Button {
+                            onOpenLegacy()
+                        } label: { Label("抖音私信（旧版）", systemImage: "clock.arrow.circlepath") }
+                    }
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                }
+                .accessibilityIdentifier("im.menu")
+            }
+        }
+        .sheet(isPresented: $showModelSettings) {
+            NavigationStack {
+                DYIMConnectSettingsScreen()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("完成") { showModelSettings = false }
+                        }
+                    }
+            }
+        }
         .accessibilityIdentifier("im.list")
         .overlay(alignment: .bottom) { statusBar }
         .dyIMPresentation(scheme)

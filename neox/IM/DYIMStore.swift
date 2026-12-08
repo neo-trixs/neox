@@ -138,6 +138,23 @@ final class DYIMStore {
         }
     }
 
+    /// 流式回复要靠它：同一条消息边收边改文本（不是每条碎片都新起一条消息）
+    @discardableResult
+    func updateText(_ text: String, messageID: String, conversationID: String) -> DYIMTransaction {
+        perform { conversations, allMessages in
+            var txn = DYIMTransaction()
+            guard var list = allMessages[conversationID],
+                  let index = list.firstIndex(where: { $0.id == messageID }) else { return txn }
+            list[index].text = text
+            allMessages[conversationID] = list
+            if let chatIndex = conversations.firstIndex(where: { $0.id == conversationID }) {
+                conversations[chatIndex].preview = list[index].previewText
+            }
+            txn.updatedMessages = [messageID]
+            return txn
+        }
+    }
+
     @discardableResult
     func markRead(_ conversationID: String) -> DYIMTransaction {
         perform { conversations, _ in

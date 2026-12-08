@@ -142,3 +142,50 @@ extension DYIMChatMessage {
         }
     }
 }
+
+// MARK: - 线路与配置模型（住在 Models/，因为它们是数据不是视图）
+
+/// 一条线路上传的东西：密文 + 最少的路由信息（不含明文内容）
+struct DYIMEnvelope: Codable, Equatable {
+    var chatID: String
+    var sender: String        // 发送方标识（设备名/用户自定义昵称，不是账号）
+    var nonce: String         // base64，AES-GCM 需要
+    var ciphertext: String    // base64
+    var tag: String           // base64（AES-GCM 认证标签，缺了就没法验证篡改）
+    var sentAtMS: UInt64
+
+    /// 中继/局域网对端能看到的全部内容就是这些字段（chatID/sender/时间），正文是密文
+    var deviceVisibleSummary: String { "\(sender)→\(chatID) @\(sentAtMS)" }
+}
+
+struct DYIMLLMConfig: Equatable, Codable {
+    var baseURL: String = "https://api.openai.com/v1"
+    var model: String = "gpt-4o-mini"
+    var temperature: Double = 0.7
+    var systemPrompt: String = "你是 Neo 里的助手，回答简洁、直接，用中文。"
+
+    /// 只看配置本身；「密钥在不在」由 DYIMLLMStore.isReady 判（模型层不碰 Keychain）
+    var isConfigured: Bool {
+        !baseURL.trimmingCharacters(in: .whitespaces).isEmpty
+            && !model.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// 会话列表里显示的名字（只用主机名，不显示路径与密钥）
+    var hostLabel: String {
+        URL(string: baseURL)?.host ?? baseURL
+    }
+}
+
+struct DYIMNetworkConfig: Codable, Equatable {
+    var lanEnabled = true
+    /// 自己部署的中继；留空就只用局域网（仍然是完整可用的形态）
+    var relayURL = ""
+    /// 房间名：不同房间密钥不同，串不到一起
+    var room = "neox"
+    var displayName = "我的设备"
+
+    var relayIsValid: Bool {
+        guard !relayURL.isEmpty, let url = URL(string: relayURL) else { return false }
+        return url.scheme == "ws" || url.scheme == "wss"
+    }
+}

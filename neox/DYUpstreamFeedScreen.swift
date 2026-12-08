@@ -70,6 +70,8 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
     @State private var showMessages = false
+    @State private var showLegacyMessages = false
+    @State private var showDiscover = false
     /// 从模块菜单「我的」打开信息页时直接停在「我的」
     @State private var messagesStartOnMine = false
     /// 信息页「已盖上」：比 showMessages 晚一点置位。
@@ -432,18 +434,31 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
         .sheet(isPresented: $showAppLogin, onDismiss: { reloadAfterLogin() }) { DYAppLoginScreen() }
         .sheet(isPresented: $showFeatures) { NavigationStack { DYFeatureCenterScreen() } }
         .fullScreenCover(isPresented: $showMessages, onDismiss: { DDPlayback.shared.releaseCover(); messagesStartOnMine = false }) {
-            // 信息 + 我的融合：点右侧栏「我的」在信息页里原地切换，返回键回到信息（不再跳到另一个全屏页）
-            DYMessagesScreen(bridge: bridge, onClose: { showMessages = false },
+            // 会话是第一入口：新版 IM（Telegram 观感，AI 与真人会话在同一个列表里）
+            NavigationStack {
+                DYIMChatListScreen(onClose: { showMessages = false },
+                                   onOpenLegacy: { showLegacyMessages = true })
+            }
+            // 信息页盖着时外层视频必须停，切后台再回来也不许自己恢复
+            .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
+        }
+        .fullScreenCover(isPresented: $showDiscover, onDismiss: { DDPlayback.shared.releaseCover() }) {
+            DYDiscoverScreen(onClose: { showDiscover = false },
+                             onOpenFeed: { showDiscover = false; focusCurrent() })
+                .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
+        }
+        // 旧的抖音私信页保留在会话页的菜单里：新版逐步接管，但没验过之前不拆掉能力
+        .sheet(isPresented: $showLegacyMessages) {
+            DYMessagesScreen(bridge: bridge, onClose: { showLegacyMessages = false },
                              mineContent: AnyView(DYMineScreen(bridge: bridge,
                                  onLogin: { reloadAfterLogin() },
-                                 onAuthor: { a in showMessages = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { authorTarget = a.author } },
+                                 onAuthor: { a in showLegacyMessages = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { authorTarget = a.author } },
                                  embedded: true)),
-                             startsOnMine: messagesStartOnMine,
+                             startsOnMine: false,
                              onWeb: { u in
-                showMessages = false
+                showLegacyMessages = false
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { web = DYWebTarget(url: u) }
             })
-            // 信息页盖着时外层视频必须停，切后台再回来也不许自己恢复
             .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
         }
         .task { await refreshNoticeUnread() }
@@ -619,13 +634,12 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 DYBottomTabBar(selected: .recommend, unread: DYBadges.count(noticeUnread)) { root in
                     switch root {
                     case .recommend:
-                        break
+                        showDiscover = true
                     case .messages:
                         messagesStartOnMine = false
                         showMessages = true
                     case .mine:
-                        messagesStartOnMine = true
-                        showMessages = true
+                        showMine = true
                     }
                 }
                 .frame(maxHeight: .infinity, alignment: .bottom)
