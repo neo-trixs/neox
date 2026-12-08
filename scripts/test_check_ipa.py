@@ -38,6 +38,8 @@ GOOD_INFO = {
     "MinimumOSVersion": "16.0",
     "DTPlatformName": "iphoneos",
     "UIBackgroundModes": ["audio"],
+    "UIFileSharingEnabled": True,
+    "LSSupportsOpeningDocumentsInPlace": True,
     "UIRequiredDeviceCapabilities": ["arm64"],
 }
 
@@ -119,6 +121,10 @@ def main() -> int:
         simulator = make_ipa(directory, "sim", {**GOOD_INFO, "DTPlatformName": "iphonesimulator"})
         expect_fail("模拟器包", *run_checker(simulator), "真机包")
 
+        no_share = make_ipa(directory, "no_share",
+                            {k: v for k, v in GOOD_INFO.items() if k != "UIFileSharingEnabled"})
+        expect_fail("缺文件共享", *run_checker(no_share), "UIFileSharingEnabled")
+
         broken = make_ipa(directory, "broken", GOOD_INFO, truncate=True)
         expect_fail("截断的归档", *run_checker(broken), "损坏")
 
@@ -128,7 +134,7 @@ def main() -> int:
             print("  ✗ " + problem)
         return 1
 
-    print("check_ipa 自测：8 项全过（正常包通过，7 种坏包都被点名）")
+    print("check_ipa 自测：9 项全过（正常包通过，8 种坏包都被点名）")
     return 0
 
 

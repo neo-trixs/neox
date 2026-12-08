@@ -8,6 +8,7 @@
   "discover.media",
   "discover.openFeed",
   "discover.screen",
+  "discover.source.\\(source.id)",
   "discover.sources",
   "douyin.about",
   "douyin.about.entry",

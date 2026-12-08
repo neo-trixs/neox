@@ -95,6 +95,11 @@ def main(argv: list[str]) -> int:
         modes = info.get("UIBackgroundModes") or []
         if "audio" not in modes:
             problems.append("UIBackgroundModes 缺 audio —— 后台播放会静音")
+        # 媒体源放在 Documents：这两个键缺一个，用户在「文件」里就找不到这个 App
+        if not info.get("UIFileSharingEnabled"):
+            problems.append("Info.plist 缺 UIFileSharingEnabled —— 用户无法把 media_feed.json 放进 Documents")
+        if not info.get("LSSupportsOpeningDocumentsInPlace"):
+            problems.append("Info.plist 缺 LSSupportsOpeningDocumentsInPlace")
         caps = info.get("UIRequiredDeviceCapabilities") or []
         if "arm64" not in caps:
             problems.append("UIRequiredDeviceCapabilities 缺 arm64")

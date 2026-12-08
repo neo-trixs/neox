@@ -21,7 +21,7 @@ settings:
     # （无折痕分栏、工具栏按普通样式）。要用 Xcode 27 打带全套 Duo 特性的包时，
     # 把下面这行的注释去掉即可：
     # SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) NEOX_DUO_APIS"
-    CURRENT_PROJECT_VERSION: "143"
+    CURRENT_PROJECT_VERSION: "144"
     SWIFT_VERSION: "5.0"
     # 编译产物里只留相对路径（#file / 断言 / 调试信息），不写入本机用户目录
     OTHER_SWIFT_FLAGS: "$(inherited) -file-prefix-map $(HOME)=~ -debug-prefix-map $(HOME)=~"
@@ -66,10 +66,6 @@ targets:
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        # 允许从「文件」App 访问 Documents：媒体源 media_feed.json 就放在那儿，
-        # 没有这两个键，用户根本没法把文件放进去（功能写在代码里、路却堵着）
-        INFOPLIST_KEY_UIFileSharingEnabled: YES
-        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: YES
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: 保存视频和图集到相册
@@ -87,6 +83,12 @@ targets:
         UIBackgroundModes: [audio]
         # ProMotion：iPhone 默认把 App 限制在 60Hz，必须声明这一项才能跑 120Hz（弹幕滚动、翻页更顺）
         CADisableMinimumFrameDurationOnPhone: true
+        # 允许从「文件」App 访问 Documents：媒体源 media_feed.json 就放在那儿。
+        # 注意：这两个键必须写在 info.properties 里 —— 写成 INFOPLIST_KEY_* 时
+        # Xcode 只放行它认识的那一小撮（实测 LSSupports… 生效、UIFileSharingEnabled 被吞掉），
+        # 结果就是"代码支持文件投递，但用户在 Files 里看不到这个 App"。
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
   neoxUITests:
     type: bundle.ui-testing
     platform: iOS
