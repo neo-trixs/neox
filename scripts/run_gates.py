@@ -70,6 +70,8 @@ def run_one(gate: Path) -> dict:
         "ok": ok,
         "seconds": round(time.time() - started, 2),
         "last": lines[-1][:200] if lines else "",
+        # 排障用：失败判据的原始输出尾部
+        "tail": "\n".join(lines[-8:]),
     }
 
 
@@ -128,6 +130,10 @@ def main(argv: list[str] | None = None) -> int:
         print("\n台账外的红（新问题，必须修或显式登记）：")
         for item in surprise_red:
             print(f"  ✗ {item['gate']}: {item['last']}")
+            # 光一行 "FAILED (errors=1)" 没法排障：把该判据最后几行 stderr 也贴出来
+            tail = (item.get("tail") or "").strip().splitlines()[-4:]
+            for line in tail:
+                print(f"      | {line[:160]}")
     slow = [r for r in results if r["seconds"] >= 10]
     if slow:
         print("\n慢判据（≥10s，CI 上最可能拖时间的就这几个）：")
