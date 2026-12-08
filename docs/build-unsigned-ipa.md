@@ -101,3 +101,17 @@ SAS 过期（403）就重新取直链。实测拼出来 `unzip -t` 无错误。
 顺带一条：没必要用公共代理。实测 190 个 HTTP + 202 个 SOCKS5 免费代理，
 只有 3 个能连 api.github.com，且没有一个能连 Azure Blob 主机；
 而分块 Range 直连一次就跑通了 —— 少一层第三方看到你的签名直链。
+
+## 更省事的路：直接下 Release 附件
+
+CI 现在每次构建都会把 IPA 挂到 Release（tag `build-<run_number>`，latest）。
+
+```
+gh release list --repo neo-trixs/neox --limit 1
+gh release download build-177 --repo neo-trixs/neox --pattern "*.ipa" -D ~/Downloads
+```
+
+为什么优先用这条：release asset 的服务端支持 Range（实测 `206` + `accept-ranges: bytes`），
+弱网断了能续传；artifact 的下载地址是 302，重定向那一跳不支持 Range，只能整包重来。
+
+实测（24,446,358 字节，本机 ~35KB/s）：Release 分块续传约 12 分钟拿完，一次成功。
