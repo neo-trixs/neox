@@ -10,9 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class HashtagTests(unittest.TestCase):
     def test_swift_filter_and_feed_ingress(self):
-        source = (ROOT / 'neox/DYUpstreamFeedScreen.swift').read_text()
+        # 信息流按职责拆成了多个文件（模型 / 桥 / 宿主视图），判据要读全才看得见这些锚点
+        source = "\n".join((ROOT / path).read_text() for path in (
+            'neox/DYUpstreamFeedScreen.swift', 'neox/DYFeedModel.swift', 'neox/DYFeedModels.swift',
+            'neox/Models/DYAweme.swift'))
         model = source[source.index('struct DYAweme:'):source.index('/// 点赞/收藏的结果')]
-        feed = source[source.index('@MainActor\nfinal class DYFeedModel'):source.index('private struct DYFeedHostFrameKey')]
+        # 宿主帧键从 private 改成 internal 后前缀变了，按现在的声明切
+        feed = source[source.index('@MainActor\nfinal class DYFeedModel'):source.index('struct DYFeedHostFrameKey')]
         stubs = r'''
 @MainActor final class DouyinBridge {
     var calls = 0
@@ -116,17 +120,28 @@ private extension Double {
 '''
         with tempfile.TemporaryDirectory(prefix='douduo-hashtags-') as d:
             d = Path(d)
+            # DYHashtagFilter 现在 `import NeoxCore`：这里是把包内源码直接编进来，
+            # 所以写一份去掉该 import 的副本（否则报 no such module 'NeoxCore'）
+            filter_copy = d / 'DYHashtagFilter.swift'
+            filter_copy.write_text(
+                (ROOT / 'neox/DYHashtagFilter.swift').read_text()
+                .replace('import NeoxCore\n', ''))
             test = d / 'Verify.swift'
             test.write_text('import Foundation\nimport SwiftUI\nimport Combine\n' + model + stubs + feed + harness)
             subprocess.run(['swiftc', '-parse-as-library', '-module-cache-path', str(d/'modules'),
-                str(ROOT/'neox/DYVideoFit.swift'),
-                str(ROOT/'neox/DYHashtag.swift'), str(ROOT/'neox/DYHashtagFilter.swift'),
+                str(ROOT/'Packages/NeoxCore/Sources/NeoxCore/DYVideoFit.swift'),
+                # 过滤器要按模型的 hashtagNames 判定，得把模型带上（原来是靠包模块导入拿到的）
+                str(ROOT/'neox/Models/DYAweme.swift'),
+                # 信息流模型现在会用统一媒体源（DYUnifiedMedia/DYMediaStore），一并编进来
+                str(ROOT/'neox/DYUnifiedMedia.swift'), str(ROOT/'neox/DYMediaSource.swift'),
+                str(ROOT/'Packages/NeoxCore/Sources/NeoxCore/DYHashtag.swift'), str(filter_copy),
                 str(test), '-o', str(d/'verify')], check=True)
             subprocess.run([str(d/'verify')], check=True)
 
     def test_observed_search_login_response(self):
         source = (ROOT / 'neox/DouyinExtrasBridge.swift').read_text()
-        feed = (ROOT / 'neox/DYUpstreamFeedScreen.swift').read_text()
+        feed = "\n".join((ROOT / path).read_text() for path in (
+            'neox/DYFeedModels.swift', 'neox/DYUpstreamFeedScreen.swift'))
         # Use exactly the production decoder and response validation method.
         page = next(line for line in source.splitlines() if line.startswith('private struct DYListPage:'))
         method = source[source.index('    private func list('):source.index('    func selfSecUid()')].replace('private func list', 'func list')
@@ -199,6 +214,7 @@ a.text_extra = undefined; a.cha_list = undefined;
 if (vm.runInNewContext(js+'\nmapA(a)',{a,URLSearchParams}).hashtagNames.length) throw new Error('missing metadata');
 console.log('PASS bridge mapper and absent metadata');
 '''
-        subprocess.run(['node','-e',script,str(ROOT/'neox/DYUpstreamFeedScreen.swift')],check=True)
+        # requestJS 现在住在 DouyinBridge.swift（信息流桥），node 要读这个文件
+        subprocess.run(['node','-e',script,str(ROOT/'neox/DouyinBridge.swift')],check=True)
 
 if __name__ == '__main__': unittest.main()

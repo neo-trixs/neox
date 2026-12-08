@@ -1,21 +1,10 @@
 # 判据烧台账工作表（自动生成，勿手改）
 
-共 **41** 条在 `config/gates-quarantine.json` 里。重跑生成：`python3 scripts/gate_burndown_report.py`
+共 **39** 条在 `config/gates-quarantine.json` 里。重跑生成：`python3 scripts/gate_burndown_report.py`
 
 分组可以并行：同组内按文件分工，不同组之间修法不同也互不影响。
 
-**并行分工建议**（每格独立可开，互不共享文件）
-
-| 批次 | 范围 | 修法 |
-| --- | --- | --- |
-| A | 「类型搬家到 Packages/」那几条 | 判据里的 `swiftc <路径>` / `read_text()` 重指到 `Packages/NeoxCore/Sources/NeoxCore/` |
-| B | 「类型搬家到 neox/Xxx.swift」那几条 | 判据的文件绑定改成读新文件（必要时读多个） |
-| C | 锚点漂移且无搬家线索 | 按当前源码重定 `index('…')` 锚点，只改判据 |
-| D | 断言冲突 | 读两边代码判定：代码错了改代码，判据过时了就废弃并写清理由 |
-
-规矩不变：每条修完必须 `python3 scripts/test_xxx.py` 真绿，才从 `config/gates-quarantine.json` 删条目并下调 budget。
-
-## 锚点漂移（22 条）
+## 锚点漂移（20 条）
 
 - [ ] **test_cache_order.py** — FAILED (errors=3)
   - 缺文件：NP.swift、Plan.swift
@@ -75,19 +64,6 @@
   - 类型搬家到 `neox/DYLiveModel.swift`：DYLiveModel（判据没读它）
   - 类型搬家到 `neox/DYMessagesScreen.swift`：DYMessagesScreen（判据没读它）
   - 类型搬家到 `neox/DouyinPeopleCache.swift`：DYPeopleCache（判据没读它）
-- [ ] **test_hashtags.py** — FAILED (errors=3)
-  - 缺文件：Verify.swift、neox/DYHashtag.swift、neox/DYVideoFit.swift
-  - 锚点找不到 2/8：`@MainActor\nfinal class DYFeedMode`、`private struct DYFeedHostFrameKey`
-  - 类型搬家到 `neox/DYExtrasModels.swift`：DYAweme（判据没读它）
-  - 类型搬家到 `neox/DYFeedModels.swift`：DYError（判据没读它）
-  - 类型搬家到 `neox/DYFeedModel.swift`：DYFeedHostFrameKey、DYFeedModel（判据没读它）
-  - 类型搬家到 `Packages/NeoxCore/Sources/NeoxCore/DYHashtag.swift`：DYHashtag（判据没读它）
-  - 类型搬家到 `neox/DYHashtagFilter.swift`：DYHashtagFilter（判据没读它）
-  - 类型搬家到 `neox/DouyinExtrasBridge.swift`：DYListPage（判据没读它）
-  - 类型搬家到 `neox/DYLiveModel.swift`：DYLiveModel（判据没读它）
-  - 类型搬家到 `neox/DYSearchPresentation.swift`：DYSearchGate（判据没读它）
-  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
-  - 类型搬家到 `Packages/NeoxCore/Sources/NeoxCore/DYVideoFit.swift`：DYVideoFit（判据没读它）
 - [ ] **test_like_sync.py** — FAILED (errors=3)
   - 缺文件：test_like_sync.swift
   - 类型搬家到 `neox/DYFeedModels.swift`：DYActionResp、DYActionResult、DYDiggEvaluator（判据没读它）
@@ -148,33 +124,6 @@
   - 类型搬家到 `neox/DYMessagesScreen.swift`：DYMessagesScreen（判据没读它）
 - [ ] **test_live_sources.py** — FAILED (errors=3)
   - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
-- [ ] **test_menu_policy.py** — FAILED (errors=3)
-  - 缺文件：Policy.swift、neox/DYHashtag.swift、neox/DYVideoFit.swift
-  - 锚点找不到 2/24：`.onChange(of: classicPreviewChrome`、`private struct DYLiveRoomPage`
-  - 类型搬家到 `neox/DDChrome.swift`：DDAppVersion、DDChromeMode、DYTab（判据没读它）
-  - 类型搬家到 `neox/UpdateChecker.swift`：DDUpdateChecker（判据没读它）
-  - 类型搬家到 `neox/DYExtrasModels.swift`：DYAweme（判据没读它）
-  - 类型搬家到 `neox/DYVideoPages.swift`：DYClassicVideoPage、DYUpstreamVideoPage（判据没读它）
-  - 类型搬家到 `neox/DYDanmaku.swift`：DYDanmakuPolicy（判据没读它）
-  - 类型搬家到 `neox/DYFeedModel.swift`：DYFeedModel（判据没读它）
-  - 类型搬家到 `neox/DYFollowLive.swift`：DYFollowLiveSheet（判据没读它）
-  - 类型搬家到 `neox/DYMessageModels.swift`：DYForwardMenu（判据没读它）
-  - 类型搬家到 `Packages/NeoxCore/Sources/NeoxCore/DYHashtag.swift`：DYHashtag（判据没读它）
-  - 类型搬家到 `neox/DYHashtagFilter.swift`：DYHashtagFilter（判据没读它）
-  - 类型搬家到 `neox/DYHashtagFilterButton.swift`：DYHashtagFilterButton（判据没读它）
-  - 类型搬家到 `neox/DYHashtagFilterScreen.swift`：DYHashtagFilterScreen（判据没读它）
-  - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
-  - 类型搬家到 `neox/DYLiveModel.swift`：DYLiveModel（判据没读它）
-  - 类型搬家到 `Packages/NeoxCore/Sources/NeoxCore/DYFollowLiveLogic.swift`：DYLivePreviewChrome（判据没读它）
-  - 类型搬家到 `neox/DYLiveRoomPage.swift`：DYLiveRoomPage（判据没读它）
-  - 类型搬家到 `neox/DYOfflineDownloadScreen.swift`：DYOfflineDownloadScreen（判据没读它）
-  - 类型搬家到 `neox/DouyinDuoLayout.swift`：DYRailReservedNudge（判据没读它）
-  - 类型搬家到 `neox/DYSettingsScreen.swift`：DYSettingsButton、DYSettingsScreen（判据没读它）
-  - 类型搬家到 `neox/DYStorageScreen.swift`：DYStorageScreen（判据没读它）
-  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
-  - 类型搬家到 `neox/DYVideoAmbient.swift`：DYVideoAmbient（判据没读它）
-  - 类型搬家到 `Packages/NeoxCore/Sources/NeoxCore/DYVideoFit.swift`：DYVideoFit（判据没读它）
-  - 类型搬家到 `neox/DYVideoOptionsPanel.swift`：DYVideoOptionsPanel（判据没读它）
 - [ ] **test_message_scan_lifecycle.py** — FAILED (errors=3)
   - 缺文件：Tests.swift
   - 锚点找不到 1/2：`@MainActor\nenum DYChatOpener`
