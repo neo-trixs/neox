@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 IM = ROOT / "neox/IM"
+MODELS_DIR = ROOT / "neox/Models"
 
 problems: list[str] = []
 
@@ -29,7 +30,9 @@ def require(condition: bool, message: str) -> None:
         problems.append(message)
 
 
+# 领域模型按分层纪律住在 neox/Models/（test_layer_boundary 会盯），其余三件在 neox/IM/
 files = {path.name: path.read_text() for path in IM.glob("*.swift")}
+files["DYIMModels.swift"] = (MODELS_DIR / "DYIMModels.swift").read_text()
 require(files != {}, "neox/IM/ 下没有任何文件（架构层没落地）")
 
 joined = "\n".join(files.values())
