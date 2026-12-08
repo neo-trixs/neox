@@ -6,6 +6,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = (ROOT / "neox/DouyinVideoCache.swift").read_text()
 
+import sys
+sys.path.insert(0, str(ROOT / "scripts"))
+import swiftpm_fixture  # noqa: E402  —— 夹具吃真实构建产物，别拼源文件
+
 
 def extract(src, start):
     i = src.index(start)
@@ -61,45 +65,52 @@ print("PASS cache order: long current never downloaded (no bandwidth fight); nex
 
     def test_net_policy(self):
         """"""
-        # DYNetPolicy 下沉到 Packages/NeoxCore；DYStreamCache 里只剩 StreamPlan
-        src = "\n".join((ROOT / p).read_text() for p in (
-            "Packages/NeoxCore/Sources/NeoxCore/DYNetPolicy.swift", "neox/DYStreamCache.swift"))
-        a = src.index("enum DYNetPolicy {"); b = src.index("    static var current: Plan {", a)
-        fn = src[a:b] + "}\n"
-        harness = "import Foundation\n" + fn + r'''
+        # DYNetPolicy 已下沉到 NeoxCore：夹具直接吃模块，不再从源码切片
+        #（切片会把 DYNetPath/DYStreamLoader 这些 UIKit 依赖一起拖进来，永远拼不齐）
+        harness = "import Foundation\nimport NeoxCore\n" + r'''
 typealias P = DYNetPolicy.Plan
 func plan(_ cell: Bool, _ wifiSaver: Bool, _ cellSaver: Bool, _ n: Int, streaming: Bool = true) -> P {
     DYNetPolicy.plan(cellular: cell, wifiSaver: wifiSaver, cellSaver: cellSaver, streaming: streaming, limit: n)
 }
+// Plan 的成员逐一比较（Plan 的 init 是 internal，模块外构造不了 —— 这本身是好事）
+func expect(_ p: P, low: Bool, preload: Int, whole: Int, _ name: String) {
+    precondition(p.lowQuality == low && p.preload == preload && p.whole == whole,
+                 "\(name): 实际 \(p.lowQuality)/\(p.preload)/\(p.whole)")
+}
 // Wi-Fi 省流量关（默认）：按设置条数整条下
-precondition(plan(false, false, true, 10) == P(lowQuality: false, preload: 10, whole: 10))
-precondition(plan(false, false, true, 5) == P(lowQuality: false, preload: 5, whole: 5))
+expect(plan(false, false, true, 10), low: false, preload: 10, whole: 10, "wi-fi 默认")
+expect(plan(false, false, true, 5), low: false, preload: 5, whole: 5, "wi-fi 5 条")
 // Wi-Fi 省流量开：按设置条数备开头，不整条下
-precondition(plan(false, true, true, 10) == P(lowQuality: false, preload: 10, whole: 0))
+expect(plan(false, true, true, 10), low: false, preload: 10, whole: 0, "wi-fi 省流量")
 // 蜂窝省流量开（默认）：低一档、只备 1 条开头
-precondition(plan(true, false, true, 10) == P(lowQuality: true, preload: 1, whole: 0))
+expect(plan(true, false, true, 10), low: true, preload: 1, whole: 0, "蜂窝省流量")
 // 蜂窝省流量关：高清 + 2 条整条
-precondition(plan(true, false, false, 10) == P(lowQuality: false, preload: 2, whole: 2))
-precondition(plan(true, true, false, 1) == P(lowQuality: false, preload: 2, whole: 2), "蜂窝不看预缓存数量")
+expect(plan(true, false, false, 10), low: false, preload: 2, whole: 2, "蜂窝高清")
+expect(plan(true, true, false, 1), low: false, preload: 2, whole: 2, "蜂窝不看预缓存数量")
 // 条数夹在 1…10
 precondition(plan(false, false, true, 50).preload == 10 && plan(false, false, true, 0).preload == 1)
 // 关了边下边播：按条数整条下
-precondition(plan(true, false, true, 5, streaming: false) == P(lowQuality: false, preload: 5, whole: 5))
+expect(plan(true, false, true, 5, streaming: false), low: false, preload: 5, whole: 5, "关边下边播")
 print("PASS net policy: wifi/cellular saver x network")
 '''
         with tempfile.TemporaryDirectory() as d:
             # 夹具体引用了 DYAweme（模型在 neox/Models，且带 import NeoxCore）
-            aweme = "\n".join((ROOT / p).read_text().replace("import NeoxCore\n", "") for p in (
-                "neox/Models/DYAweme.swift",
-                "Packages/NeoxCore/Sources/NeoxCore/DYStreamPlan.swift"))
-            f = Path(d) / "NP.swift"; f.write_text(aweme + "\n" + harness)
-            r = subprocess.run(["swift", str(f)], text=True, capture_output=True, timeout=120)
+            # DYStreamPlan / DYNetPolicy 都在 NeoxCore 模块里，直接用产物；
+            # 只剩 DYAweme（App 侧 Foundation 模型）需要带源码。
+            f = Path(d) / "NP.swift"; f.write_text(harness)
+            binary = Path(d) / "np"
+            build = subprocess.run(["swiftc", *swiftpm_fixture.build_flags(), str(f), "-o", str(binary)],
+                                   text=True, capture_output=True, timeout=300)
+            if build.returncode != 0:
+                self.fail(build.stdout + build.stderr)
+            r = subprocess.run([str(binary)], text=True, capture_output=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         print(r.stdout.strip())
         cache = CACHE
         self.assertIn("let whole = DYNetPolicy.current.whole", cache)
         self.assertIn("let follow = Array(rest.prefix(whole))", cache)
-        self.assertIn("DYNetPolicy.current.preload", (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text())
+        # 预缓存条数的消费点已从 feed 页搬到 DYPreloader（判据跟着代码走，不是跟着旧路径红）
+        self.assertIn("DYNetPolicy.current.preload", (ROOT / "neox/DYPreloader.swift").read_text())
 
     def test_telemetry_is_release(self):
         tel = (ROOT / "neox/DYPlaybackTelemetry.swift").read_text()

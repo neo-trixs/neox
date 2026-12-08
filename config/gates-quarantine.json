@@ -4,13 +4,8 @@
   "规矩：只准减不准增（budget 只能下调）；转绿后必须立刻删除对应条目。",
   "每条带原因与处理办法 —— 没有原因的不许登记。"
  ],
- "budget": 22,
+ "budget": 19,
  "items": {
-  "test_cache_order.py": {
-   "reason": "单文件编译夹具的依赖链：DYAweme → DYNetPolicy/DYStreamPlan → DYNetPath → DYStreamLoader，逐个人工往里塞是无底洞",
-   "fix": "和 test_stream_plan 同一修法：用 SwiftPM 构建产物（swift build 后链接 NeoxCore）编译夹具，而不是拼源文件",
-   "last": "cannot find 'DYStreamLoader' in scope"
-  },
   "test_chat_appearance.py": {
    "reason": "断言与当前实现不一致（需人工判定谁对）",
    "fix": "读代码判定：改产品代码或废弃判据",
@@ -40,11 +35,6 @@
    "reason": "断言与当前实现不一致（需人工判定谁对）",
    "fix": "读代码判定：改产品代码或废弃判据",
    "last": "FAILED (errors=3)"
-  },
-  "test_follow_live_logic.py": {
-   "reason": "FollowLiveLogicMain.swift 已 import NeoxCore，单文件 swiftc 无法解析该模块；元数据断言部分已按符号修好",
-   "fix": "用 SwiftPM 构建产物编译（swift build --product NeoxCore 后 -I/-L 链接），而不是单文件 swiftc",
-   "last": "no such module 'NeoxCore'（元数据断言已绿）"
   },
   "test_follow_live_strip.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
@@ -105,11 +95,6 @@
    "reason": "断言与当前实现不一致（需人工判定谁对）",
    "fix": "读代码判定：改产品代码或废弃判据",
    "last": "FAILED (errors=3)"
-  },
-  "test_stream_plan.py": {
-   "reason": "单文件编译夹具缺依赖链：DYAweme(neox/Models) + DYNetPolicy/DYStreamPlan(包) + DYVideoCache/DYMedia，逐个补齐会一路拖进整个包",
-   "fix": "改成用 SwiftPM 构建产物编译（swift build 后链接 NeoxCore），或把夹具改成只跑 DYStreamPlan 纯逻辑、断言部分单独用静态检查",
-   "last": "AssertionError: cannot find type 'DYAweme' / 'DYNetPolicy' / 'DYVideoCache'"
   },
   "test_touchpad.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",

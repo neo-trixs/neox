@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """边下边播的纯计算（DYStreamPlan）：区间合并、允许下载范围、下一段请求、MP4 盒子定位。
 MP4 头用真机抓到的抖音样本结构（ftyp 28 + moov 706578，moov 在前）。"""
-import pathlib, subprocess, tempfile, unittest
+import pathlib, subprocess, sys, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PLAN = (ROOT / "neox" / "DYStreamCache.swift").read_text()
+sys.path.insert(0, str(ROOT / "scripts"))
+import swiftpm_fixture  # noqa: E402  —— 夹具吃真实构建产物（DYStreamPlan 在 NeoxCore 里）
+PLAN = ""  # DYStreamPlan 已下沉进包，夹具不再拼源码
 STREAM = (ROOT / "neox" / "DYStreamCache.swift").read_text()
 CACHE = (ROOT / "neox" / "DouyinVideoCache.swift").read_text()
 PLAYER = (ROOT / "neox" / "ShortVideoPlayer.swift").read_text()
@@ -12,6 +14,7 @@ FEED = (ROOT / "neox" / "DYUpstreamFeedScreen.swift").read_text()
 
 MAIN = r'''
 import Foundation
+import NeoxCore
 func check(_ c: Bool, _ m: String) { if !c { print("FAIL", m); exit(1) } }
 typealias P = DYStreamPlan
 
@@ -100,8 +103,12 @@ class StreamPlan(unittest.TestCase):
     def test_plan(self):
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / "main.swift"
-            p.write_text(PLAN + MAIN)
-            r = subprocess.run(["swift", str(p)], capture_output=True, text=True)
+            p.write_text(MAIN)
+            binary = pathlib.Path(d) / "sp"
+            build = subprocess.run(["swiftc", *swiftpm_fixture.build_flags(), str(p), "-o", str(binary)],
+                                   capture_output=True, text=True, timeout=300)
+            self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+            r = subprocess.run([str(binary)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("stream plan ok", r.stdout)
 
@@ -110,7 +117,9 @@ class StreamPlan(unittest.TestCase):
         self.assertIn('static let scheme = "ddstream"', STREAM)
         self.assertIn("resourceLoader.setDelegate(DYStreamLoader.shared", STREAM)
         self.assertIn("DYStream.asset(id: id, remote: url)", PLAYER)
-        self.assertIn("DYStream.asset(for: a, remote: url)", FEED)
+        # 预热器搬到了 DYPreloader：判据跟着代码走
+        self.assertIn("DYStream.asset(for: a, remote: url)",
+                      (ROOT / "neox" / "DYPreloader.swift").read_text())
         # 播放位置驱动下载上限
         # 用 currentTime() 实时位置（回调参数 t 在跳转没落地时是旧值，会把落点覆盖回去，快进卡死）
         self.assertIn("DYStreamStore.shared.setPlayhead(id, now)", PLAYER)

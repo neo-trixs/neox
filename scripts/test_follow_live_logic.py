@@ -15,6 +15,7 @@ SOURCE = ROOT / "neox/FollowLiveLogicMain.swift"
 import sys
 sys.path.insert(0, str(ROOT / "scripts"))
 import gate_support  # noqa: E402  —— 按符号找文件，别按老路径找
+import swiftpm_fixture  # noqa: E402  —— 夹具改用真实构建产物（FollowLiveLogicMain 已 import NeoxCore）
 
 
 class FollowLiveLogicTests(unittest.TestCase):
@@ -22,7 +23,8 @@ class FollowLiveLogicTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="doudou-follow-logic-") as tmp:
             binary = Path(tmp) / "follow-logic"
             completed = subprocess.run(
-                ["swiftc", "-parse-as-library", "-D", "FOLLOW_LIVE_LOGIC_MAIN", str(SOURCE), "-o", str(binary)],
+                ["swiftc", "-parse-as-library", "-D", "FOLLOW_LIVE_LOGIC_MAIN",
+                 *swiftpm_fixture.build_flags(), str(SOURCE), "-o", str(binary)],
                 check=False,
                 capture_output=True,
                 text=True,

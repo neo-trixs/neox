@@ -161,6 +161,13 @@ jobs:
       - name: 判据盲区探针（判据扫的那片代码，和代码实际住的地方对得上吗）
         run: python3 scripts/gate_scope_probe.py
 
+      - name: 构建 NeoxCore（判据夹具要吃真实产物）
+        # 四条夹具判据（cache_order / stream_plan / follow_live_logic …）已改成
+        # `-I .build/debug -L .build/debug -lNeoxCore`：构建产物不在，它们必然红。
+        # 这里先编出来，判据才有东西可链接。
+        timeout-minutes: 6
+        run: swift build --package-path Packages/NeoxCore --product NeoxCore
+
       - name: 全部静态判据（并行 + 隔离台账只准减不准增）
         # 以前这里只点名跑 10 个脚本，剩下 70 多个从来没执行过，48 个已经烂掉。
         # 现在 run_gates.py 自动发现全部判据；跑不过的必须进 config/gates-quarantine.json。
