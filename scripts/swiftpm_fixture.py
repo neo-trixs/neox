@@ -66,10 +66,13 @@ def build_flags() -> list[str]:
     """
     directory = build_dir()
     if not is_built():
+        # 报错要能直接看出「看到的是什么」，否则在 CI 上只能靠猜
+        build_root = PACKAGE / ".build"
+        seen = sorted(str(p.relative_to(PACKAGE)) for p in build_root.glob("*")) if build_root.exists() else []
         raise RuntimeError(
             "NeoxCore 还没构建，夹具无法链接。先跑：\n"
             "    python3 scripts/build_fixture_modules.py\n"
-            "（run_gates.py 会自动做这一步，手工单跑判据时需要自己先跑）"
+            f"（找的位置：{directory}；.build 下只有：{seen[:8]}）"
         )
     return ["-I", str(directory), "-L", str(directory), f"-l{PRODUCT}"]
 
