@@ -105,9 +105,22 @@ struct DYDiscoverScreen: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(presentation.color(.accent).opacity(0.14))
-                    Image(systemName: icon(for: item.kind))
-                        .font(.system(size: 26, weight: .light))
-                        .foregroundStyle(presentation.color(.accent))
+                    // 有封面就显示真图（缩略图下采样，滚动不抖）；没有才退回图标
+                    if let cover = item.cover.flatMap(URL.init(string:)) {
+                        CachedAsyncImage(url: cover, thumbnailMaxPixel: 320) { image in
+                            image.resizable().aspectRatio(contentMode: .fill)
+                        } placeholder: {
+                            Image(systemName: icon(for: item.kind))
+                                .font(.system(size: 22, weight: .light))
+                                .foregroundStyle(presentation.color(.accent))
+                        }
+                        .frame(width: 132, height: 104)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    } else {
+                        Image(systemName: icon(for: item.kind))
+                            .font(.system(size: 26, weight: .light))
+                            .foregroundStyle(presentation.color(.accent))
+                    }
                 }
                 .frame(width: 132, height: 104)
                 Text(item.title)

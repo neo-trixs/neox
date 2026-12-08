@@ -144,10 +144,11 @@ struct DYIMChatListScreen: View {
         if let error = feed.status.lastError, !error.isEmpty {
             Text(error)
                 .font(.system(size: 13))
-                .foregroundStyle(.white)
+                // 反色：亮色模式是黑底白字，深色模式自动变成白底黑字（都看得见）
+                .foregroundStyle(presentation.color(.listBackground))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color.black.opacity(0.72), in: Capsule())
+                .background(presentation.color(.title).opacity(0.88), in: Capsule())
                 .padding(.bottom, 16)
                 .accessibilityIdentifier("im.error")
         }
@@ -188,10 +189,10 @@ struct DYIMChatRow: View {
                     if chat.unreadCount > 0 {
                         Text("\(chat.unreadCount)")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(presentation.color(.unreadBadgeText))
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
-                            .background(presentation.color(.accent), in: Capsule())
+                            .background(presentation.color(.unreadBadge), in: Capsule())
                             .accessibilityIdentifier("im.unread")
                     }
                 }
@@ -207,7 +208,7 @@ struct DYIMChatRow: View {
             Circle().fill(presentation.color(.accent).opacity(0.85))
             Text(String(chat.title.prefix(1)))
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(presentation.color(.unreadBadgeText))
         }
         .frame(width: presentation.metrics.avatarSize, height: presentation.metrics.avatarSize)
     }

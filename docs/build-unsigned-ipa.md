@@ -83,3 +83,21 @@ swiftc -parse-as-library -o /tmp/duo-api-probe scripts/test_duo_api_fallback_ren
 1. 取 `dist/*.ipa`（或 CI Artifacts 里的同名文件）。
 2. TrollStore → 直接安装；或用爱思/全能签/一键签 自签后安装。
 3. 首次启动需在「设置 → 通用 → VPN与设备管理」信任证书（自签时）。
+
+## 取回构建产物：别用 `curl -C -`
+
+实测（2026-12-08，24,358,893 字节的 IPA）：
+
+| 现象 | 真相 |
+| --- | --- |
+| `curl -L -C -` 报 `doesn't support byte ranges` | `api.github.com/.../artifacts/<id>/zip` 是 **302**，重定向那一跳不支持 Range |
+| 直连整包下载到 22/24 MB 就停 | 长连接被掐；断开后不能续传，只能整包重来 |
+| Azure Blob 直链 | **支持 Range**（`Accept-Ranges: bytes`） |
+
+正确做法：`scripts/fetch_artifact.sh <run_id> <artifact_name> <输出文件>`
+先取重定向后的 blob 直链，再按 1 MB 分块 Range 取，每块校验 `206` + 字节数，
+SAS 过期（403）就重新取直链。实测拼出来 `unzip -t` 无错误。
+
+顺带一条：没必要用公共代理。实测 190 个 HTTP + 202 个 SOCKS5 免费代理，
+只有 3 个能连 api.github.com，且没有一个能连 Azure Blob 主机；
+而分块 Range 直连一次就跑通了 —— 少一层第三方看到你的签名直链。

@@ -20,6 +20,22 @@ final class DYIMAgent {
 
     private let store = DYIMStore.shared
     private var running: Set<String> = []   // 正在生成的会话，防重入
+    private var tasks: [String: Task<Void, Never>] = [:]
+
+    /// 界面用它决定「发送键」还是「停止键」
+    func isGenerating(_ chatID: String) -> Bool { running.contains(chatID) }
+
+    /// 停止生成：已经流出来的字留在气泡里，剩下的不再请求
+    func stop(in chatID: String) {
+        tasks[chatID]?.cancel()
+        tasks[chatID] = nil
+        running.remove(chatID)
+        if let last = store.messagesSnapshot(chatID).last, last.author == .peer, last.state == .sending {
+            // 停在「已收到一段」而不是「失败」：这些字是真的拿到了
+            store.updateState(last.text.isEmpty ? .failed : .delivered,
+                              messageID: last.id, conversationID: chatID)
+        }
+    }
 
     /// 新建一个 AI 会话（同一个列表里，和人对等的存在）
     @discardableResult
@@ -53,7 +69,10 @@ final class DYIMAgent {
     func reply(in chatID: String, limit: Int = 20) async {
         guard !running.contains(chatID) else { return }
         running.insert(chatID)
-        defer { running.remove(chatID) }
+        defer {
+            running.remove(chatID)
+            tasks[chatID] = nil
+        }
 
         let history = store.messagesSnapshot(chatID)
             .filter { $0.kind == .text && !$0.text.isEmpty && $0.state != .failed }
@@ -70,6 +89,7 @@ final class DYIMAgent {
         var accumulated = ""
         do {
             for try await piece in DYIMLLM().stream(Array(history)) {
+                if Task.isCancelled { break }
                 accumulated += piece
                 store.updateText(accumulated, messageID: replyID, conversationID: chatID)
             }

@@ -331,6 +331,8 @@
   "im.row.\\(chat.id)",
   "im.send",
   "im.state.\\(message.state.rawValue)",
+  "im.stop",
+  "im.typing",
   "im.unread",
   "live.ambient",
   "live.audioOnly",

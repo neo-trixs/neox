@@ -50,6 +50,7 @@ struct DYIMChatScreen: View {
                         proxy.scrollTo(messages.last?.id, anchor: .bottom)
                     }
                 }
+                .overlay(alignment: .bottomLeading) { typingIndicator }
                 .overlay {
                     if messages.isEmpty && !feed.status.isLoading {
                         Text(loadFailed ? presentation.strings.failed : presentation.strings.emptyThread)
@@ -178,6 +179,35 @@ struct DYIMChatScreen: View {
         .accessibilityIdentifier("im.state.\(message.state.rawValue)")
     }
 
+    /// 正在生成本身也是一种「界面状态」：让对方知道它在想，而不是界面卡住
+    @ViewBuilder
+    private var typingIndicator: some View {
+        if generating {
+            HStack(spacing: 5) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Circle()
+                        .fill(presentation.color(.subtitle).opacity(0.55))
+                        .frame(width: 6, height: 6)
+                }
+                Text(presentation.strings.typing)
+                    .font(.system(size: 12))
+                    .foregroundStyle(presentation.color(.subtitle))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(presentation.color(.listRow), in: Capsule())
+            .padding(.leading, 14)
+            .padding(.bottom, 8)
+            .accessibilityIdentifier("im.typing")
+        }
+    }
+
+    private var generating: Bool {
+        _ = revision
+        guard let last = messages.last else { return false }
+        return last.author == .peer && last.state == .sending && last.text.isEmpty
+    }
+
     // MARK: - 输入栏
 
     private var composer: some View {
@@ -190,17 +220,29 @@ struct DYIMChatScreen: View {
                 .background(presentation.color(.listRow), in: Capsule())
                 .focused($composerFocused)
                 .accessibilityIdentifier("im.composer")
-            Button {
-                let text = draft
-                draft = ""
-                Task { await feed.send(text, to: chat.id) }
-            } label: {
-                Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 30))
-                    .foregroundStyle(draft.isEmpty ? presentation.color(.subtitle) : presentation.color(.accent))
+            if generating {
+                // 生成中：同一个位置换成停止键。想打断就打断 —— 别让人干等
+                Button {
+                    DYIMAgent.shared.stop(in: chat.id)
+                } label: {
+                    Image(systemName: "stop.circle.fill")
+                        .font(.system(size: 30))
+                        .foregroundStyle(presentation.color(.accent))
+                }
+                .accessibilityIdentifier("im.stop")
+            } else {
+                Button {
+                    let text = draft
+                    draft = ""
+                    Task { await feed.send(text, to: chat.id) }
+                } label: {
+                    Image(systemName: "arrow.up.circle.fill")
+                        .font(.system(size: 30))
+                        .foregroundStyle(draft.isEmpty ? presentation.color(.subtitle) : presentation.color(.accent))
+                }
+                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .accessibilityIdentifier("im.send")
             }
-            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            .accessibilityIdentifier("im.send")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
