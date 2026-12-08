@@ -84,15 +84,21 @@ print("paging decision passed")
         self.assertNotIn('abs(velocity.y) > 0.6', SOURCE)
     def test_scope_and_standard_path(self):
         feed = (ROOT / 'neox/DYUpstreamFeedScreen.swift').read_text()
+        classic = (ROOT / 'neox/DYClassicFeedScreens.swift').read_text()
         extras = (ROOT / 'neox/DouyinExtrasBridge.swift').read_text()
         live = (ROOT / 'neox/DYLiveFeed.swift').read_text()
         pager = (ROOT / 'neox/DYFeedPager.swift').read_text()
         # 推荐流四种界面共用 DYFeedPager：桥只挂在这一处，两套根视图都必须走它（经典布局曾漏挂）
         self.assertEqual(pager.count('.background(DYPagingSpeedBridge('), 1)
         self.assertNotIn('DYPagingSpeedBridge', feed)
-        self.assertEqual(feed.count('DYFeedPager('), 2)
+        # 两套根视图后来拆到两个文件（极简/默认 与 经典），合起来仍然必须各挂一次
+        self.assertEqual(feed.count('DYFeedPager(') + classic.count('DYFeedPager('), 2)
+        self.assertEqual(feed.count('DYFeedPager('), 1)
+        self.assertEqual(classic.count('DYFeedPager('), 1)
         self.assertNotIn('ScrollView(.vertical) {\n                    LazyVStack(spacing: 0) {\n                        ForEach(feed.items)', feed)
-        self.assertEqual(extras.count('.background(DYPagingSpeedBridge('), 2)
+        # 桥现在只在共享的 DYFeedPager 里挂一次（所有信息流共用），根视图不许自己再挂
+        self.assertNotIn('DYPagingSpeedBridge', feed)
+        self.assertNotIn('DYPagingSpeedBridge', classic)
         self.assertNotIn('DYPagingSpeedBridge', live)
         self.assertIn('guard let duration else { detach(); return }', SOURCE)
         self.assertIn('reduceMotion ? nil', SOURCE)

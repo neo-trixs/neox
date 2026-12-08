@@ -33,7 +33,9 @@ class PublicationRegionTests(unittest.TestCase):
         raw['poi_info'] = {'city_code':'310100'}
         missing = map_one(raw)
         self.assertIsNone(missing['publicationCityCode'], 'never infer from author or POI')
-        model = SOURCE.read_text().split('struct DYAweme:',1)[1].split('/// 点赞/收藏的结果',1)[0]
+        model_src = "\n".join((ROOT / p).read_text() for p in (
+            "neox/Models/DYAweme.swift", "neox/DYFeedModels.swift"))
+        model = model_src.split('struct DYAweme:', 1)[1].split('/// 点赞/收藏的结果', 1)[0]
         harness = '''
 import Foundation
 struct DYAweme:''' + model + '''
@@ -45,7 +47,9 @@ print("PASS old sessions preserve metadata and decode missing regions")
 '''
         missing.pop('publicationCityCode'); missing.pop('publicationCountry')
         with tempfile.TemporaryDirectory(prefix='douduo-region-model-') as tmp:
-            tmp = Path(tmp); (tmp/'main.swift').write_text(harness)
+            tmp = Path(tmp)
+            # 模型文件里带 import NeoxCore（包里），单文件编译时去掉；亲和度计算另有包内判据
+            (tmp/'main.swift').write_text(harness.replace("import NeoxCore\n", ""))
             (tmp/'item.json').write_text(json.dumps(missing))
             subprocess.run(['swiftc',str(tmp/'main.swift'),'-o',str(tmp/'test')],check=True,timeout=120)
             subprocess.run([str(tmp/'test'),str(tmp/'item.json')],check=True,timeout=30)
@@ -63,7 +67,9 @@ print("PASS old sessions preserve metadata and decode missing regions")
         host = (ROOT/'neox/DYRecommendFeedHost.swift').read_text()
         self.assertIn('ahead.prefix(2)',host)
         self.assertIn('DYPublicationRegionClient.shared.prefetch(regionIDs)',host)
-        self.assertEqual(SOURCE.read_text().count('DYWorkMetadataText(item: item, active: isCurrent)'),2)
+        # 作品元信息两处调用点搬到了 DYVideoPages.swift（信息流页只留一处），按现在的家在数
+        pages = (ROOT / "neox/DYVideoPages.swift").read_text()
+        self.assertEqual(pages.count('DYWorkMetadataText(item: item, active: isCurrent)'), 2)
         self.assertIn('DYWorkMetadataText(item: aweme, active: true)',(ROOT/'neox/DouyinExpandableTitle.swift').read_text())
         # 只确认版本号键存在且是 x.y 或 x.y.z（带不带引号都行），不写死某个版本，升版本时不用再改这条
         import re

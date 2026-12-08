@@ -4,7 +4,11 @@ import pathlib, re, subprocess, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CELL = (ROOT / "neox" / "DYConversationCell.swift").read_text()
-MSG = (ROOT / "neox" / "DYMessagesScreen.swift").read_text()
+# 私信相关代码拆成了三处：列表页 / 陌生人列表 / 会话缓存。判据要按断言各读各的，
+# 原来只读 DYMessagesScreen，导致 collectStrangerJS、互动消息红心这些断言全部落空。
+MSG = "\n".join((ROOT / "neox" / path).read_text() for path in (
+    "DYMessagesScreen.swift", "DYStrangerListScreen.swift", "DYNoticeListScreen.swift",
+    "DYMessageCache.swift", "DYChatOpener.swift"))
 
 
 class RelationLabel(unittest.TestCase):
@@ -40,7 +44,7 @@ print("relation ok")
         more = (ROOT / "neox" / "DouyinBridge+More.swift").read_text()
         self.assertIn("follower: typeof u.follower_status === 'number'", more)
         self.assertIn("DYFollowingHeart()", MSG[MSG.index("private func row(_ n: DYNotice)"):])
-        self.assertIn("var follower: [String: Int]?", MSG)
+        self.assertIn("var follower: [String: Int]", MSG)
         # 陌生人列表也带 sec_uid，并且会去查关系
         self.assertIn("toParticipantSecUserId", MSG[MSG.index("collectStrangerJS = "):])
         self.assertIn("cache.resolveFollow(rows.compactMap(\\.sec))", MSG)

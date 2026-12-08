@@ -3,7 +3,9 @@
 import json, os, re, subprocess, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
+# 两处各读各的：mapA 的 requestJS 在桥里（DouyinBridge），模型切片在信息流页
 SOURCE = ROOT / 'neox/DYUpstreamFeedScreen.swift'
+JS_SOURCE = ROOT / 'neox/DouyinBridge.swift'
 FIXTURE = Path(__file__).parent / 'fixtures/video-metadata.json'
 
 def mapped_samples():
@@ -15,7 +17,7 @@ const rows=JSON.parse(fs.readFileSync(process.argv[2],'utf8')).samples;
 const out=rows.map(a=>vm.runInNewContext(js+'\nmapA(a)',{a,URLSearchParams}));
 console.log(JSON.stringify(out));
 '''
-    p = subprocess.run(['node', '-e', script, str(SOURCE), str(FIXTURE)], capture_output=True, text=True, check=True)
+    p = subprocess.run(['node', '-e', script, str(JS_SOURCE), str(FIXTURE)], capture_output=True, text=True, check=True)
     return json.loads(p.stdout)
 
 def map_one(a):
@@ -26,7 +28,7 @@ const js=s.match(/static let requestJS = #"""\n([\s\S]*?)\n\s*"""#/)[1];
 const a=JSON.parse(process.argv[2]);
 console.log(JSON.stringify(vm.runInNewContext(js+'\nmapA(a)',{a,URLSearchParams})));
 '''
-    p = subprocess.run(['node', '-e', script, str(SOURCE), json.dumps(a)], capture_output=True, text=True, check=True)
+    p = subprocess.run(['node', '-e', script, str(JS_SOURCE), json.dumps(a)], capture_output=True, text=True, check=True)
     return json.loads(p.stdout)
 
 
@@ -54,8 +56,9 @@ class MetadataTests(unittest.TestCase):
         self.assertIsNone(mapped[2].get('aiDeclaration'), 'missing label is not an AI verdict')
 
     def test_actual_swift_model_legacy_cache_and_time_formatting(self):
-        src = SOURCE.read_text()
-        model = src[src.index('struct DYAweme:'):src.index('/// 点赞/收藏的结果')]
+        # 模型搬到 neox/Models/DYAweme.swift，切片跟着走
+        src = (ROOT / 'neox/Models/DYAweme.swift').read_text()
+        model = src[src.index('struct DYAweme:'):]
         self.assertIn('var publishedAt:', model, 'model must retain optional timestamp')
         self.assertIn('var aiDeclaration:', model, 'model must retain optional declaration')
         harness = r'''

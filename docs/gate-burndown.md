@@ -1,10 +1,10 @@
 # 判据烧台账工作表（自动生成，勿手改）
 
-共 **39** 条在 `config/gates-quarantine.json` 里。重跑生成：`python3 scripts/gate_burndown_report.py`
+共 **34** 条在 `config/gates-quarantine.json` 里。重跑生成：`python3 scripts/gate_burndown_report.py`
 
 分组可以并行：同组内按文件分工，不同组之间修法不同也互不影响。
 
-## 锚点漂移（20 条）
+## 锚点漂移（19 条）
 
 - [ ] **test_cache_order.py** — FAILED (errors=3)
   - 缺文件：NP.swift、Plan.swift
@@ -140,12 +140,8 @@
 - [ ] **test_settings_cover_lifecycle.py** — FAILED (errors=3)
   - 缺文件：main.swift
   - 类型搬家到 `neox/DYLiveModels.swift`：DYLiveSceneCommand（判据没读它）
-- [ ] **test_video_metadata.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 类型搬家到 `neox/DYExtrasModels.swift`：DYAweme（判据没读它）
-  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
 
-## 断言冲突（13 条）
+## 断言冲突（9 条）
 
 - [ ] **test_chat_appearance.py** — FAILED (errors=3)
   - 类型搬家到 `neox/DDWebAppearance.swift`：DDWebAppearance（判据没读它）
@@ -178,38 +174,11 @@
   - 类型搬家到 `neox/DYLiveRoomPage.swift`：DYLiveRoomPage（判据没读它）
   - 类型搬家到 `neox/DYSettingsScreen.swift`：DYSettingsScreen（判据没读它）
   - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
-- [ ] **test_paging_speed.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 锚点找不到 3/6：`// MARK: - feed-paging-decision-en`、`// MARK: - feed-paging-decision\n`、`stop()\n        dragStartY`
-  - 类型搬家到 `neox/DYFeedPager.swift`：DYFeedPager（判据没读它）
-  - 类型搬家到 `neox/DYPagingSpeed.swift`：DYFeedPagingDecision、DYPagingSpeed、DYPagingSpeedBridge（判据没读它）
-  - 类型搬家到 `neox/DYLiveFeed.swift`：DYLiveFeed（判据没读它）
-  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
-- [ ] **test_publication_region.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 类型搬家到 `neox/DYExtrasModels.swift`：DYAweme（判据没读它）
-  - 类型搬家到 `neox/DYPublicationRegion.swift`：DYPublicationRegion（判据没读它）
-  - 类型搬家到 `neox/DYRecommendFeedHost.swift`：DYRecommendFeedHost（判据没读它）
-  - 类型搬家到 `neox/DYSettingsScreen.swift`：DYSettingsScreen（判据没读它）
-  - 类型搬家到 `neox/DYWorkMetadataText.swift`：DYWorkMetadataText（判据没读它）
 - [ ] **test_rail_alignment.py** — FAILED (errors=3)
   - 缺文件：main.swift
   - 类型搬家到 `neox/DYRailCapsule.swift`：DYRailCapsule（判据没读它）
   - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
 - [ ] **test_recommend_engine.py** — FAILED (errors=3)
-- [ ] **test_relation_label.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-- [ ] **test_seen_history.py** — FAILED (errors=3)
-  - 缺文件：main.swift
-  - 锚点找不到 1/7：`        return kept\n    }`
-  - 类型搬家到 `neox/DYAccounts.swift`：DYAccountStore（判据没读它）
-  - 类型搬家到 `neox/DYExtrasModels.swift`：DYAweme（判据没读它）
-  - 类型搬家到 `neox/DYFeedModel.swift`：DYFeedModel（判据没读它）
-  - 类型搬家到 `neox/DYLiveModel.swift`：DYLiveModel（判据没读它）
-  - 类型搬家到 `neox/DYRecommendFeedHost.swift`：DYRecommendFeedHost（判据没读它）
-  - 类型搬家到 `neox/DYSeenHistory.swift`：DYSeenHistory（判据没读它）
-  - 类型搬家到 `neox/DYSettingsScreen.swift`：DYSettingsScreen（判据没读它）
-  - 类型搬家到 `neox/DYUpstreamFeedScreen.swift`：DYUpstreamFeedScreen（判据没读它）
 - [ ] **test_stream_plan.py** — FAILED (errors=3)
   - 缺文件：main.swift
 

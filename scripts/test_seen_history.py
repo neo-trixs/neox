@@ -9,7 +9,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEN = (ROOT / "neox/DYSeenHistory.swift").read_text()
-FEED = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
+# 浏览记录改走统一的 DYStore（在 SwiftPM 包里），单文件编译时得把包内源码一起带上
+STORE = (ROOT / "Packages/NeoxCore/Sources/NeoxCore/DYStore.swift").read_text()
+# 信息流模型拆到了 DYFeedModel.swift（unseen/allowedRecommendations 都在那边），
+# 只看 DYUpstreamFeedScreen 会误判成「过滤没了」——这正是它红了三轮的原因
+FEED = "\n".join((ROOT / path).read_text() for path in (
+    "neox/DYUpstreamFeedScreen.swift", "neox/DYFeedModel.swift"))
 HOST = (ROOT / "neox/DYRecommendFeedHost.swift").read_text()
 APP = (ROOT / "neox/NeoxApp.swift").read_text()
 SETTINGS = (ROOT / "neox/DYSettingsScreen.swift").read_text()
@@ -31,7 +36,19 @@ assert "unseen(" not in (ROOT / "neox/DouyinExtrasBridge.swift").read_text()
 
 # --- 运行真实 DYSeenHistory ---
 unseen_fn = FEED[FEED.index("    nonisolated(unsafe) static var isSeen"):FEED.index("        return kept\n    }") + len("        return kept\n    }")]
-harness = SEEN[:SEEN.index("/// 粉丝许愿：")] + '''
+_base = SEEN[:SEEN.index("/// 粉丝许愿：")]
+# DYStore 是包里的 public 类型，整份源码塞进单文件会因「public 方法用 internal 类型」编译不过；
+# 这里只补它被用到的两个方法（saveText/loadText），存储行为另有 test_store_engine 专门验。
+_store = '''
+enum DYStoreArea { case support }
+final class DYStore {
+    static let shared = DYStore()
+    private var texts: [String: String] = [:]
+    func loadText(_ name: String, area: DYStoreArea = .support) -> String? { texts[name] }
+    func saveText(_ text: String, name: String, area: DYStoreArea = .support) { texts[name] = text }
+}
+'''
+harness = _store + "\n" + _base + '''
 struct DYAweme { let id: String }
 enum DYLiveModel { static func log(_ s: String) {} }
 final class DYFeedModel {
@@ -65,7 +82,9 @@ print("PASS seen history: mark/dedupe, per-account, persisted, cap 5000 FIFO, fe
 '''
 with tempfile.TemporaryDirectory() as tmp:
     src = Path(tmp) / "main.swift"
-    src.write_text(harness)
+    # DYSeenHistory 现在 import NeoxCore；判据把源码编成单文件，没有包模块 ⇒ 去掉该 import
+    source = harness.replace("import NeoxCore\n", "")
+    src.write_text(source)
     r = subprocess.run(["swiftc", "-O", "-o", str(Path(tmp) / "t"), str(src)], text=True, capture_output=True, timeout=180)
     assert r.returncode == 0, r.stderr[-2000:]
     # 用临时 HOME，名单文件和 UserDefaults 都落在临时目录，不碰本机

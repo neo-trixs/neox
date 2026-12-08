@@ -4,7 +4,7 @@
   "规矩：只准减不准增（budget 只能下调）；转绿后必须立刻删除对应条目。",
   "每条带原因与处理办法 —— 没有原因的不许登记。"
  ],
- "budget": 39,
+ "budget": 33,
  "items": {
   "test_cache_order.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
@@ -121,19 +121,9 @@
    "fix": "按新文件重定锚点（改判据，不改产品代码）",
    "last": "FAILED (errors=3)"
   },
-  "test_paging_speed.py": {
-   "reason": "断言与当前实现不一致（需人工判定谁对）",
-   "fix": "读代码判定：改产品代码或废弃判据",
-   "last": "FAILED (errors=3)"
-  },
   "test_people_cache.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
    "fix": "按新文件重定锚点（改判据，不改产品代码）",
-   "last": "FAILED (errors=3)"
-  },
-  "test_publication_region.py": {
-   "reason": "断言与当前实现不一致（需人工判定谁对）",
-   "fix": "读代码判定：改产品代码或废弃判据",
    "last": "FAILED (errors=3)"
   },
   "test_rail_alignment.py": {
@@ -146,22 +136,12 @@
    "fix": "读代码判定：改产品代码或废弃判据",
    "last": "FAILED (errors=3)"
   },
-  "test_relation_label.py": {
-   "reason": "断言与当前实现不一致（需人工判定谁对）",
-   "fix": "读代码判定：改产品代码或废弃判据",
-   "last": "FAILED (errors=3)"
-  },
   "test_screen_awake.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
    "fix": "按新文件重定锚点（改判据，不改产品代码）",
    "last": "FAILED (errors=3)"
   },
   "test_seek_preview.py": {
-   "reason": "断言与当前实现不一致（需人工判定谁对）",
-   "fix": "读代码判定：改产品代码或废弃判据",
-   "last": "FAILED (errors=3)"
-  },
-  "test_seen_history.py": {
    "reason": "断言与当前实现不一致（需人工判定谁对）",
    "fix": "读代码判定：改产品代码或废弃判据",
    "last": "FAILED (errors=3)"
@@ -190,16 +170,6 @@
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
    "fix": "按新文件重定锚点（改判据，不改产品代码）",
    "last": "FAILED (errors=3)"
-  },
-  "test_video_metadata.py": {
-   "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
-   "fix": "按新文件重定锚点（改判据，不改产品代码）",
-   "last": "FAILED (errors=3)"
-  },
-  "test_core_coverage.py": {
-   "reason": "本地没有 SwiftPM 构建环境/缓存，swift test 跑不通；CI 由「纯逻辑层单测（swift test + 覆盖率门槛）」专门步骤执行",
-   "fix": "本地想跑：先 xcodegen 生成工程再 swift test --package-path Packages/NeoxCore（CI 已覆盖）",
-   "last": "✗ 单测没跑通 —— 覆盖率无从谈起（不许把编译失败当成达标）"
   }
  }
 }
