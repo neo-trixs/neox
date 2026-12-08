@@ -8,9 +8,12 @@
 
 | 指标 | 现在 | 起点 |
 | --- | --- | --- |
-| 静态判据 | 89 个，绿 67 / 红 22（全部台账内） | 87 个 / 绿 40 / 红 47 |
+| 静态判据 | 91 个，绿 69 / 红 22（全部台账内） | 87 个 / 绿 40 / 红 47 |
 | 判据空洞 / 盲区 | 0 / 0（预算都是 0） | 未度量 |
 | Telegram 令牌 | 已落地，会话行已接入（`test_telegram_style.py`） | 无 |
+| 无中心服务器 | 已落地：局域网直连 + 自建中继 + AES-GCM 端到端（`test_im_crypto.py` 真跑，`test_im_network.py` 查结构） | 无 |
+| 自带大模型 | 已落地：OpenAI 兼容流式，密钥在 Keychain，AI 会话与真人会话同一个列表 | 无 |
+| 会话/发现/我 | 已落地：会话第一入口，媒体降为「发现」里的一个小模块 | 无 |
 | IM 架构骨架 | 已落地（Store/Transaction/Presentation/MediaPipeline，`test_im_architecture.py`） | 无 |
 | 真机证据（L3） | **0** | 0 |
 | Neo AI 接入 | 0 | 0 |
