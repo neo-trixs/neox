@@ -329,6 +329,7 @@
   "im.net.secret",
   "im.net.state",
   "im.new.agent",
+  "im.retry",
   "im.row.\\(chat.id)",
   "im.send",
   "im.state.\\(message.state.rawValue)",

@@ -42,6 +42,7 @@ require("func isGenerating(" in agent, "DYIMAgent 缺 isGenerating：界面无�
 require("Task.isCancelled" in agent, "流式循环里没检查取消 —— 点了停止还会继续写")
 require('accessibilityIdentifier("im.stop")' in chat, "聊天页没有停止键（im.stop）")
 require("DYIMAgent.shared.stop(in:" in chat, "停止键没有真的调 stop —— 键只是摆设")
+require('accessibilityIdentifier("im.retry")' in chat, "失败的消息不能点着重发（只能重新打字）")
 
 # ---- 2. 生成时有在场感
 require('accessibilityIdentifier("im.typing")' in chat, "聊天页缺少「正在输入」标识（im.typing）")

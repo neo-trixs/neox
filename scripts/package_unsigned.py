@@ -69,6 +69,25 @@ def main():
             shutil.copyfileobj(source, target)
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
     output.with_suffix('.ipa.sha256').write_text(f'{digest}  {name}\n')
+    # 构建身份证：装了包之后能对上是哪一次构建（真机上排查「这是最新那版吗」全靠它）
+    import datetime
+    import json
+    commit = os.environ.get('GITHUB_SHA', '')
+    run_id = os.environ.get('GITHUB_RUN_ID', '')
+    info = {
+        'ipa': name,
+        'bundleID': info.get('CFBundleIdentifier'),
+        'version': info.get('CFBundleShortVersionString'),
+        'build': info.get('CFBundleVersion'),
+        'minimumOS': info.get('MinimumOSVersion'),
+        'bytes': output.stat().st_size,
+        'sha256': digest,
+        'commit': commit,
+        'runID': run_id,
+        'builtAt': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
+    }
+    output.with_suffix('.build-info.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps(info, ensure_ascii=False, indent=2))
     print(f'{output}\n{output.stat().st_size / 1_000_000:.2f} MB\nSHA256 {digest}')
 
 

@@ -133,6 +133,7 @@ struct DYIMChatScreen: View {
                     RoundedRectangle(cornerRadius: presentation.metrics.bubbleCornerRadius, style: .continuous)
                         .fill(presentation.color(message.isOutgoing ? .bubbleOut : .bubbleIn))
                 )
+                .overlay(alignment: .bottomTrailing) { retryBadge(message) }
                 if !message.isOutgoing { Spacer(minLength: 40) }
             }
             .frame(maxWidth: .infinity, alignment: message.isOutgoing ? .trailing : .leading)
@@ -158,6 +159,24 @@ struct DYIMChatScreen: View {
                     .foregroundStyle(presentation.color(message.isOutgoing ? .bubbleTextOut : .bubbleTextIn))
                     .textSelection(.enabled)
             }
+        }
+    }
+
+    /// 失败就让它可点：点一下把同一句话重发一遍，而不是让人重新打字
+    @ViewBuilder
+    private func retryBadge(_ message: DYIMChatMessage) -> some View {
+        if message.isOutgoing, message.state == .failed {
+            Button {
+                Task { await feed.send(message.text, to: chat.id) }
+            } label: {
+                Image(systemName: "arrow.clockwise.circle.fill")
+                    .font(.system(size: 16))
+                    .foregroundStyle(presentation.color(.accent))
+                    .padding(4)
+            }
+            .buttonStyle(.plain)
+            .offset(x: 6, y: 6)
+            .accessibilityIdentifier("im.retry")
         }
     }
 

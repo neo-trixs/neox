@@ -137,6 +137,7 @@ jobs:
           path: |
             dist/*.ipa
             dist/*.sha256
+            dist/*.build-info.json
             build/BuildResults.xcresult
           if-no-files-found: error
 
