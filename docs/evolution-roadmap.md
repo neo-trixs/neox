@@ -8,9 +8,10 @@
 
 | 指标 | 现在 | 起点 |
 | --- | --- | --- |
-| 静态判据 | 86 个，绿 64 / 红 22（全部台账内） | 87 个 / 绿 40 / 红 47 |
+| 静态判据 | 88 个，绿 66 / 红 22（全部台账内） | 87 个 / 绿 40 / 红 47 |
 | 判据空洞 / 盲区 | 0 / 0（预算都是 0） | 未度量 |
-| Telegram 令牌 | 已落地，会话行已接入（判据 `test_telegram_style.py`） | 无 |
+| Telegram 令牌 | 已落地，会话行已接入（`test_telegram_style.py`） | 无 |
+| IM 架构骨架 | 已落地（Store/Transaction/Presentation/MediaPipeline，`test_im_architecture.py`） | 无 |
 | 真机证据（L3） | **0** | 0 |
 | Neo AI 接入 | 0 | 0 |
 
