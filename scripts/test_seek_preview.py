@@ -2,7 +2,10 @@
 """长视频快进卡：拖进度的预览小图跟播放器共用同一资源，手指扫过的位置都去联网下
 抢掉松手后真正要播那段的带宽。改为预览只读本地已有（ddstream://…?peek=1），松手取消未出的预览。"""
 import pathlib, subprocess, sys, tempfile
-R = pathlib.Path(__file__).resolve().parent.parent / "neox"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+R = ROOT / "neox"
+sys.path.insert(0, str(ROOT / "scripts"))
+import swiftpm_fixture  # DYStreamPlan 已下沉到 NeoxCore：夹具直接编包源码
 s = (R / "DYStreamCache.swift").read_text()
 p = (R / "ShortVideoPlayer.swift").read_text()
 fails = []
@@ -24,8 +27,7 @@ check(p.count("finishSeek()") >= 3, "两种松手路径都走 finishSeek")
 check('"DDSEEKNET' in p and "DDSeekProbe.drain()" in p, "快进日志：松手到在播耗时 + 预览命中/落空")
 
 # 真跑：peek 规则对已缓存/未缓存位置的反应（只读 DYStreamPlan.contiguous，与 servePeek 同一判断）
-plan = (R / "DYStreamCache.swift").read_text()
-harness = plan + """
+harness = """
 let MB = Int64(1 << 20)
 let ranges: [Range<Int64>] = [0..<(20 * MB), (50 * MB)..<(52 * MB)]
 func peek(_ off: Int64, _ len: Int64) -> Bool {   // servePeek 的判定：从 off 起连续够 len 才给
@@ -40,8 +42,16 @@ precondition(peek(50 * MB, MB), "跳着缓存的段也给")
 print("PASS peek rule")
 """
 with tempfile.TemporaryDirectory() as d:
-    f = pathlib.Path(d) / "P.swift"; f.write_text(harness)
-    out = subprocess.run(["swift", str(f)], text=True, capture_output=True, timeout=180)
+    f = pathlib.Path(d) / "main.swift"; f.write_text(harness)  # 多文件编译时只有 main.swift 能写顶层语句
+    binary = pathlib.Path(f).with_suffix("")
+    build = subprocess.run(["swiftc", *swiftpm_fixture.sources(), str(f), "-o", str(binary)],
+                           text=True, capture_output=True, timeout=300)
+    if build.returncode != 0:
+        print(build.stdout + build.stderr)
+        fails.append("预览判定夹具编译失败")
+        out = build
+    else:
+        out = subprocess.run([str(binary)], text=True, capture_output=True, timeout=180)
 print(out.stdout.strip())
 if out.returncode != 0: print(out.stderr[-600:])
 check(out.returncode == 0, "peek 规则真跑")

@@ -65,6 +65,24 @@ def run_one(gate: Path) -> dict:
     except subprocess.TimeoutExpired:
         ok, output = False, f"超时（>{TIMEOUT:.0f}s）"
     lines = [line for line in output.splitlines() if line.strip()]
+    # 基础设施类失败（不是判据逻辑错）值得重跑一次：
+    # 并行跑满 4 路时见过 `error opening ... .swiftmodule for output`、`Killed`，
+    # 这类红会说谎 —— 但必须标记出来，别让它变成"自动重试掩盖真问题"。
+    infra_markers = ("error opening '", "Killed", "No space left", "cannot allocate memory",
+                     "Resource temporarily unavailable", "Cannot allocate memory")
+    retried = False
+    if not ok and any(marker in output for marker in infra_markers):
+        retried = True
+        time.sleep(1.0)
+        try:
+            again = subprocess.run([sys.executable, str(gate)], capture_output=True,
+                                   text=True, timeout=TIMEOUT, cwd=ROOT)
+            ok = again.returncode == 0
+            output = (again.stdout + again.stderr).strip()
+            lines = [line for line in output.splitlines() if line.strip()]
+        except subprocess.TimeoutExpired:
+            ok, output = False, f"超时（>{TIMEOUT:.0f}s，重跑）"
+            lines = [output]
     return {
         "gate": gate.name,
         "ok": ok,
@@ -72,6 +90,7 @@ def run_one(gate: Path) -> dict:
         "last": lines[-1][:200] if lines else "",
         # 排障用：失败判据的原始输出尾部
         "tail": "\n".join(lines[-8:]),
+        "retried": retried,
     }
 
 
@@ -106,6 +125,23 @@ def main(argv: list[str] | None = None) -> int:
     started = time.time()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results = list(pool.map(run_one, gates))
+
+    ledger_pre = load_quarantine()
+    quarantined_pre = set(ledger_pre.get("items", {}))
+    # 并行跑到 4 路时，编译型判据会因机器被压满而假红（`error opening .swiftmodule`、`Killed`）。
+    # 处理办法不是"提高超时"，而是：凡是台账外的红，串行重跑一次。
+    # 串行还红 = 真问题；串行变绿 = 刚才是负载，标出来（不是偷偷放过）。
+    flakes = []
+    for index, result in enumerate(results):
+        if result["ok"] or result["gate"] in quarantined_pre:
+            continue
+        serial = run_one(Path(SCRIPTS / result["gate"]))
+        if serial["ok"]:
+            flakes.append(result["gate"])
+            serial["retried"] = True
+            results[index] = serial
+        else:
+            results[index] = serial   # 串行的结果更可信（没有并发干扰）
     results.sort(key=lambda r: (r["ok"], r["gate"]))
 
     ledger = load_quarantine()
@@ -121,6 +157,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"判据 {len(results)} 个：绿 {len(green)}，红 {len(red)}"
           f"（台账内 {len(known_red)}，台账外 {len(surprise_red)}）；"
           f"{time.time() - started:.1f}s，{args.jobs} 并发")
+
+    if flakes:
+        print("\n串行重跑才绿的（并行时被机器负载压成假红，不是代码问题）：")
+        for name in flakes:
+            print(f"  ~ {name}")
 
     if healed:
         print("\n已转绿但还在台账里（立刻从 config/gates-quarantine.json 删掉）：")

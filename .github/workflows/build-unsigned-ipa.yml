@@ -175,7 +175,9 @@ jobs:
         # 而不是把整个 job 的 15 分钟耗光、最后只看到一句 cancelled（那天就是这样）。
         timeout-minutes: 8
         env:
-          GATE_TIMEOUT: "90"
+          # 90 秒比最慢的判据（test_offline_retention 串行 ~95s）还短，它必然假红。
+          # 慢本身要被看见（run_gates 会打「慢判据」），但不该用超时来"失败"它。
+          GATE_TIMEOUT: "150"
         run: python3 scripts/run_gates.py --jobs 4 --json gates.json
 
       - name: 真机驱动（吸收 iphone-control 的三条硬规矩：delivery / wait_for / 清单真源）

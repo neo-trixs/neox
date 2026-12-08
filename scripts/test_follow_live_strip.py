@@ -8,6 +8,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import gate_support  # 结构体搬家：按符号找
 
 ROOT = Path(__file__).resolve().parents[1]
 LIVE = (ROOT / "neox/DYLiveFeed.swift").read_text()
@@ -64,8 +67,11 @@ class FollowLivePickerTests(unittest.TestCase):
         self.assertIn("DYFollowLiveSheetLayout passed", completed.stdout)
 
     def test_live_discovery_has_one_followed_entry(self):
-        feed = LIVE.split("struct DYLiveFeed", 1)[1].split("private struct DYLiveRoomPage", 1)[0]
-        sheet = LIVE.split("private struct DYFollowLiveSheet", 1)[1].split("#if DEBUG", 1)[0]
+        # DYLiveRoomPage / DYFollowLiveSheet 已各自独立成文件：按符号读，别按当年的同文件切片
+        _room_file, room_text = gate_support.require_symbol(r"struct DYLiveRoomPage\b")
+        _sheet_file, sheet_text = gate_support.require_symbol(r"struct DYFollowLiveSheet\b")
+        feed = LIVE.split("struct DYLiveFeed", 1)[1] if "struct DYLiveFeed" in LIVE else LIVE
+        sheet = sheet_text.split("#if DEBUG", 1)[0]
         self.assertNotIn("DYFollowLiveStrip", LIVE)
         self.assertNotIn("DYFollowLiveStrip", EXTRAS)
         self.assertIn('位正在直播', feed)

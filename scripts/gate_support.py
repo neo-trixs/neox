@@ -45,6 +45,17 @@ def require_symbol(pattern: str) -> tuple[Path, str]:
     return path, path.read_text(encoding="utf-8", errors="ignore")
 
 
+def file_with_marker(marker: str) -> tuple[Path, str]:
+    """按 MARK 注释找文件：源码里的分区标记搬到哪个文件，判据就跟到哪个文件。"""
+    return require_symbol(re.escape(marker))
+
+
+def marker_block(start_marker: str, end_marker: str) -> str:
+    """取 `// MARK: - x` 到 `// MARK: - x-end` 之间的整块（含标记）。"""
+    path, text = file_with_marker(start_marker)
+    return block(text, start_marker, end_marker)
+
+
 def block(text: str, start: str, end: str | None = None) -> str:
     """取一段源码：从 start 到 end（不含）。找不到 start 就抛错，避免「取到空串也算通过」。"""
     index = text.find(start)

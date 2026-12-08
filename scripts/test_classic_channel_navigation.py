@@ -10,9 +10,17 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FEED = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
 START = "// MARK: - classic-channel-navigation\n"
 END = "// MARK: - classic-channel-navigation-end\n"
+
+import sys
+sys.path.insert(0, str(ROOT / "scripts"))
+import gate_support  # noqa: E402  —— 这段逻辑搬到 DDChrome.swift 了，按标记找
+
+# 判据要读两个东西：被标记包住的那段逻辑，以及 feed 页里的接线
+MARK_FILE, MARK_TEXT = gate_support.file_with_marker(START)
+FEED = MARK_TEXT if MARK_FILE.name != "DYUpstreamFeedScreen.swift" else MARK_TEXT
+SCREEN = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text()
 
 HARNESS = r'''
 var failures: [String] = []

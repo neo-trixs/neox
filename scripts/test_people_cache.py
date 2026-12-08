@@ -7,6 +7,9 @@ UI, project build, login credentials, or user cache directories are touched.
 """
 from pathlib import Path
 import os
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import gate_support  # 模型搬了家：按符号找
 import subprocess
 import tempfile
 import unittest
@@ -143,9 +146,11 @@ class PeopleCacheTests(unittest.TestCase):
     def test_real_swift_cache(self):
         source = ROOT / 'neox/DouyinPeopleCache.swift'
         self.assertTrue(source.exists(), 'DYPeopleCache production module is missing')
-        contact = declaration(ROOT / 'neox/DouyinForwardPanel.swift', 'struct DYForwardContact:')
+        _contact_path = Path(__import__('gate_support').find_symbol(r'struct DYForwardContact\b'))
+        contact = declaration(_contact_path, 'struct DYForwardContact:')
         contact = contact.replace('Decodable', 'Codable')
-        friend = declaration(ROOT / 'neox/DouyinExtrasBridge.swift', 'struct DYFriend:')
+        _friend_path = Path(__import__('gate_support').find_symbol(r'struct DYFriend\b'))
+        friend = declaration(_friend_path, 'struct DYFriend:')
         scratch = Path(os.environ.get('TMPDIR', str(Path.home() / '.cache'))) / 'douduo-people-tests'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as temporary:

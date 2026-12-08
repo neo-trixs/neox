@@ -23,9 +23,14 @@ def section(src: str, begin: str, end: str, inclusive_begin: bool = True) -> str
     return src[start:stop]
 
 
-eval_src = section(feed, "// BEGIN DYDiggEvaluation", "// END DYDiggEvaluation")
-digg_method = section(feed, "    /// 真点赞 / 取消喜欢", "\n    /// 不感兴趣")
-like_sync_src = section(extras, "// BEGIN DYLikeSync", "// END DYLikeSync")
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
+import gate_support  # 标记块已搬进 DYFeedModels / DYLikeSync：按标记找，不按老路径红
+
+eval_src = gate_support.marker_block("// BEGIN DYDiggEvaluation", "// END DYDiggEvaluation")
+_digg_file, _digg_text = gate_support.require_symbol(r"/// 真点赞 / 取消喜欢")
+digg_method = section(_digg_text, "    /// 真点赞 / 取消喜欢", "\n    /// 不感兴趣")
+like_sync_src = gate_support.marker_block("// BEGIN DYLikeSync", "// END DYLikeSync")
 
 swift_source = r"""
 import Foundation
@@ -299,15 +304,25 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # 4. Structural wiring assertions across all 4 UI modes & bridge layers
 assert "Self.isWrite(body) && DYNativeTicket.hasTicket" in native_js, "DYNativeJS must never fall back native-ticket writes to WKWebView"
-assert "isWrite && hasNativeTicket" in feed and "DYNativeJS.isWrite(body)" in feed, "DouyinBridge.call must block WKWebView fallback for native-ticket writes"
-assert "DYAweme: DYLikeSyncItem" in extras
+_bridge_path, _bridge_text = gate_support.require_symbol(r"isWrite && hasNativeTicket")
+assert "isWrite && hasNativeTicket" in _bridge_text and "DYNativeJS.isWrite(body)" in _bridge_text, \
+    "DouyinBridge.call must block WKWebView fallback for native-ticket writes"
+_likesync_path, _likesync_text = gate_support.require_symbol(r"extension DYAweme: DYLikeSyncItem")
+assert "extension DYAweme: DYLikeSyncItem" in _likesync_text
+_classic = (pathlib.Path(__file__).resolve().parents[1] / "neox/DYClassicFeedScreens.swift").read_text()
 assert "DYLikeSyncCenter.shared.reset(reason: \"reloadAfterLogin\")" in feed
-assert feed.count("DYLikeSyncCenter.shared.reset(reason: \"reloadAfterLogin\")") == 2, "Both feed screens must reset sync state"
-assert ".environment(\\.dyMineVisible, mainTab == .mine)" in feed, "Classic TabView must propagate dyMineVisible"
+# 两个 feed 页现在各自一个文件：分别断言，而不是数同一个文件里出现几次
+assert "DYLikeSyncCenter.shared.reset(reason: \"reloadAfterLogin\")" in _classic, \
+    "Both feed screens must reset sync state"
+assert ".environment(\\.dyMineVisible, mainTab == .mine)" in _classic, "Classic TabView must propagate dyMineVisible"
 assert ".environment(\\.dyMineVisible, showingMine)" in messages, "Embedded Messages Mine view must propagate dyMineVisible"
-assert "reconcileLikesIfVisible()" in extras, "DYMineScreen must reconcile likes on visibility & sync updates"
-assert "case .unlike = b" in extras and "DYLikeSyncCenter.shared.record(id: id, item: nil, liked: false)" in extras, "Mine batch unlike must notify DYLikeSyncCenter"
-assert "DYLikeSyncCenter.shared.reset(reason: \"accountChanged\")" in extras and "DYLikeSyncCenter.shared.reset(reason: \"secUidChanged\")" in extras
-assert "var diggItemType: Int" in feed and "$0.diggItemType" in library
+_mine = (pathlib.Path(__file__).resolve().parents[1] / "neox/DYMineScreen.swift").read_text()
+assert "reconcileLikesIfVisible()" in _mine, "DYMineScreen must reconcile likes on visibility & sync updates"
+assert "case .unlike = b" in _mine and "DYLikeSyncCenter.shared.record(id: id, item: nil, liked: false)" in _mine, \
+    "Mine batch unlike must notify DYLikeSyncCenter"
+assert "DYLikeSyncCenter.shared.reset(reason: \"accountChanged\")" in _mine \
+    and "DYLikeSyncCenter.shared.reset(reason: \"secUidChanged\")" in _mine
+_aweme_path, _aweme_text = gate_support.require_symbol(r"var diggItemType")
+assert "var diggItemType: Int" in _aweme_text and "$0.diggItemType" in library
 assert "feed.syncLikedOverrides()" in feed_host and "feed.liked.removeAll()" in feed_host
 print("PASS wiring guards")

@@ -9,6 +9,9 @@ import subprocess
 import tempfile
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import gate_support  # 符号搬家：按符号找
+
 def extract(source, marker):
     start = source.index(marker)
     first = source.index("{", start)
@@ -303,9 +306,13 @@ def main():
     source = (app / "ShortVideoPlayer.swift").read_text()
     live = (app / "DYLiveFeed.swift").read_text()
     playback = extract(source, "final class DDPlayback {")
-    reason = extract(source, "enum DDPlaybackPauseReason: Equatable {")
-    command = extract(live, "enum DYLiveSceneCommand: Equatable {")
-    apply = extract(live, "    static func apply(appIsActive: Bool, command: DYLiveSceneCommand) -> Bool {")
+    # 这三个符号都搬过家：按符号定位，而不是按当年的文件名
+    _reason_file, _reason_text = gate_support.require_symbol(r"enum DDPlaybackPauseReason\b")
+    reason = extract(_reason_text, "enum DDPlaybackPauseReason")
+    _cmd_file, _cmd_text = gate_support.require_symbol(r"enum DYLiveSceneCommand\b")
+    command = extract(_cmd_text, "enum DYLiveSceneCommand")
+    _gate_file, _gate_text = gate_support.require_symbol(r"enum DYLivePlaybackGate\b|struct DYLivePlaybackGate\b")
+    apply = extract(_gate_text, "static func apply(appIsActive: Bool, command: DYLiveSceneCommand)")
     swift = (STUBS + "\n" + reason + "\n" + command + "\nstruct DYLivePlaybackGate {\n"
              + apply + "\n}\n" + playback + "\n" + TESTS)
     with tempfile.TemporaryDirectory(prefix="settings-cover-regression-") as temporary:
