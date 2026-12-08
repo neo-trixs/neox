@@ -71,7 +71,7 @@ struct DYIMChatListScreen: View {
                     }
             }
         }
-        .ddOnChange(of: store.sequenceMarker) { _ in revision &+= 1 }
+        .ddOnChange(of: store.sequenceMarker) { _, _ in revision &+= 1 }
         .accessibilityIdentifier("im.list")
         .overlay(alignment: .bottom) { statusBar }
         .dyIMPresentation(scheme)

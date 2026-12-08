@@ -45,7 +45,7 @@ struct DYIMChatScreen: View {
                     .padding(.vertical, 10)
                 }
                 .background(presentation.color(.listBackground))
-                .ddOnChange(of: messages.count) { _ in
+                .ddOnChange(of: messages.count) { _, _ in
                     withAnimation(.easeOut(duration: 0.18)) {
                         proxy.scrollTo(messages.last?.id, anchor: .bottom)
                     }
@@ -66,7 +66,7 @@ struct DYIMChatScreen: View {
             let ok = await feed.loadMessages(chatID: chat.id)
             loadFailed = !ok
         }
-        .ddOnChange(of: store.sequenceMarker) { _ in revision &+= 1 }
+        .ddOnChange(of: store.sequenceMarker) { _, _ in revision &+= 1 }
         .accessibilityIdentifier("im.chat")
         .dyIMPresentation(scheme)
     }
