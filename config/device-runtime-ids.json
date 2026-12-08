@@ -21,6 +21,7 @@
   "douyin.author.works",
   "douyin.bottomBar",
   "douyin.channel.\\(channel == .follow ? ",
+  "douyin.chat.unread",
   "douyin.cleanScreen",
   "douyin.collect.addToFolder",
   "douyin.collect.prompt",

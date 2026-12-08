@@ -21,31 +21,37 @@ struct DYConversationCell: View {
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topTrailing) { badge }
             } else {
-                HStack(spacing: 12) {
+                // 行内数字全部走 Telegram 令牌（头像 54 / 标题 17 semibold / 预览 15 / 时间 13）
+                HStack(spacing: DYTelegram.List.avatarTitleSpacing) {
                     avatar
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
-                            Text(row.name).font(.body.weight(.semibold)).lineLimit(1)
+                            Text(row.name).font(DYTelegram.List.titleFont)
+                                .foregroundStyle(DYTelegram.color(.title, scheme)).lineLimit(1)
                             if let relation { DYRelationTag(label: relation) }
                             if let streak = row.streak { DYStreakBadge(streak: streak) }
                         }
-                        Text(row.preview).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        Text(row.preview).font(DYTelegram.List.previewFont)
+                            .foregroundStyle(DYTelegram.color(.subtitle, scheme)).lineLimit(1)
                     }
                     Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 8) {
-                        Text(row.time).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    VStack(alignment: .trailing, spacing: 6) {
+                        Text(row.time).font(DYTelegram.List.timeFont)
+                            .foregroundStyle(DYTelegram.color(.time, scheme)).lineLimit(1)
                         badge
                     }
                 }
             }
         }
         .foregroundStyle(.primary)
-        .padding(.horizontal, compact ? 8 : 16)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, minHeight: 76)
+        .padding(.horizontal, compact ? 8 : DYTelegram.List.rowHorizontalPadding)
+        .padding(.vertical, DYTelegram.List.rowVerticalPadding)
+        .frame(maxWidth: .infinity, minHeight: DYTelegram.List.rowMinHeight)
+        .background(DYTelegram.color(.listRow, scheme))
         .overlay(alignment: .bottom) {
-            Rectangle().fill(Color(uiColor: .separator)).frame(height: 0.5)
-                .padding(.leading, compact ? 8 : 76).padding(.trailing, compact ? 8 : 16)
+            Rectangle().fill(DYTelegram.color(.separator, scheme)).frame(height: 0.5)
+                .padding(.leading, compact ? 8 : DYTelegram.List.separatorInset)
+                .padding(.trailing, compact ? 8 : DYTelegram.List.rowHorizontalPadding)
         }
         .contentShape(Rectangle())
     }
@@ -57,18 +63,23 @@ struct DYConversationCell: View {
             Image(systemName: "person.crop.circle.fill").resizable().scaledToFit()
                 .foregroundStyle(.secondary)
         }
-        .frame(width: 48, height: 48).clipShape(Circle())
+        .frame(width: DYTelegram.List.avatarSize, height: DYTelegram.List.avatarSize).clipShape(Circle())
         .overlay(alignment: .bottomTrailing) {
             if followsMe { DYFollowingHeart().offset(x: 3, y: 3) }
         }
         .accessibilityHidden(!followsMe)
     }
 
+    /// 未读胶囊：Telegram 是蓝色实心圆角胶囊、13 semibold、最小 20 高（不是红点角标）
     @ViewBuilder private var badge: some View {
         if !row.badge.isEmpty {
-            Text(row.badge).font(.caption2.weight(.bold)).foregroundStyle(.white)
-                .padding(.horizontal, 6).padding(.vertical, 2)
-                .background(.red, in: Capsule())
+            Text(row.badge)
+                .font(DYTelegram.List.badgeFont)
+                .foregroundStyle(DYTelegram.color(.unreadBadgeText, scheme))
+                .padding(.horizontal, 6)
+                .frame(minWidth: 20, minHeight: DYTelegram.List.badgeHeight)
+                .background(DYTelegram.color(.unreadBadge, scheme), in: Capsule())
+                .accessibilityIdentifier("douyin.chat.unread")
         }
     }
 }
