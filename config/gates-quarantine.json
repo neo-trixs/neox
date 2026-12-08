@@ -4,7 +4,7 @@
   "规矩：只准减不准增（budget 只能下调）；转绿后必须立刻删除对应条目。",
   "每条带原因与处理办法 —— 没有原因的不许登记。"
  ],
- "budget": 7,
+ "budget": 6,
  "items": {
   "test_comment_recovery.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
@@ -30,11 +30,6 @@
    "reason": "三处并存：①编译夹具要 iOS SDK（本机 swift 解释器没有 UIKit）；②转发面板结构搬到 DYMessageModels.swift；③断言 `if !usesClassicLayout && !fromOfflineLibrary { pauseAll(reason: .cover) }` 这条旧结构已不存在 —— 需人工判定「经典布局分享时是否还暂停」这个设计意图现在落在哪",
    "fix": "先人工判③（要么在新代码里找到等价守卫，要么确认策略已变并改写断言），再把夹具改成 iOS SDK 下编译（或如实 skip）",
    "last": "UIKit 不可用 + 旧守卫结构消失"
-  },
-  "test_session_guard.py": {
-   "reason": "断言与当前实现不一致（需人工判定谁对）",
-   "fix": "读代码判定：改产品代码或废弃判据",
-   "last": "FAILED (errors=3)"
   },
   "test_touchpad.py": {
    "reason": "锚点漂移：判据按旧源码切片，锚点字符串已改",
