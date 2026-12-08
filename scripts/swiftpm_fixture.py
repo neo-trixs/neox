@@ -35,9 +35,11 @@ def build_dir() -> Path:
     default = PACKAGE / ".build" / "debug"
     if (default / f"lib{PRODUCT}.a").exists():
         return default
-    for candidate in sorted((PACKAGE / ".build").glob("**/lib" + PRODUCT + ".a")):
-        return candidate.parent
-    return default  # 还没构建：交给 ensure_built 去建
+    # 按「库真身」或「模块真身」找；CI 上通常落在 .build/<triple>/debug 且没有 .build/debug 软链
+    for pattern in (f"**/lib{PRODUCT}.a", f"**/{PRODUCT}.swiftmodule"):
+        for candidate in sorted((PACKAGE / ".build").glob(pattern)):
+            return candidate.parent
+    return default
 
 
 def is_built() -> bool:
@@ -66,14 +68,20 @@ def build_flags() -> list[str]:
     """
     directory = build_dir()
     if not is_built():
-        # 报错要能直接看出「看到的是什么」，否则在 CI 上只能靠猜
-        build_root = PACKAGE / ".build"
-        seen = sorted(str(p.relative_to(PACKAGE)) for p in build_root.glob("*")) if build_root.exists() else []
-        raise RuntimeError(
-            "NeoxCore 还没构建，夹具无法链接。先跑：\n"
-            "    python3 scripts/build_fixture_modules.py\n"
-            f"（找的位置：{directory}；.build 下只有：{seen[:8]}）"
-        )
+        # 并行判据各自构建会抢 SwiftPM 包锁 —— 用文件锁串起来，让第一个建、其余等
+        import fcntl
+
+        lock_path = PACKAGE / ".build" / ".fixture.lock"
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(lock_path, "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not is_built():
+                try:
+                    ensure_built(force=True)
+                except RuntimeError as error:
+                    raise RuntimeError(str(error)) from error
+            fcntl.flock(lock, fcntl.LOCK_UN)
+        directory = build_dir()
     return ["-I", str(directory), "-L", str(directory), f"-l{PRODUCT}"]
 
 
