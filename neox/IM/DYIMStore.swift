@@ -42,6 +42,9 @@ final class DYIMStore {
     }
 
     /// 测试与调试用：取走已产生的事务
+    /// 版本号：每次写入 +1。视图用它驱动重算，避免自己缓存一份状态。
+    var sequenceMarker: UInt64 { sequence }
+
     func drainTransactions() -> [DYIMTransaction] {
         defer { inbox.removeAll() }
         return inbox

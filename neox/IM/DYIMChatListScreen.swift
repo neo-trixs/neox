@@ -1,0 +1,169 @@
+//
+//  DYIMChatListScreen.swift
+//  Telegram 观感的会话列表 + 聊天页（T2/T3 的第一刀）
+//
+//  只吃三样东西：DYIMStore 的快照、DYIMPresentation（颜色/文案/度量）、DYIMFeed（拉取动作）。
+//  规矩：视图不许自己算未读数、不许自己拼「昨天」，也不许持有消息数组。
+//
+
+import SwiftUI
+
+// MARK: - 会话列表
+
+struct DYIMChatListScreen: View {
+    @Environment(\.dyIMPresentation) private var presentation
+    @Environment(\.colorScheme) private var scheme
+    @State private var revision: UInt64 = 0
+    @State private var query = ""
+    @State private var openChat: DYIMChat?
+
+    private var feed: DYIMFeed { .shared }
+    private var store: DYIMStore { .shared }
+
+    private var chats: [DYIMChat] {
+        _ = revision   // 订阅靠这个版本号推动重算
+        let all = store.conversationSnapshot()
+        guard !query.isEmpty else { return all }
+        return all.filter {
+            $0.title.localizedCaseInsensitiveContains(query) || $0.preview.localizedCaseInsensitiveContains(query)
+        }
+    }
+
+    var body: some View {
+        List {
+            if chats.isEmpty {
+                emptyState
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            } else {
+                ForEach(chats) { chat in
+                    Button {
+                        openChat = chat
+                    } label: {
+                        DYIMChatRow(chat: chat)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    .listRowSeparatorTint(presentation.color(.separator))
+                    .accessibilityIdentifier("im.row.\(chat.id)")
+                }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(presentation.color(.listBackground))
+        .searchable(text: $query, prompt: Text(presentation.strings.search))
+        .navigationTitle(presentation.strings.chatsTitle)
+        .navigationBarTitleDisplayMode(.large)
+        .refreshable { await feed.refresh() }
+        .task {
+            // 没登录就别打网络：直接把话说清楚
+            guard feed.isSignedIn else { return }
+            await feed.refresh()
+        }
+        .fullScreenCover(item: $openChat) { chat in
+            NavigationStack {
+                DYIMChatScreen(chat: chat)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(presentation.strings.back) { openChat = nil }
+                        }
+                    }
+            }
+        }
+        .ddOnChange(of: store.sequenceMarker) { _ in revision &+= 1 }
+        .accessibilityIdentifier("im.list")
+        .overlay(alignment: .bottom) { statusBar }
+        .dyIMPresentation(scheme)
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "bubble.left.and.bubble.right")
+                .font(.system(size: 34, weight: .light))
+                .foregroundStyle(presentation.color(.subtitle))
+            Text(feed.isSignedIn ? presentation.strings.emptyInbox : presentation.strings.needsLogin)
+                .font(.system(size: 15))
+                .foregroundStyle(presentation.color(.subtitle))
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 120)
+        .accessibilityIdentifier("im.empty")
+    }
+
+    /// 只显示「真的失败了」，而不是拿零条会话冒充空列表
+    @ViewBuilder
+    private var statusBar: some View {
+        if let error = feed.status.lastError, !error.isEmpty {
+            Text(error)
+                .font(.system(size: 13))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.black.opacity(0.72), in: Capsule())
+                .padding(.bottom, 16)
+                .accessibilityIdentifier("im.error")
+        }
+    }
+}
+
+// MARK: - 会话行（Telegram 度量全部走 presentation.metrics）
+
+struct DYIMChatRow: View {
+    @Environment(\.dyIMPresentation) private var presentation
+    let chat: DYIMChat
+
+    var body: some View {
+        HStack(spacing: 12) {
+            avatar
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(chat.title)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(presentation.color(.title))
+                        .lineLimit(1)
+                    if chat.isMuted {
+                        Image(systemName: "bell.slash.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(presentation.color(.subtitle))
+                    }
+                    Spacer(minLength: 4)
+                    Text(presentation.timeLabel(chat.lastAt))
+                        .font(.system(size: 13))
+                        .foregroundStyle(presentation.color(.subtitle))
+                }
+                HStack(spacing: 6) {
+                    Text(chat.preview)
+                        .font(.system(size: 15))
+                        .foregroundStyle(presentation.color(.subtitle))
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    if chat.unreadCount > 0 {
+                        Text("\(chat.unreadCount)")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(presentation.color(.accent), in: Capsule())
+                            .accessibilityIdentifier("im.unread")
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, presentation.metrics.rowHorizontalPadding)
+        .padding(.vertical, presentation.metrics.rowVerticalPadding)
+        .contentShape(Rectangle())
+    }
+
+    private var avatar: some View {
+        ZStack {
+            Circle().fill(presentation.color(.accent).opacity(0.85))
+            Text(String(chat.title.prefix(1)))
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+        .frame(width: presentation.metrics.avatarSize, height: presentation.metrics.avatarSize)
+    }
+}

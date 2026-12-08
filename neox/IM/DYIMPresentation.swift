@@ -24,6 +24,9 @@ struct DYIMStrings {
     var today = "今天"
     var yesterday = "昨天"
     var typing = "正在输入…"
+    var back = "返回"
+    var needsLogin = "先登录抖音，才能拉取私信"
+    var unconfirmed = "已发出，但没收到确认"
 }
 
 struct DYIMMetrics {

@@ -89,6 +89,21 @@ struct DYSettingsScreen: View {
                 } header: { Text("播放引擎") }
 
                 Section {
+                    NavigationLink {
+                        DYIMChatListScreen()
+                    } label: {
+                        DDSettingRow(icon: "bubble.left.and.bubble.right.fill", tint: DDSettingTint.green,
+                                     title: "会话（新版）",
+                                     subtitle: "Telegram 观感的私信列表：本地优先取媒体、未读按服务端角标算") {
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.im.entry")
+                } header: { Text("通信") } footer: {
+                    Text("新版会话页在逐步接管旧的私信列表；两边读的是同一份抖音私信数据。")
+                }
+
+                Section {
                     DDSettingRow(icon: "speaker.slash.fill", tint: DDSettingTint.orange, title: "打开时默认静音", subtitle: "不打断正在放的音乐") {
                         Toggle("打开时默认静音", isOn: $launchMuted).labelsHidden().tint(Color(uiColor: .systemGreen))
                             .accessibilityIdentifier("settings.launch.muted")

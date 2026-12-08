@@ -41,8 +41,14 @@ joined = "\n".join(files.values())
 for name, text in files.items():
     if name == "DYIMStore.swift":
         continue
-    for declaration in re.finditer(r"^\s*(?:private\s+)?var\s+(conversations|messages)\s*[:=]", text, re.M):
-        problems.append(f"{name} 自己声明了可变 {declaration.group(1)} —— 状态只能由 DYIMStore 持有")
+    # 只认「存起来」的声明；`var messages: [X] { ... }` 这种计算属性是在读快照，允许
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.endswith("{") or " { " in stripped:
+            continue
+        declaration = re.match(r"(?:private\s+)?var\s+(conversations|messages)\b", stripped)
+        if declaration:
+            problems.append(f"{name} 自己声明了可变 {declaration.group(1)} —— 状态只能由 DYIMStore 持有")
 
 store = files.get("DYIMStore.swift", "")
 require("private var conversations" in store, "DYIMStore 没把 conversations 声明成 private（外部就能改）")
@@ -109,6 +115,37 @@ require("func applyWire(" in store, "DYIMStore 缺 applyWire —— 协议层数
 require("func applyWireMessages(" in store, "DYIMStore 缺 applyWireMessages —— 单个会话的消息进不来")
 require("DYIMBridge.chat(" in store and "DYIMBridge.message(" in store,
         "applyWire* 必须走桥做映射，不能在 store 里另写一套字段映射")
+
+# ---- 7. T2/T3：界面必须只读快照、只吃 presentation，而且必须真的挂得上（不是死代码）
+list_screen = IM / "DYIMChatListScreen.swift"
+chat_screen = IM / "DYIMChatScreen.swift"
+for screen in (list_screen, chat_screen):
+    require(screen.exists(), f"缺 {screen.name}")
+if list_screen.exists() and chat_screen.exists():
+    for screen in (list_screen, chat_screen):
+        code = screen.read_text()
+        # 视图不许另存一份状态：状态只在 store 里。
+        # 只认「存起来」的写法（@State 或带初值的属性）；计算属性（读快照）是允许的。
+        for pattern in (r"@State[^\n]*var (conversations|messages)\b",
+                        r"var (conversations|messages)\s*:[^\n=]*=\s*\["):
+            require(re.search(pattern, code) is None,
+                    f"{screen.name} 自己存了消息/会话数组 —— 状态只许在 DYIMStore")
+        require("conversationSnapshot()" in code or "messagesSnapshot(" in code,
+                f"{screen.name} 没有从 store 快照读数据")
+        # 颜色与度量走 presentation，不许裸写十六进制或圆角数字
+        require("Color(hex:" not in code, f"{screen.name} 里出现裸十六进制颜色 —— 必须走 presentation")
+        require("presentation.metrics" in code, f"{screen.name} 没有用 presentation.metrics 的度量")
+    chat = chat_screen.read_text()
+    require("DYIMFeed.shared.send" in chat or "feed.send(" in chat,
+            "聊天页没有把发送交给 DYIMFeed —— 视图不该自己发网络请求")
+    require("im.send" in chat and "im.composer" in chat, "聊天页缺输入栏/发送按钮的可测标识")
+
+settings = ROOT / "neox/DYSettingsScreen.swift"
+require(settings.exists(), "缺 neox/DYSettingsScreen.swift")
+if settings.exists():
+    s = settings.read_text()
+    require("settings.im.entry" in s, "新版会话页没有入口（会是死代码）")
+    require("DYIMChatListScreen()" in s, "设置里的入口没有指向 DYIMChatListScreen")
 
 print(f"IM 架构判据：{len(files)} 个文件，{len(problems)} 个问题")
 for problem in problems:
