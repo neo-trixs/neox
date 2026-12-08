@@ -12,8 +12,10 @@ capture = json.loads((root/'scripts/fixtures/rail-alignment-build84.json').read_
 scale = capture['railWidthPixels'] / capture['railWidthPoints']
 corrected = capture['railCenterX'] - optical * scale
 assert abs(corrected-capture['signalCenterX']) <= 1, f'RED: measured build84 residual {corrected-capture["signalCenterX"]:.2f}px'
+# 播放页（含操作栏）搬到 DYVideoPages.swift；信息流页只留 railMode 判定
 feed = (root/'neox/DYUpstreamFeedScreen.swift').read_text()
-assert 'opticalLeadingInset: theme.media.expandedRailOpticalInset' in feed
+pages = (root/'neox/DYVideoPages.swift').read_text()
+assert 'opticalLeadingInset: theme.media.expandedRailOpticalInset' in pages
 for key, old in [('actionItemSpacing', 6), ('actionGroupSpacing', 10)]:
     value = re.search(r'let '+key+r': CGFloat = ([0-9.]+)', theme)
     assert value and float(value.group(1)) > old, 'spacing must increase: '+key

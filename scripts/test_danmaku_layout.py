@@ -16,8 +16,13 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "neox" / "DouyinExtrasBridge.swift"
-START = "// MARK: - 弹幕调度策略"
+# 调度策略（DYDanmakuPolicy + 调度算法）现在都在 DYDanmaku.swift 里，
+# 块边界改成「enum DYDanmakuPolicy → 弹幕层 MARK」（原来按桥文件的两个 MARK 切）
+# 调度策略在 DYDanmaku.swift，DYDanmaku 模型在 DYExtrasModels.swift —— 两处拼起来才是一个完整上下文
+SOURCE_FILES = (ROOT / "neox" / "DYDanmaku.swift", ROOT / "neox" / "DYExtrasModels.swift")
+# START 要在 enum 之前（判据用 split(START,1)[1] 取块，START 落在 enum 上会把 enum 切掉）
+# 用整行注释当 START：split 后 [1] 从下一行开始，不会把注释尾巴当代码编
+START = "/// 仅影响视频滚动弹幕：上方三分之一、密度限流与短时间相同内容去重。"
 END = "// MARK: - 弹幕层（视频）"
 
 # Every input below is explicitly synthetic; none represents an API response.
@@ -107,7 +112,7 @@ default: fatalError("Unknown synthetic test case")
 class DanmakuPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = SOURCE.read_text(encoding="utf-8")
+        cls.source = "\n".join(path.read_text(encoding="utf-8") for path in SOURCE_FILES)
         cls.binary = None
         cls.temp = None
 

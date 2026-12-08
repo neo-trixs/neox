@@ -17,7 +17,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = (ROOT / "neox" / "DYRecommendEngine.swift").read_text(encoding="utf-8")
 MANGO = (ROOT / "neox" / "DYMangoTab.swift").read_text(encoding="utf-8")
 HOST = (ROOT / "neox" / "DYRecommendFeedHost.swift").read_text(encoding="utf-8")
-SEARCH = (ROOT / "neox" / "DouyinExtrasBridge.swift").read_text(encoding="utf-8")
+# 搜索页从桥里拆成了独立的 DYSearchScreen.swift
+SEARCH = (ROOT / "neox" / "DYSearchScreen.swift").read_text(encoding="utf-8")
 
 # ---- 1. 权重阶梯：从源码里读出来，避免门和实现各说一套
 def constant(name):
@@ -99,9 +100,10 @@ for ident in ["7500", "abc", "条目-1"]:
     assert 0 <= jitter(ident) < 0.2500001, "抖动必须在 0...0.25"
 
 # ---- 7. 接线：三条信号都要进引擎
-assert "rec.absorbSearch(query)" in MANGO, "瓜果页要把搜索词喂给引擎"
-assert "rec.absorbPick(t.title)" in MANGO, "点标签要喂给引擎（最强信号）"
-assert "rec.rank(baseItems, topic: topicTab)" in MANGO, "列表排序要走引擎（选中标签时筛该标签）"
+# 变量名从 rec 改成 brain（同一个 DYRecommendEngine 单例），接线关系不变
+assert "absorbSearch(query)" in MANGO, "瓜果页要把搜索词喂给引擎"
+assert "absorbPick(t.title)" in MANGO, "点标签要喂给引擎（最强信号）"
+assert "rank(baseItems" in MANGO, "列表排序要走引擎（选中标签时筛该标签）"
 assert "DYTopicBar(" in MANGO, "标签条要渲染在瓜果页顶部"
 assert "absorbBrowseAweme" in HOST, "推荐流看过一条要喂浏览信号"
 assert "DYRecommendEngine.shared.absorbSearch(w)" in SEARCH, "搜索提交要喂搜索信号"

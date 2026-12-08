@@ -2,14 +2,18 @@
 import pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent / "neox"
 app = (root / "NeoxApp.swift").read_text()
-feed = (root / "DYUpstreamFeedScreen.swift").read_text()
+# 两套首页已经拆成两个文件（极简/默认 与 经典），沉浸上报在两处各一份
+# 播放器与操作栏在 DYVideoPages.swift（chromeHidden / 沉浸退出按钮都在那边）
+feed = "\n".join((root / name).read_text() for name in (
+    "DYUpstreamFeedScreen.swift", "DYClassicFeedScreens.swift", "DYVideoPages.swift"))
 assert ".statusBarHidden(statusBar.hidden)" in app, "根视图要按合并后的 hidden 藏状态栏"
 m = re.search(r"final class DDStatusBarPolicy: ObservableObject \{(.*?)\n\}", app, re.S)
 assert m, "缺 DDStatusBarPolicy"
 assert "@Published var immersive = false" in m.group(1)
 assert re.search(r"var hidden: Bool \{ liveRoom \|\| immersive \}", m.group(1)), "直播间和沉浸任一开着都要藏"
-assert ".onChange(of: immersiveOn, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }" in feed, "上游首页要上报沉浸"
-assert ".onChange(of: statusBarImmersive, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }" in feed, "经典首页要上报沉浸"
+# iOS 16 兼容走 ddOnChange（.onChange(of:initial:) 是 iOS 17 API）
+assert ".ddOnChange(of: immersiveOn, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }" in feed, "上游首页要上报沉浸"
+assert ".ddOnChange(of: statusBarImmersive, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }" in feed, "经典首页要上报沉浸"
 assert feed.count("DDStatusBarPolicy.shared.immersive = false") == 2, "两种宿主消失时都要复位"
 m = re.search(r"private var statusBarImmersive: Bool \{(.*?)\n    \}", feed, re.S)
 assert m and "cleanScreen" in m.group(1) and "DYImmersiveState.shared.on" in m.group(1) and "mainTab == .home" in m.group(1), \
