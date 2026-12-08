@@ -129,3 +129,18 @@ struct DYIMTransaction: Equatable {
         return out
     }
 }
+
+extension DYIMChatMessage {
+    /// 列表里的预览文案（Telegram 就是「[视频]」「[图片]」这种）。
+    /// 放在模型上而不是 store 里：store 是 @MainActor，展示层在非隔离上下文也要能读。
+    var previewText: String {
+        switch kind {
+        case .text: return text
+        case .image: return "[图片]"
+        case .video: return "[视频]"
+        case .file: return "[文件]"
+        case .voice: return "[语音]"
+        case .toolCall: return "[\(text)]"
+        }
+    }
+}

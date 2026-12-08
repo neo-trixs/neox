@@ -107,7 +107,7 @@ final class DYIMStore {
             thread.append(message)
             messages[message.conversationID] = thread
             if let index = conversations.firstIndex(where: { $0.id == message.conversationID }) {
-                conversations[index].preview = Self.previewText(for: message)
+                conversations[index].preview = message.previewText
                 conversations[index].lastAt = max(conversations[index].lastAt, message.sentAt)
                 if !message.isOutgoing, conversations[index].unreadCount >= 0 {
                     conversations[index].unreadCount += 1
@@ -148,15 +148,6 @@ final class DYIMStore {
         }
     }
 
-    /// 媒体类消息在列表里的预览文案（Telegram 就是「[视频]」「[图片]」这种）
-    static func previewText(for message: DYIMChatMessage) -> String {
-        switch message.kind {
-        case .text: return message.text
-        case .image: return "[图片]"
-        case .video: return "[视频]"
-        case .file: return "[文件]"
-        case .voice: return "[语音]"
-        case .toolCall: return "[\(message.text)]"
-        }
-    }
+    /// 预览文案在模型上（`DYIMChatMessage.previewText`）：store 是 @MainActor，
+    /// 展示层不该为了读一段文案被拖进主线程隔离。
 }
