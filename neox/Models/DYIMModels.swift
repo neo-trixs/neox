@@ -19,7 +19,7 @@ enum DYIMPeerKind: String, Codable {
     case agent       // 会话背后是 Neo（阶段三要接的）
 }
 
-struct DYIMConversation: Identifiable, Codable, Equatable {
+struct DYIMChat: Identifiable, Codable, Equatable {
     let id: String
     var title: String
     var avatarURL: String?
@@ -37,21 +37,21 @@ struct DYIMConversation: Identifiable, Codable, Equatable {
 
 // MARK: - 消息
 
-enum DYIMMessageAuthor: String, Codable {
+enum DYIMChatMessageAuthor: String, Codable {
     case me, peer, agent, system
 }
 
-enum DYIMMessageKind: String, Codable {
+enum DYIMChatKind: String, Codable {
     case text, image, video, file, voice, toolCall
 }
 
 /// 投递状态：Telegram 靠这套小状态建立信任感，我们的会话也要有
-enum DYIMMessageState: String, Codable {
+enum DYIMChatMessageState: String, Codable {
     case draft, sending, sent, delivered, failed
 }
 
 /// 附件：只描述「是什么、从哪取」，不描述怎么播放（那是媒体管线的事）
-struct DYIMAttachment: Codable, Equatable {
+struct DYIMChatAttachment: Codable, Equatable {
     enum Source: String, Codable {
         case video      // 走 DYVideoCache / ShortVideoPlayer
         case image
@@ -71,15 +71,15 @@ struct DYIMAttachment: Codable, Equatable {
     }
 }
 
-struct DYIMMessage: Identifiable, Codable, Equatable {
+struct DYIMChatMessage: Identifiable, Codable, Equatable {
     let id: String
     let conversationID: String
-    var author: DYIMMessageAuthor
-    var kind: DYIMMessageKind
+    var author: DYIMChatMessageAuthor
+    var kind: DYIMChatKind
     var text: String
-    var attachment: DYIMAttachment?
+    var attachment: DYIMChatAttachment?
     var sentAt: TimeInterval
-    var state: DYIMMessageState
+    var state: DYIMChatMessageState
     var failure: String?
     /// agent 的工具步骤（阶段三用；人能折叠展开看它在干什么）
     var toolSteps: [String]

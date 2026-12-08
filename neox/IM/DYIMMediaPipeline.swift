@@ -29,7 +29,7 @@ struct DYIMMediaResolved {
 
 enum DYIMMediaPipeline {
     /// 解析一个附件到底该从哪取。纯查表，不做网络请求 —— 下载由调用方触发。
-    static func resolve(_ attachment: DYIMAttachment) -> DYIMMediaResolved {
+    static func resolve(_ attachment: DYIMChatAttachment) -> DYIMMediaResolved {
         if let local = attachment.localPath, FileManager.default.fileExists(atPath: local) {
             return DYIMMediaResolved(origin: .local, url: URL(fileURLWithPath: local),
                                      playable: attachment.source == .video, note: "命中本地缓存")
@@ -61,7 +61,7 @@ enum DYIMMediaPipeline {
     }
 
     /// 附件在列表里的短标签（列表预览与气泡角标共用，别再各写一遍）
-    static func badge(for attachment: DYIMAttachment) -> String? {
+    static func badge(for attachment: DYIMChatAttachment) -> String? {
         switch attachment.source {
         case .video:
             guard let duration = attachment.duration else { return "[视频]" }

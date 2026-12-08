@@ -68,7 +68,7 @@ struct DYIMPresentation {
         return formatter.string(from: date)
     }
 
-    func previewLabel(for message: DYIMMessage) -> String {
+    func previewLabel(for message: DYIMChatMessage) -> String {
         message.state == .failed ? "\(strings.failed)：\(DYIMStore.previewText(for: message))"
             : DYIMStore.previewText(for: message)
     }

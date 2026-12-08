@@ -15,8 +15,8 @@ final class DYIMStore {
     static let shared = DYIMStore()
 
     /// 唯一可变状态（别处不许再有 `var conversations` / `var messages`）
-    private var conversations: [DYIMConversation] = []
-    private var messages: [String: [DYIMMessage]] = [:]
+    private var conversations: [DYIMChat] = []
+    private var messages: [String: [DYIMChatMessage]] = [:]
     private var sequence: UInt64 = 0
 
     /// 订阅：拿到事务；`nil` 表示「全量重置」（首次装载 / 换账号）
@@ -26,18 +26,18 @@ final class DYIMStore {
 
     // MARK: - 读
 
-    func conversationSnapshot() -> [DYIMConversation] {
+    func conversationSnapshot() -> [DYIMChat] {
         conversations.sorted { lhs, rhs in
             if lhs.isPinned != rhs.isPinned { return lhs.isPinned }
             return lhs.lastAt > rhs.lastAt
         }
     }
 
-    func messagesSnapshot(_ conversationID: String) -> [DYIMMessage] {
+    func messagesSnapshot(_ conversationID: String) -> [DYIMChatMessage] {
         messages[conversationID] ?? []
     }
 
-    func conversation(_ id: String) -> DYIMConversation? {
+    func conversation(_ id: String) -> DYIMChat? {
         conversations.first { $0.id == id }
     }
 
@@ -64,7 +64,7 @@ final class DYIMStore {
 
     /// 在事务里改状态。闭包只拿到可变的会话/消息副本，必须返回「改了什么」。
     @discardableResult
-    func perform(_ body: (inout [DYIMConversation], inout [String: [DYIMMessage]]) -> DYIMTransaction) -> DYIMTransaction {
+    func perform(_ body: (inout [DYIMChat], inout [String: [DYIMChatMessage]]) -> DYIMTransaction) -> DYIMTransaction {
         var workingConversations = conversations
         var workingMessages = messages
         let transaction = body(&workingConversations, &workingMessages)
@@ -76,8 +76,8 @@ final class DYIMStore {
     }
 
     /// 全量装载（首次进来 / 换账号）：清空后一次性替换，订阅者收到「顺序变了」
-    func replaceAll(conversations newConversations: [DYIMConversation],
-                    messages newMessages: [String: [DYIMMessage]]) {
+    func replaceAll(conversations newConversations: [DYIMChat],
+                    messages newMessages: [String: [DYIMChatMessage]]) {
         conversations = newConversations
         messages = newMessages
         var transaction = DYIMTransaction()
@@ -96,7 +96,7 @@ final class DYIMStore {
     // MARK: - 常用变更（把「怎么改」收在这里，别让视图手搓数组）
 
     @discardableResult
-    func appendMessage(_ message: DYIMMessage) -> DYIMTransaction {
+    func appendMessage(_ message: DYIMChatMessage) -> DYIMTransaction {
         perform { conversations, messages in
             var thread = messages[message.conversationID] ?? []
             if let index = thread.firstIndex(where: { $0.id == message.id }) {
@@ -123,7 +123,7 @@ final class DYIMStore {
 
     /// 只改投递状态（发送中 → 已送达 → 失败）：不动顺序、不动未读
     @discardableResult
-    func updateState(_ state: DYIMMessageState, messageID: String,
+    func updateState(_ state: DYIMChatMessageState, messageID: String,
                      conversationID: String, failure: String? = nil) -> DYIMTransaction {
         perform { _, messages in
             guard var thread = messages[conversationID],
@@ -149,7 +149,7 @@ final class DYIMStore {
     }
 
     /// 媒体类消息在列表里的预览文案（Telegram 就是「[视频]」「[图片]」这种）
-    static func previewText(for message: DYIMMessage) -> String {
+    static func previewText(for message: DYIMChatMessage) -> String {
         switch message.kind {
         case .text: return message.text
         case .image: return "[图片]"

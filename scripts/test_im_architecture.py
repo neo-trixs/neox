@@ -83,8 +83,8 @@ require(first_local < first_remote, "媒体管线先远程后本地 —— 必�
 require("FileManager.default.fileExists" in media, "本地文件要用 fileExists 验真，不能只信路径字段")
 
 # ---- 5. 投递状态是模型的一部分（不许做成视图里的临时变量）
-state_block = re.search(r"enum DYIMMessageState[^{]*\{(.*?)\n\}", models, re.S)
-require(state_block is not None, "缺 DYIMMessageState 枚举")
+state_block = re.search(r"enum DYIMChatMessageState[^{]*\{(.*?)\n\}", models, re.S)
+require(state_block is not None, "缺 DYIMChatMessageState 枚举")
 if state_block:
     declared = set(re.findall(r"\b(draft|sending|sent|delivered|failed)\b", state_block.group(1)))
     for state in ("draft", "sending", "sent", "delivered", "failed"):
