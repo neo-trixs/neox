@@ -151,3 +151,41 @@ final class DYIMStore {
     /// 预览文案在模型上（`DYIMChatMessage.previewText`）：store 是 @MainActor，
     /// 展示层不该为了读一段文案被拖进主线程隔离。
 }
+
+// MARK: - 协议层入口（T6：DYNativeIM 的数据就是从这里进来的）
+
+extension DYIMStore {
+    /// 一次性同步整份会话列表（协议层每次拉取的是全量首页）。
+    /// 走 `replaceAll` 而不是逐条 perform：协议层给的是权威快照，逐条合并反而会留下旧条目。
+    @discardableResult
+    func applyWire(_ conversations: [DYIMConversation], me: UInt64) -> DYIMTransaction {
+        let chats = conversations
+            .filter { !$0.hiddenInMainList }
+            .map { DYIMBridge.chat(from: $0, last: $0.last, me: me) }
+        replaceAll(conversations: chats, messages: [:])
+        var txn = DYIMTransaction()
+        txn.insertedConversations = chats.map(\.id)
+        txn.orderChanged = true
+        return txn
+    }
+
+    /// 单个会话的消息整段替换（打开会话时拉最近 N 条）
+    @discardableResult
+    func applyWireMessages(_ wireMessages: [DYIMMessage], conversationID: String, me: UInt64) -> DYIMTransaction {
+        let messages = wireMessages.compactMap {
+            DYIMBridge.message(from: $0, me: me, conversationID: conversationID)
+        }.sorted { $0.sentAt < $1.sentAt }
+        perform { conversations, allMessages in
+            allMessages[conversationID] = messages
+            var txn = DYIMTransaction()
+            txn.insertedMessages = messages.map(\.id)
+            if let index = conversations.firstIndex(where: { $0.id == conversationID }),
+               let last = messages.last {
+                conversations[index].preview = last.previewText
+                conversations[index].lastAt = max(conversations[index].lastAt, last.sentAt)
+                txn.updatedConversations = [conversationID]
+            }
+            return txn
+        }
+    }
+}

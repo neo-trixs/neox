@@ -90,6 +90,26 @@ if state_block:
     for state in ("draft", "sending", "sent", "delivered", "failed"):
         require(state in declared, f"投递状态缺 {state}（Telegram 的信任感就靠这套小状态）")
 
+# ---- 6. T6：协议层入口必须经桥 + store 入口，不许在界面层另存一份状态
+bridge_path = IM / "DYIMBridge.swift"
+require(bridge_path.exists(), "缺 neox/IM/DYIMBridge.swift（协议层 → 界面层的桥）")
+if bridge_path.exists():
+    bridge = bridge_path.read_text()
+    require("import Foundation" in bridge, "桥只该依赖 Foundation（不拖 UIKit，才编得动、测得动）")
+    # 只看代码行：注释里解释「原生协议文件顶着 UIKit」不算依赖
+    bridge_code = "\n".join(line for line in bridge.splitlines()
+                            if not line.strip().startswith(("//", "///", "*")))
+    for forbidden in ("import SwiftUI", "import UIKit", "import WebKit"):
+        require(forbidden not in bridge_code, f"桥里出现 {forbidden} —— 映射逻辑不该依赖 UI 框架")
+    require("protocol DYIMWireConversation" in bridge, "桥要用 wire 视图协议隔离协议层类型")
+    require("extension DYIMConversation: DYIMWireConversation" in bridge,
+            "真实协议类型要用 extension 满足 wire 视图（这样测试能用桩跑同一份映射）")
+    require("func chat(" in bridge and "func message(" in bridge, "桥缺会话/消息映射函数")
+require("func applyWire(" in store, "DYIMStore 缺 applyWire —— 协议层数据没有入口进事务")
+require("func applyWireMessages(" in store, "DYIMStore 缺 applyWireMessages —— 单个会话的消息进不来")
+require("DYIMBridge.chat(" in store and "DYIMBridge.message(" in store,
+        "applyWire* 必须走桥做映射，不能在 store 里另写一套字段映射")
+
 print(f"IM 架构判据：{len(files)} 个文件，{len(problems)} 个问题")
 for problem in problems:
     print("  ✗ " + problem)

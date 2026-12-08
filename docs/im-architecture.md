@@ -57,10 +57,38 @@
 
 当前读数：`IM 架构判据：4 个文件，0 个问题`。
 
+## T6 已落地的部分：协议层 → 界面层（`neox/IM/DYIMBridge.swift`）
+
+```
+DYIMConversation ──extension──▶ DYIMWireConversation ──┐
+DYIMMessage     ──extension──▶ DYIMWireMessage      ──┴─▶ DYIMBridge.chat/message ──▶ DYIMStore.applyWire*
+```
+
+- 桥只 `import Foundation`：映射逻辑（未读数、媒体种类、时间单位、可见性）能被**真跑一遍**
+  —— `scripts/test_im_bridge.py` 用桩类型顶替协议层，编译并执行 12 条断言，全过。
+- 进 store 只有两个入口：`applyWire(_:me:)`（整份首页快照 → `replaceAll`）与
+  `applyWireMessages(_:conversationID:me:)`（单个会话的最近 N 条 → 事务）。
+- 为什么用 `replaceAll` 而不是逐条 `perform`：协议层给的是权威快照，逐条合并会留下服务端已删的旧条目。
+
+映射规则（都有断言守着）：
+
+| 协议字段 | 界面层 |
+| --- | --- |
+| `badge - readBadge` | `unreadCount`（不猜，原样推） |
+| `type` 1/2 | `kind` .direct / .group |
+| `setting_info` mute/pin | `isMuted` / `isPinned` |
+| `content.aweType / aweme_type` | `kind` .video / .image |
+| `content.video.url` | 附件 `remoteURL` + `source == .video`（走 DYVideoCache） |
+| `createdMS` | `sentAt`（毫秒 → 秒，断言容差 0.001） |
+| `type ≥ 50000` | 丢弃（服务端特殊消息，官方 UI 也不显示） |
+| `isSystem` | `author == .system`，不当成我发的 |
+
 ## 还没做的（诚实）
 
-- **只有骨架，没有界面**：列表与聊天页仍是旧的 `DYMessagesScreen`；
-  新 IM 层的界面（气泡/输入栏/日期分隔）是路线图 T2。
+- **只有骨架 + 桥，没有界面**：列表与聊天页仍是旧的 `DYMessagesScreen`；
+  新 IM 层的界面（气泡/输入栏/日期分隔）是路线图 T2。桥通了但**没有视图消费它**。
 - **没有持久化**：`DYIMStore` 目前是内存态，重启即失（T6 一并解决）。
+- **没有真机验证**：桥是 L1（swiftc 编译 + 运行）级别，仍未上真机看效果。
+- **没接真实网络数据**：桩类型代替协议层跑通映射，但没在真机上用真账号拉过一次（需要登录态）。
 - **没有真 agent 接入**：`DYIMPeerKind.agent` 与 `DYIMChatMessage.toolSteps` 只是预留位（阶段三 F6）。
 - **没跑过真机**：整层只有静态判据 + `swiftc -parse`，L3 仍是零证据。

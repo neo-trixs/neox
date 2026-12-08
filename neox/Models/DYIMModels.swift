@@ -63,12 +63,10 @@ struct DYIMChatAttachment: Codable, Equatable {
     var localPath: String?
     var duration: TimeInterval?
     var byteCount: Int64?
-    /// 图片/视频首帧的占位尺寸，避免加载时列表跳动
-    var pixelSize: CGSize?
-
-    private enum CodingKeys: String, CodingKey {
-        case source, remoteURL, localPath, duration, byteCount
-    }
+    /// 图片/视频首帧的占位尺寸，避免加载时列表跳动。
+    /// 用两个 Int 而不是 CGSize：模型层只 import Foundation，不为了一个尺寸把 CoreGraphics 拖进来。
+    var pixelWidth: Int?
+    var pixelHeight: Int?
 }
 
 struct DYIMChatMessage: Identifiable, Codable, Equatable {
