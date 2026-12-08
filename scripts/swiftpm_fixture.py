@@ -48,8 +48,19 @@ def ensure_built(force: bool = False) -> Path:
 
 
 def build_flags() -> list[str]:
-    """给 swiftc 的连接参数：能找到 NeoxCore 的 .swiftmodule 与静态库。"""
-    directory = ensure_built()
+    """给 swiftc 的连接参数：能找到 NeoxCore 的 .swiftmodule 与静态库。
+
+    注意：这里**不**触发构建。多判据并行时各自 `swift build` 会抢包锁，
+    在 CI 上直接把判据拖到超时（红的原因变成了"抢锁"，不是代码）。
+    构建由 run_gates.py 在并行之前串行做一次。
+    """
+    directory = build_dir()
+    if not is_built():
+        raise RuntimeError(
+            "NeoxCore 还没构建，夹具无法链接。先跑：\n"
+            "    python3 scripts/build_fixture_modules.py\n"
+            "（run_gates.py 会自动做这一步，手工单跑判据时需要自己先跑）"
+        )
     return ["-I", str(directory), "-L", str(directory), f"-l{PRODUCT}"]
 
 

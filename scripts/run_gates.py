@@ -94,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         print("没有匹配的判据")
         return 2
 
+    # 夹具要链接 NeoxCore：并行之前串行构建一次，别让各判据去抢 SwiftPM 包锁
+    fixture = SCRIPTS / "build_fixture_modules.py"
+    if fixture.exists():
+        subprocess.run([sys.executable, str(fixture)], capture_output=True, text=True, timeout=600)
+
     started = time.time()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results = list(pool.map(run_one, gates))
