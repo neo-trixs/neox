@@ -175,7 +175,8 @@ extension DYIMStore {
         let messages = wireMessages.compactMap {
             DYIMBridge.message(from: $0, me: me, conversationID: conversationID)
         }.sorted { $0.sentAt < $1.sentAt }
-        perform { conversations, allMessages in
+        // 返回事务本身：这个方法的契约就是「告诉你改了什么」
+        return perform { conversations, allMessages in
             allMessages[conversationID] = messages
             var txn = DYIMTransaction()
             txn.insertedMessages = messages.map(\.id)
