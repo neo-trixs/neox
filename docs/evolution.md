@@ -129,3 +129,14 @@ CI 里 L0/L1/L2 全跑；L3 在开发者本机跑（GitHub runner 上没有真�
 的符号却又不读 `Packages/`，都会被点名。预算 `config/gates-scope-budget.json` 只准减。
 
 当前读数：`判据盲区 0 个（预算 0）`。
+
+## 环境坑：本机到 GitHub 的 HTTP/2 会静默失败
+
+`git push` 返回 0、无输出，远端却没动（`ls-remote` 仍是旧 sha）。原因在 HTTP/2 层。
+遇到「push 说成功但远端不变」时，先加：
+
+```
+git -c http.version=HTTP/1.1 push origin main
+```
+
+这条已经在本机反复救过场；不要靠重试碰运气，直接降到 HTTP/1.1。
