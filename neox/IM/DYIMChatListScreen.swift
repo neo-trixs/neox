@@ -144,7 +144,7 @@ struct DYIMChatListScreen: View {
 
     @ViewBuilder
     private var emptyState: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 14) {
             Image(systemName: "bubble.left.and.bubble.right")
                 .font(.system(size: 34, weight: .light))
                 .foregroundStyle(presentation.color(.subtitle))
@@ -152,10 +152,63 @@ struct DYIMChatListScreen: View {
                 .font(.system(size: 15))
                 .foregroundStyle(presentation.color(.subtitle))
                 .multilineTextAlignment(.center)
+
+            // 「装完该干什么」：空状态不是一堵墙，是三步引导（做完一条打一个勾）
+            VStack(alignment: .leading, spacing: 10) {
+                step(done: DYIMLLMStore.isReady,
+                     title: "配置模型（自带钥匙）",
+                     detail: DYIMLLMStore.isReady ? DYIMLLMStore.load().hostLabel : "支持任何 OpenAI 兼容接口") {
+                    showModelSettings = true
+                }
+                step(done: !DYIMNetworkStore.roomSecret.isEmpty,
+                     title: "设一个房间口令",
+                     detail: "两台设备口令一致就能直连，不经服务器") {
+                    showModelSettings = true
+                }
+                step(done: !store.conversationSnapshot().isEmpty,
+                     title: "开一个会话",
+                     detail: "AI 助手或局域网里的人") {
+                    openChat = DYIMAgent.shared.createChat()
+                }
+            }
+            .padding(16)
+            .background(presentation.color(.listRow), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 24)
+            .accessibilityIdentifier("im.onboarding")
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 120)
+        .padding(.top, 80)
         .accessibilityIdentifier("im.empty")
+    }
+
+    /// 一步引导：做完了打勾（勾是状态，不是装饰）
+    private func step(done: Bool, title: String, detail: String,
+                      action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 17))
+                    .foregroundStyle(done ? presentation.color(.accent) : presentation.color(.subtitle))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(presentation.color(.title))
+                    Text(detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(presentation.color(.subtitle))
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 4)
+                if !done {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(presentation.color(.subtitle))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("im.step.\(title.prefix(2))")
     }
 
     /// 只显示「真的失败了」，而不是拿零条会话冒充空列表

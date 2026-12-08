@@ -79,6 +79,14 @@ for name, text in (("DYIMChatScreen.swift", chat),
         require(re.search(pattern, code) is None,
                 f"{name} 里有{label} —— 深色模式会瞎（应走 presentation 的 tone）")
 
+# ---- 6. 装完不懵：空状态给下一步，AI 会话缺模型给按钮
+require('accessibilityIdentifier("im.onboarding")' in chat_list,
+        "空状态没有引导（用户装完不知道下一步做什么）")
+require("im.step." in chat_list, "引导三步没有可测标识")
+require("DYIMLLMStore.isReady" in chat_list, "引导里的勾不是按真实状态判断的")
+require('accessibilityIdentifier("im.chat.needsmodel")' in chat, "AI 会话缺模型时没有提示卡")
+require('accessibilityIdentifier("im.chat.configure")' in chat, "缺模型提示里没有「配置模型」按钮")
+
 if problems:
     print(f"会话体验判据：{len(problems)} 个问题")
     for problem in problems:

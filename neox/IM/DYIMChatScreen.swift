@@ -17,6 +17,7 @@ struct DYIMChatScreen: View {
     @State private var draft = ""
     @State private var loadFailed = false
     @State private var showSettings = false
+    @State private var showModelConfig = false
     @FocusState private var composerFocused: Bool
 
     private var store: DYIMStore { .shared }
@@ -54,9 +55,23 @@ struct DYIMChatScreen: View {
                 .overlay(alignment: .bottomLeading) { typingIndicator }
                 .overlay {
                     if messages.isEmpty && !feed.status.isLoading {
-                        Text(loadFailed ? presentation.strings.failed : presentation.strings.emptyThread)
-                            .font(.system(size: 15))
-                            .foregroundStyle(presentation.color(.subtitle))
+                        if chat.kind == .agent, !DYIMLLMStore.isReady {
+                            VStack(spacing: 10) {
+                                Text("这个会话背后是大模型，但还没配置接口")
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(presentation.color(.subtitle))
+                                    .multilineTextAlignment(.center)
+                                Button("配置模型") { showModelConfig = true }
+                                    .buttonStyle(.borderedProminent)
+                                    .accessibilityIdentifier("im.chat.configure")
+                            }
+                            .padding(.horizontal, 32)
+                            .accessibilityIdentifier("im.chat.needsmodel")
+                        } else {
+                            Text(loadFailed ? presentation.strings.failed : presentation.strings.emptyThread)
+                                .font(.system(size: 15))
+                                .foregroundStyle(presentation.color(.subtitle))
+                        }
                     }
                 }
             }
@@ -76,6 +91,16 @@ struct DYIMChatScreen: View {
         }
         .sheet(isPresented: $showSettings) {
             DYIMChatSettingsScreen(chatID: chat.id, title: chat.title)
+        }
+        .sheet(isPresented: $showModelConfig) {
+            NavigationStack {
+                DYIMConnectSettingsScreen()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("完成") { showModelConfig = false }
+                        }
+                    }
+            }
         }
         .task {
             let ok = await feed.loadMessages(chatID: chat.id)
