@@ -45,6 +45,26 @@ def require_symbol(pattern: str) -> tuple[Path, str]:
     return path, path.read_text(encoding="utf-8", errors="ignore")
 
 
+def balanced_block(text: str, start_marker: str) -> str:
+    """从 start_marker 开始，按花括号配平取出整个声明（含结尾的 `}`）。
+
+    比按字符串切片稳：实现里插了 #if DEBUG、加了嵌套结构都不会切歪。
+    """
+    start = text.index(start_marker)
+    depth = 0
+    opened = False
+    for index in range(start, len(text)):
+        char = text[index]
+        if char == "{":
+            depth += 1
+            opened = True
+        elif char == "}":
+            depth -= 1
+            if opened and depth == 0:
+                return text[start:index + 1]
+    raise AssertionError(f"{start_marker} 的花括号没有配平")
+
+
 def file_with_marker(marker: str) -> tuple[Path, str]:
     """按 MARK 注释找文件：源码里的分区标记搬到哪个文件，判据就跟到哪个文件。"""
     return require_symbol(re.escape(marker))

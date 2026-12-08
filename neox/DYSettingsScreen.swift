@@ -14,7 +14,6 @@ struct DYSettingsScreen: View {
     @Environment(\.colorScheme) private var scheme
     @AppStorage(DDAppearance.key) private var appearance = DDAppearance.dark.rawValue
     @AppStorage(DDChromeMode.key) private var chromeMode = DDChromeMode.classic.rawValue
-    @AppStorage(DYVideoAmbient.key) private var ambientLevel = DYVideoAmbient.defaultLevel
     @AppStorage(DYAutoPiP.storageKey) private var autoPiP = false
     @AppStorage(DYPrecache.key) private var precacheNext = true
     @AppStorage(DYLaunchMute.key) private var launchMuted = false
@@ -33,10 +32,6 @@ struct DYSettingsScreen: View {
     @StateObject private var feedback = FCFeedbackStore.shared
 
     private var accent: Color { theme.accent.color(for: scheme) }
-    private var ambientOn: Binding<Bool> {
-        Binding(get: { ambientLevel > 0 }, set: { ambientLevel = $0 ? DYVideoAmbient.onLevel : 0 })
-    }
-
     var body: some View {
         NavigationStack {
             List {

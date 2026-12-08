@@ -15,6 +15,7 @@ import gate_support  # 结构体搬家：按符号找
 ROOT = Path(__file__).resolve().parents[1]
 LIVE = (ROOT / "neox/DYLiveFeed.swift").read_text()
 EXTRAS = (ROOT / "neox/DouyinExtrasBridge.swift").read_text()
+FOLLOW = (ROOT / "neox/DYFollowFeed.swift").read_text()   # DYFollowFeed 已独立成文件
 START = "// MARK: - follow-live-sheet-layout\n"
 END = "// MARK: - follow-live-sheet-layout-end\n"
 
@@ -55,9 +56,11 @@ if failures.isEmpty {
 
 class FollowLivePickerTests(unittest.TestCase):
     def test_sheet_layout(self):
-        start = LIVE.index(START)
-        end = LIVE.index(END, start)
-        swift = "import Foundation\n" + LIVE[start:end] + "\n" + HARNESS
+        # 布局标记块搬进 DYFollowLive.swift：按标记找，别按旧文件
+        layout_file, layout_text = gate_support.file_with_marker(START)
+        start = layout_text.index(START)
+        end = layout_text.index(END, start)
+        swift = "import Foundation\n" + layout_text[start:end] + "\n" + HARNESS
         with tempfile.TemporaryDirectory(prefix="doudou-follow-sheet-") as tmp:
             path = Path(tmp) / "main.swift"
             path.write_text(swift)
@@ -71,13 +74,14 @@ class FollowLivePickerTests(unittest.TestCase):
         _room_file, room_text = gate_support.require_symbol(r"struct DYLiveRoomPage\b")
         _sheet_file, sheet_text = gate_support.require_symbol(r"struct DYFollowLiveSheet\b")
         feed = LIVE.split("struct DYLiveFeed", 1)[1] if "struct DYLiveFeed" in LIVE else LIVE
-        sheet = sheet_text.split("#if DEBUG", 1)[0]
+        sheet = gate_support.balanced_block(sheet_text, "struct DYFollowLiveSheet")
         self.assertNotIn("DYFollowLiveStrip", LIVE)
         self.assertNotIn("DYFollowLiveStrip", EXTRAS)
         self.assertIn('位正在直播', feed)
         self.assertIn("followStripExpanded", feed)
         self.assertNotIn('Label("我的关注"', feed)
         self.assertNotIn('Label("关注直播"', feed)
+        # 标题在 DYFollowLive.swift 里（sheet 已独立成文件）
         self.assertIn('.navigationTitle("我的关注")', sheet)
         self.assertNotIn('.navigationTitle("关注直播")', sheet)
         self.assertNotIn("ScrollView(.horizontal)", sheet)
@@ -92,11 +96,11 @@ class FollowLivePickerTests(unittest.TestCase):
         self.assertIn("model.pick(room, bridge: bridge, open: onPick)", sheet)
         self.assertIn("placeholder:", sheet)
         self.assertIn(".presentationDetents([.height(sheetDetent)])", sheet)
-        self.assertIn("struct DYFollowFeed", EXTRAS)
+        self.assertIn("struct DYFollowFeed", FOLLOW)
 
     def test_follow_feed_has_no_live_row(self):
         """"""
-        follow = EXTRAS.split("struct DYFollowFeed", 1)[1]
+        follow = FOLLOW.split("struct DYFollowFeed", 1)[1]
         follow = follow.split("\nstruct ", 1)[0]
         for banned in ("liveRow", "loadLiveNow", "followLiveResult", "DYFollowLiveStrip", 'Text("直播中")', "onLive"):
             self.assertNotIn(banned, follow, f"关注页不应出现 {banned}")
