@@ -37,3 +37,9 @@ Packages/NeoxCore/.swiftpm/
 
 # 判据编译缓存的历史残留（现在已挪到系统临时区，这条只防老机器上的遗留被提交）
 .danmaku-regression-*/
+
+# 脚本依赖（package.json + package-lock.json 才是真源；vendored 的 425 个文件不该进仓库）
+node_modules/
+
+# 构建产物目录（build_unsigned_ipa.sh 开头就 rm -rf build dist）
+dist/

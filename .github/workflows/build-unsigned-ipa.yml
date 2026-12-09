@@ -198,6 +198,16 @@ jobs:
       - name: 功能中心（开关表每个键必须真接线）
         run: python3 scripts/test_feature_catalog.py
 
+      - name: 取包脚本（Range 续传 / 忽略 Range / 断连重试 —— 别产出装着才知道坏的包）
+        # 本地起 HTTP 服务跑，不联网、不碰 GitHub，4 秒。取包是交付前的最后一环，
+        # 它静默产坏包的话，前面所有判据都白绿。
+        run: python3 scripts/test_fetch_ipa.py
+
+      - name: 仓库卫生（生成物不许被跟踪：编译缓存 / dist / node_modules / dSYM）
+        # 两次真实事故：404 个 swiftc 缓存被提交（xcodebuild 报 used twice 整条红）、
+        # 旧 dist/media_feed.json 与真源同名不同内容。都是"重新生成就有"的东西。
+        run: python3 scripts/test_repo_hygiene.py
+
       - name: 判据空洞探针（绿的判据可能什么都没在验）
         run: python3 scripts/gate_vacuity_probe.py
 

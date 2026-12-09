@@ -1,0 +1,11 @@
+{
+  "name": "neox-scripts",
+  "private": true,
+  "description": "脚本用的 Node 依赖（只有 extract_guoapp_sources.mjs 需要）。App 本身是 Swift，不碰 node。",
+  "scripts": {
+    "extract-sources": "node scripts/extract_guoapp_sources.mjs"
+  },
+  "dependencies": {
+    "node-html-parser": "^9.0.17"
+  }
+}

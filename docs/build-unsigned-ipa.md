@@ -115,3 +115,22 @@ gh release download build-177 --repo neo-trixs/neox --pattern "*.ipa" -D ~/Downl
 弱网断了能续传；artifact 的下载地址是 302，重定向那一跳不支持 Range，只能整包重来。
 
 实测（24,446,358 字节，本机 ~35KB/s）：Release 分块续传约 12 分钟拿完，一次成功。
+
+## 一条命令（不用再手敲分块循环）
+
+```
+python3 scripts/fetch_ipa.py                 # 最新 Release → ~/Downloads，验过才落地
+python3 scripts/fetch_ipa.py --tag build-193  # 指定构建
+python3 scripts/fetch_ipa.py --check-only x.ipa  # 只验本地包
+```
+
+它把这条链路上我重复犯过的三个错都堵死了：
+
+| 曾经的做法 | 结果 | 现在的规矩 |
+| --- | --- | --- |
+| `curl -C -` 直连 | 服务端忽略 Range 时也 append ⇒ 26MB 变 28MB | 只认 `206` + `Content-Range` 对得上，回 200 就从 0 重写 |
+| 手敲分块脚本、两次一起跑 | 两个进程往同一文件 append ⇒ 同样超大 | 单进程单写者 `.part`，按盘上真实长度续传 |
+| 「日志写了完成」就当完成 | `unzip -t` 才报错，人已经在等装 | 出口只有一条：`unzip -t` + `check_ipa.py` 都过才 rename |
+
+落地路径与退出码是确定的：验不过时**不会**留下正式文件（只有 `.part`），
+下一次跑自动续上。这四种形态由 `scripts/test_fetch_ipa.py`（CI 静态门）守着。
