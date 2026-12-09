@@ -98,8 +98,6 @@ jobs:
       - name: 编译（真机架构，关闭签名）
         timeout-minutes: 35
         env:
-      # 判据并发：本地实测 2 → 4 后 160s 降到 ~110s；判据都是只读静态检查，可并行
-      GATE_JOBS: "4"
           CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
         run: |
           set -o pipefail
