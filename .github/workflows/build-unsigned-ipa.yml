@@ -161,6 +161,21 @@ jobs:
           gh release upload "$TAG" dist/*.ipa dist/*.sha256 dist/*.build-info.json \
             --repo "${{ github.repository }}" --clobber
 
+      - name: 失败时自动分诊（把结论写进 job summary）
+        # 失败时人不用去翻原始日志：分诊给出「这是哪类红 + 本地哪个判据能提前抓到」。
+        # 只在失败时跑，不影响成功路径的时间。
+        if: failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "## CI 分诊"
+            echo '```'
+            python3 scripts/ci_triage.py --run "${{ github.run_id }}" 2>&1 | head -40
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: 失败时上传编译日志
         if: failure()
         uses: actions/upload-artifact@v4
