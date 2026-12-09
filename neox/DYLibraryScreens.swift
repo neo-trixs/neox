@@ -179,7 +179,7 @@ struct DYCollectsFoldersScreen: View {
         HStack(spacing: 12) {
             CachedAsyncImage(url: f.cover.flatMap(URL.init(string:))) { $0.resizable().scaledToFill() }
                 placeholder: { Color.primary.opacity(0.08).overlay(Image(systemName: "folder").foregroundStyle(.secondary)) }
-                .frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 8))
+                .frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: DYDesign.Radius.small, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(f.name).font(.subheadline.weight(.semibold)).lineLimit(1)
@@ -384,7 +384,7 @@ struct DYCollectedMixesScreen: View {
                             }
                             CachedAsyncImage(url: m.cover.flatMap(URL.init(string:))) { $0.resizable().scaledToFill() }
                                 placeholder: { Color.primary.opacity(0.08) }
-                                .frame(width: 56, height: 74).clipShape(RoundedRectangle(cornerRadius: 6))
+                                .frame(width: 56, height: 74).clipShape(RoundedRectangle(cornerRadius: DYDesign.Radius.small, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(m.name).font(.subheadline.weight(.semibold)).lineLimit(2)
                                 Text([m.author, m.episodes > 0 ? "更新至第 \(m.episodes) 集" : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
@@ -470,7 +470,7 @@ struct DYCollectedMusicScreen: View {
                     HStack(spacing: 12) {
                         CachedAsyncImage(url: m.cover.flatMap(URL.init(string:))) { $0.resizable().scaledToFill() }
                             placeholder: { Color.primary.opacity(0.08).overlay(Image(systemName: "music.note").foregroundStyle(.secondary)) }
-                            .frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: 6))
+                            .frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: DYDesign.Radius.small, style: .continuous))
                         VStack(alignment: .leading, spacing: 3) {
                             Text(m.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                             Text([m.author, m.duration > 0 ? String(format: "%d:%02d", m.duration / 60, m.duration % 60) : nil]
@@ -648,7 +648,7 @@ struct DYCollectPromptHost: ViewModifier {
                     }
                     .padding(.horizontal, 16).frame(height: 48)
                     .frame(maxWidth: 520)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous))
                     .padding(.horizontal, 20).padding(.bottom, 90)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .accessibilityIdentifier("douyin.collect.prompt")
