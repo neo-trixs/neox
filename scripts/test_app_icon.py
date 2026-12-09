@@ -47,11 +47,14 @@ def main() -> int:
     return 0
 
 
-# ---- 图标「铺满」口径（用户原话：橙色底要完整覆盖，不留白色空白的边）。
-# 直接在四条边和四角上量像素：边上必须是暖色（橙），不能出现浅色/白色底。
+# ---- 图标「铺满」口径（用户原话：不要让边上是白色空白）。
+# 在四条边和四角上量像素，两条硬要求：
+#   · 边上不能是浅色/白（那是"没铺满"的视觉来源）；
+#   · 边上必须是画面自己的颜色（高饱和），不能是一圈中性灰板。
+# 不绑定具体色相：母版换成桌面版那张（橙→粉的渐变）后，暖色窗口会把粉色也算成"没铺满"。
 # 用 sips 转 BMP 再自己解 —— 判据不装第三方包（CI 的 python 里没有 Pillow）。
-MIN_WARM_EDGE = 0.95      # 边上暖色像素占比下限
-MAX_LIGHT_EDGE = 0.02     # 边上浅色（白/灰）像素占比上限
+MIN_SATURATED_EDGE = 0.95   # 边上高饱和像素占比下限（= 边上是画面自己的颜色）
+MAX_LIGHT_EDGE = 0.02       # 边上浅色（白/灰）像素占比上限（= 不许留白边）
 
 
 def read_bmp_pixels(path: Path) -> tuple[int, int, list[tuple[int, int, int]]]:
@@ -105,20 +108,19 @@ def check_edge_cover(path: Path) -> list[str]:
         edge.append(at(0, y))
         edge.append(at(width - 1, y))
 
-    warm = light = 0
+    saturated = light = 0
     for r, g, b in edge:
-        hue, saturation, value = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-        degree = hue * 360
+        _, saturation, value = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        if saturation >= 0.25:
+            saturated += 1
         if saturation < 0.12 and value > 0.85:
             light += 1
-        if 5 <= degree <= 60 and saturation >= 0.30 and value >= 0.30:
-            warm += 1
 
     total = len(edge)
     problems = []
-    if warm / total < MIN_WARM_EDGE:
-        problems.append(f"图标边上只有 {warm / total:.1%} 是暖色（要求 ≥ {MIN_WARM_EDGE:.0%}）："
-                        "橙色底没有铺满")
+    if saturated / total < MIN_SATURATED_EDGE:
+        problems.append(f"图标边上只有 {saturated / total:.1%} 是画面自己的颜色（要求 ≥ {MIN_SATURATED_EDGE:.0%}）："
+                        "底没有铺满")
     if light / total > MAX_LIGHT_EDGE:
         problems.append(f"图标边上有 {light / total:.1%} 是浅色/白色（上限 {MAX_LIGHT_EDGE:.0%}）："
                         "还留着空白的边 —— 用户要的是橙色完整覆盖")

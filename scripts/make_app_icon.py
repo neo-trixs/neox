@@ -3,6 +3,7 @@
 
 两种模式：
   · cover（默认，用户最新口径）—— 用源图自己的橙色底**铺满整个图标**，不留浅色/白色空边。
+    现在的母版是桌面版的 icon-master-1024.png（已经铺满），所以 cover 实际就是"铺平 alpha + 直存"。
     做法：量出符号（= 与边框底色不同的那块）的包围盒，按包围盒算一个放大倍数、居中放大，
     让这块橙色覆盖到四条边；符号保持原样、原始配色。
   · tricolor —— 保留符号形状，符号上橙/绿/红三色、深色玻璃底（上一版的设计）。
@@ -211,7 +212,9 @@ def build(source_path: Path) -> Image.Image:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="生成 neox 的 App 图标（三色符号 + 玻璃底）")
-    parser.add_argument("--source", default=str(Path.home() / "Downloads/neox.png"))
+    parser.add_argument("--source",
+                        default=str(Path.home() / "Downloads/Neo/app/macos/desktop/neox/icons/icon-master-1024.png"),
+                        help="默认用桌面版的图标母版（icon-master-1024.png），保证两端同一张语言")
     parser.add_argument("--out", default=str(ICONSET / "icon-1024.png"))
     parser.add_argument("--preview", type=int, default=0, help="顺带输出该边长的预览图")
     parser.add_argument("--mode", choices=("cover", "tricolor"), default="cover",
