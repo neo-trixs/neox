@@ -92,6 +92,11 @@ struct DYIMChatListScreen: View {
         .navigationTitle(presentation.strings.chatsTitle)
         .navigationBarTitleDisplayMode(.large)
         .refreshable { await feed.refresh() }
+        // 登录成功 → 立刻重拉会话（不等用户重进页面）。
+        // 退登 → 也走这条：清掉旧账号的会话，别让下一个登录的人看到别人的私信。
+        .onReceive(NotificationCenter.default.publisher(for: .dyAccountChanged)) { _ in
+            Task { await feed.refresh() }
+        }
         .task {
             // 没登录就别打网络：直接把话说清楚
             guard feed.isSignedIn else { return }
@@ -247,66 +252,79 @@ struct DYIMChatRow: View {
     @Environment(\.dyIMPresentation) private var presentation
     let chat: DYIMChat
 
+    /// WeChat 口径（DYTelegram.ListWeChat）：头像 48 + 未读红点在**头像右上角**，
+    /// 标题 16 常规、摘要 14 次要、时间 12。原来那套是 Telegram 的（54/17 semibold/红色胶囊在右下），
+    /// 用户要的是"会话界面和微信一致"，所以这里按微信排。
+    private var m: DYTelegram.ListWeChat.Type { DYTelegram.ListWeChat.self }
+
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: m.avatarTitleSpacing) {
             avatar
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                .overlay(alignment: .topTrailing) { unreadBadge.offset(x: 8, y: -6) }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
                     Text(chat.title)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(m.titleFont)
                         .foregroundStyle(presentation.color(.title))
                         .lineLimit(1)
                     if chat.isMuted {
                         Image(systemName: "bell.slash.fill")
-                            .font(.system(size: 11))
+                            .font(.system(size: 10))
                             .foregroundStyle(presentation.color(.subtitle))
                     }
-                    Spacer(minLength: 4)
+                    Spacer(minLength: 8)
                     Text(presentation.timeLabel(chat.lastAt))
-                        .font(.system(size: 13))
+                        .font(m.timeFont)
                         .foregroundStyle(presentation.color(.subtitle))
+                        .monospacedDigit()
                 }
-                HStack(spacing: 6) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(chat.preview)
-                            .font(.system(size: 15))
-                            .foregroundStyle(presentation.color(.subtitle))
-                            .lineLimit(1)
-                        // 对方是谁、从哪台设备来：平台 + 地址（有才显示）
-                        if let platform = chat.peerPlatform, !platform.isEmpty {
-                            Text([platform, chat.peerHost].compactMap { $0 }
-                                .filter { !$0.isEmpty }.joined(separator: " · "))
-                                .font(.system(size: 11))
-                                .foregroundStyle(presentation.color(.subtitle).opacity(0.85))
-                                .lineLimit(1)
-                                .accessibilityIdentifier("im.peer.\(chat.id)")
-                        }
-                    }
-                    Spacer(minLength: 4)
-                    if chat.unreadCount > 0 {
-                        Text("\(chat.unreadCount)")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(presentation.color(.unreadBadgeText))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(presentation.color(.unreadBadge), in: Capsule())
-                            .accessibilityIdentifier("im.unread")
-                    }
+                Text(chat.preview)
+                    .font(m.previewFont)
+                    .foregroundStyle(presentation.color(.subtitle))
+                    .lineLimit(1)
+                // 对方是谁、从哪台设备来：平台 + 地址（有才显示；微信没有这行，属于我们多给的在场感）
+                if let platform = chat.peerPlatform, !platform.isEmpty {
+                    Text([platform, chat.peerHost].compactMap { $0 }
+                        .filter { !$0.isEmpty }.joined(separator: " · "))
+                        .font(.system(size: 11))
+                        .foregroundStyle(presentation.color(.subtitle).opacity(0.8))
+                        .lineLimit(1)
+                        .accessibilityIdentifier("im.peer.\(chat.id)")
                 }
             }
         }
-        .padding(.horizontal, presentation.metrics.rowHorizontalPadding)
-        .padding(.vertical, presentation.metrics.rowVerticalPadding)
+        .padding(.horizontal, m.rowHorizontalPadding)
+        .padding(.vertical, m.rowVerticalPadding)
+        .frame(minHeight: m.rowMinHeight, alignment: .top)
         .contentShape(Rectangle())
     }
 
+    /// 微信的未读角标：红底白字、最小 18pt 的圆角方块，压在头像右上角；>99 收成 99+
+    @ViewBuilder
+    private var unreadBadge: some View {
+        if chat.unreadCount > 0 {
+            Text(chat.unreadCount > 99 ? "99+" : "\(chat.unreadCount)")
+                .font(DYTelegram.ListWeChat.badgeFont)
+                .foregroundStyle(presentation.color(.unreadBadgeText))
+                .padding(.horizontal, 5)
+                .frame(minWidth: DYTelegram.ListWeChat.badgeMinWidth,
+                       minHeight: DYTelegram.ListWeChat.badgeMinWidth)
+                .background(presentation.color(.unreadBadge),
+                            in: RoundedRectangle(cornerRadius: DYTelegram.ListWeChat.badgeCorner,
+                                                 style: .continuous))
+                .accessibilityIdentifier("im.unread")
+        }
+    }
+
+    /// 微信头像：48×48 的**圆角方**（不是圆），没头像时用名字首字
     private var avatar: some View {
         ZStack {
-            Circle().fill(presentation.color(.accent).opacity(0.85))
+            RoundedRectangle(cornerRadius: DYTelegram.ListWeChat.avatarRadius, style: .continuous)
+                .fill(presentation.color(.accent).opacity(0.85))
             Text(String(chat.title.prefix(1)))
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(presentation.color(.unreadBadgeText))
         }
-        .frame(width: presentation.metrics.avatarSize, height: presentation.metrics.avatarSize)
+        .frame(width: DYTelegram.ListWeChat.avatarSize, height: DYTelegram.ListWeChat.avatarSize)
     }
 }

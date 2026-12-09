@@ -318,6 +318,9 @@ final class DYAccountStore: ObservableObject {
 extension Notification.Name {
     /// 信息页右侧栏「账号」→ 让嵌在里面的「我的」弹账号页
     static let dyOpenAccounts = Notification.Name("douduo.openAccounts")
+    /// 登录态变了（登录成功 / 掉登录 / 切账号）。
+    /// 会话列表靠它**自动重拉**：以前要退出重进才看到私信（用户口径：自动加载登录账号的私信）。
+    static let dyAccountChanged = Notification.Name("douduo.accountChanged")
 }
 
 /// 「我的」→ 账号：列出存着的账号，切换 / 添加 / 退出 / 移除

@@ -449,6 +449,7 @@ struct DYMineScreen: View {
         .sheet(isPresented: $showLogin, onDismiss: {
             // 网页登录组件把登录态写进共享 cookie：签名页重载后再读一次资料
             bridge.reload()
+            NotificationCenter.default.post(name: .dyAccountChanged, object: nil)   // 会话列表当场重拉
             Task { try? await Task.sleep(for: .seconds(2)); await loadSelf() }
             onLogin()
         }) {

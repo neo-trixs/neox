@@ -68,6 +68,28 @@ enum DYTelegram {
         static let rowMinHeight: CGFloat = 70
     }
 
+    // MARK: - 会话列表（WeChat 口径）
+    /// 微信的会话列表和自己的气泡配色是两件事：
+    /// 头像 48 + 圆角 5、标题 16 常规、摘要 14 次要、时间 12、未读红点压在头像右上角。
+    /// 单独一组是因为 Telegram 那套（头像 54 / 标题 17 semibold）还会被别的页面用，
+    /// 改它会把别的页面一起带偏 —— 而用户要的是「会话界面和 WeChat 一致」。
+    enum ListWeChat {
+        static let avatarSize: CGFloat = 48
+        static let avatarRadius: CGFloat = 5
+        static let rowHorizontalPadding: CGFloat = 16
+        static let rowVerticalPadding: CGFloat = 10
+        static let avatarTitleSpacing: CGFloat = 12
+        static let rowMinHeight: CGFloat = 68
+        /// 分隔线左缩进对齐头像右侧（WeChat 的分隔线从标题文字处开始）
+        static let separatorInset: CGFloat = avatarSize + rowHorizontalPadding + avatarTitleSpacing
+        static let titleFont: Font = .system(size: 16, weight: .regular)
+        static let previewFont: Font = .system(size: 14)
+        static let timeFont: Font = .system(size: 12)
+        static let badgeMinWidth: CGFloat = 18
+        static let badgeFont: Font = .system(size: 12, weight: .semibold)
+        static let badgeCorner: CGFloat = 9
+    }
+
     // MARK: - 聊天气泡
     enum Bubble {
         static let cornerRadius: CGFloat = 18
