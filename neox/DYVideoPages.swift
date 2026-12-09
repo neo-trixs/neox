@@ -448,6 +448,10 @@ struct DYUpstreamVideoPage: View {
                 .accessibilityIdentifier(backIdentifier)
             }
             DYRailCapsule(slots: railSlots(fg), blocksTap: { boost.blocksTap }, boost: boost)
+                // 右栏作为一个"容器"暴露出去：UI 测试靠它知道"视频页起来了"，
+                // VoiceOver 也靠它一次读出这组动作，而不是把整页当一堆散元素。
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("douyin.video.actions")
                 .opacity(chromeHidden ? 0 : 1)
                 .allowsHitTesting(!chromeHidden)
                 .accessibilityHidden(chromeHidden)

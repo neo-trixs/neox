@@ -139,16 +139,21 @@ enum DYMediaStore {
     static let fileName = "media_feed.json"
 
     static func load() -> DYMediaFeed {
-        for url in [documentsURL(), bundledURL()] {
+        for (url, isOverride) in [(documentsURL(), true), (bundledURL(), false)] {
             guard let url else { continue }
             do {
                 let data = try Data(contentsOf: url)
                 var feed = try JSONDecoder().decode(DYMediaFeed.self, from: data)
-                // 先只要“验证过能用”的源：下架的条目留在文件里，不下发就不会被点到。
+                // 放行名单只约束**随包下发**的数据（那是我们替用户选的）。
+                // Documents 覆盖是显式注入的（QA 夹具 / 用户自己加的源），
+                // 它本来就该原样生效 —— 否则"我自己填的源"永远加载不出来。
                 let parked = feed.items.filter { !DYSourcePolicy.isLive($0.sourceID) }
-                feed.items = feed.items.filter { DYSourcePolicy.isLive($0.sourceID) }
+                if !isOverride {
+                    feed.items = feed.items.filter { DYSourcePolicy.isLive($0.sourceID) }
+                }
                 DYMangoLog.record("媒体源加载：\(url.lastPathComponent) 源 \(feed.sources.count) "
-                                  + "上架条目 \(feed.items.count) 已下架 \(parked.count)")
+                                  + "条目 \(feed.items.count) 已下架 \(parked.count)"
+                                  + (isOverride ? "（覆盖注入，按原样生效）" : ""))
                 return feed
             } catch {
                 DYMangoLog.record("媒体源解析失败 \(url.lastPathComponent): \(error.localizedDescription)")

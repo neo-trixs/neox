@@ -65,8 +65,8 @@ final class DYBlankScreenTests: XCTestCase {
         let appeared = waitUntil(timeout: 25) {
             app.otherElements["douyin.video.actions"].exists
                 || app.buttons["douyin.video.actions"].exists
-                || app.buttons["douyin.more"].exists
-                || app.buttons["douyin.save"].exists
+                || app.buttons["douyin.like"].exists
+                || app.buttons["douyin.comments"].exists
         }
         XCTAssertTrue(appeared, "视频页没有右侧功能栏（修饰器把内容吃掉了）\n" + app.debugDescription)
         attach(app, "video-page-action-rail")
