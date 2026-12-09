@@ -34,3 +34,6 @@ Local.xcconfig
 # SPM 本地构建产物（NeoxCore 包）
 Packages/NeoxCore/.build/
 Packages/NeoxCore/.swiftpm/
+
+# 判据编译缓存的历史残留（现在已挪到系统临时区，这条只防老机器上的遗留被提交）
+.danmaku-regression-*/

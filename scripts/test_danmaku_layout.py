@@ -16,6 +16,10 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+# 编译缓存放系统临时区，绝不落在仓库里：之前用 dir=ROOT，判据被中断（Ctrl-C / CI cancel）
+# 就在仓库根留下 89MB 的 .danmaku-regression-* 目录；那条目录一旦被提交，xcodebuild 会因
+# 同名文件 `filename used twice` 整条构建红。中断不可避免，所以让残留落在没人管的地方。
+SCRATCH_ROOT = Path(tempfile.gettempdir())
 # 调度策略（DYDanmakuPolicy + 调度算法）现在都在 DYDanmaku.swift 里，
 # 块边界改成「enum DYDanmakuPolicy → 弹幕层 MARK」（原来按桥文件的两个 MARK 切）
 # 调度策略在 DYDanmaku.swift，DYDanmaku 模型在 DYExtrasModels.swift —— 两处拼起来才是一个完整上下文
@@ -141,7 +145,7 @@ class DanmakuPolicyTests(unittest.TestCase):
             policy = self.source.split(START, 1)[1].split(END, 1)[0]
             policy = policy.split("/// 共用在推荐", 1)[0]
             self.assertIn("enum DYDanmakuPolicy", policy)
-            cls.temp = tempfile.TemporaryDirectory(prefix=".danmaku-regression-", dir=ROOT)
+            cls.temp = tempfile.TemporaryDirectory(prefix="neox-danmaku-", dir=SCRATCH_ROOT)
             tmp = Path(cls.temp.name)
             swift = tmp / "main.swift"
             swift.write_text("import Foundation\n" + model.group(0) + "\n" + policy + "\n" + HARNESS,
@@ -160,6 +164,12 @@ class DanmakuPolicyTests(unittest.TestCase):
 
     def test_policy_present(self):
         self.require_policy()
+
+    def test_scratch_dir_stays_outside_repo(self):
+        """回归：判据的编译目录必须在仓库之外，中断也不会脏了工作树。"""
+        self.assertNotEqual(SCRATCH_ROOT, ROOT)
+        self.assertNotIn(ROOT, SCRATCH_ROOT.parents)
+        self.assertFalse(SCRATCH_ROOT.is_relative_to(ROOT))
 
     def test_region_complete_rows_stay_in_top_third(self):
         for row in self.run_case("region"):
