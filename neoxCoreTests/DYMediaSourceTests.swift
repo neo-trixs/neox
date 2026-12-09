@@ -28,7 +28,16 @@ final class DYMediaSourceTests: XCTestCase {
         let feed = DYMediaStore.load()
         XCTAssertGreaterThan(feed.sources.count, 0, "包内媒体源为空")
         XCTAssertGreaterThan(feed.items.count, 0, "包内媒体条目为空")
-        XCTAssertFalse(feed.items(kind: .video, source: nil, query: "").isEmpty, "视频分类为空")
+        // 包内种子只装"能直接取到的公开数据"（书 / 电台 / 资讯）。
+        // 视频不来自种子文件：抖音视频是运行时时拉取的（原生源，登录态还要 cookie），
+        // 所以在种子里断言"必须有视频"等于要求把运行时数据写死进包里 —— 那条断言改成正向的：
+        //   · 种子里每条数据的源都必须是放行名单里的（否则就是"装进包里也点不开"）；
+        //   · 视频这一类的供给方（抖音）必须在放行名单里。
+        for item in feed.items {
+            XCTAssertTrue(DYSourcePolicy.isLive(item.sourceID), "包内种子含未放行的源：\(item.sourceID)")
+        }
+        XCTAssertTrue(DYSourcePolicy.isLive("douyin"), "视频源的供给方抖音没有放行")
+        XCTAssertFalse(feed.items(kind: .text, source: nil, query: "").isEmpty, "包内种子的文字条目为空")
     }
 
     /// 刷新读的是 Documents 覆盖：写一份进去，下次 load 必须拿到它，且筛选跟着变。

@@ -29,6 +29,20 @@ def load_prober():
     return module
 
 
+def check_seed_feed() -> list[str]:
+    """包内种子不许「只剩被下架的源」：全新安装没有缓存时，那就是一个空页面。
+
+    这条是单元测试 testBundledFeedLoads 红掉之后补的 —— 那次包内 57 条全是
+    ikanbot / sorani / archive，而三家都不在放行名单里，等于包内数据一条都用不了。
+    """
+    import subprocess
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_seed_feed.py"), "--check"],
+                          capture_output=True, text=True)
+    if proc.returncode == 0:
+        return []
+    return [line.strip("  ✗") for line in proc.stdout.splitlines() if line.strip().startswith("✗")]
+
+
 def main() -> int:
     prober = load_prober()
     try:
@@ -36,7 +50,16 @@ def main() -> int:
     except Exception as error:                       # noqa: BLE001 - 判据要把原因说出来
         print(f"源实测证据：判据自己跑挂了 → {type(error).__name__}: {error}")
         return 1
-    return code
+    if code != 0:
+        return code
+    problems = check_seed_feed()
+    for problem in problems:
+        print("  ✗ " + problem)
+    if problems:
+        print(f"包内种子：{len(problems)} 个问题")
+        return 1
+    print("包内种子与放行名单一致（全新安装不会是空页面）")
+    return 0
 
 
 if __name__ == "__main__":
