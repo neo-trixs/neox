@@ -121,8 +121,10 @@ enum DYSourcePolicy {
     /// 小写 sourceID。准入条件只有一个：**实测过能取到真数据**。
     ///  · douyin  —— App 自己的原生链路，不依赖 media_feed.json（真机日志验证）
     ///  · hackernews —— 官方 Firebase JSON 接口，scripts/probe_sources.py 实测取到条目
+    ///  · gutendex  —— 古登堡计划公开 JSON（公有领域书籍），实测响应体含 results/title
+    ///  · radio-browser —— 公开电台目录，条目的 url_resolved 是能直接播的音频流
     /// 证据在 config/source-probes.json，判据 scripts/test_source_liveness.py 会拒绝没有证据的源。
-    static let live: Set<String> = ["douyin", "hackernews"]
+    static let live: Set<String> = ["douyin", "hackernews", "gutendex", "radio-browser"]
 
     static func isLive(_ sourceID: String) -> Bool {
         live.contains(sourceID.lowercased())

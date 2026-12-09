@@ -81,7 +81,14 @@ def probe_http(spec: dict) -> tuple[bool, str, str | None]:
     raw = fetch(spec["endpoint"])
     if not raw:
         return False, "响应体为空", None
-    return True, f"{len(raw)} 字节", spec["endpoint"]
+    # 只看 200 太松：HTML 错误页也是 200。要求响应体里出现约定的字段名
+    # （例如 JSON 源必须出现 "title"），至少证明它给的是结构化内容。
+    text = raw.decode("utf-8", "replace")
+    missing = [needle for needle in spec.get("contains", []) if needle not in text]
+    if missing:
+        return False, f"响应体里缺少 {missing}（拿到的不是约定的结构化内容）", None
+    return True, f"{len(raw)} 字节" + (f"，含 {spec.get('contains')}" if spec.get("contains") else ""), \
+        spec["endpoint"]
 
 
 def probe_native(spec: dict) -> tuple[bool, str, str | None]:

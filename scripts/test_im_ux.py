@@ -86,7 +86,13 @@ for name, text in (("DYIMChatScreen.swift", chat),
 require('accessibilityIdentifier("im.onboarding")' in chat_list,
         "空状态没有引导（用户装完不知道下一步做什么）")
 require("im.step." in chat_list, "引导三步没有可测标识")
-require("DYIMLLMStore.isReady" in chat_list, "引导里的勾不是按真实状态判断的")
+# 口径变了（信息只放登录账号的私信）：勾要按「有没有登录」与「真实会话数」判，
+# 不再是「配了模型没有」—— 那是 AI 会话的入口，已经不在这个列表里。
+require("isSignedIn" in chat_list, "信息页的引导没有按登录状态判断")
+require("store.conversationSnapshot().isEmpty" in chat_list, "引导里的勾不是按真实会话数判断的")
+require("showLogin" in chat_list, "没登录时没有登录入口（空状态成了死胡同）")
+# 信息页只留登录账号的私信：列表必须按 peer kind 过滤，AI/群聊不许混进来
+require(".filter { $0.kind == .direct }" in chat_list, "信息页没有过滤掉非私信会话（AI/群聊会混进来）")
 require('accessibilityIdentifier("im.chat.needsmodel")' in chat, "AI 会话缺模型时没有提示卡")
 require('accessibilityIdentifier("im.chat.configure")' in chat, "缺模型提示里没有「配置模型」按钮")
 

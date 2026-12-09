@@ -18,6 +18,8 @@ struct DYIMChatListScreen: View {
     @State private var openChat: DYIMChat?
     @State private var showModelSettings = false
     @State private var showNetworkSettings = false
+    /// 信息页的登录入口（私信属于账号，没登录就只有一句提示）
+    @State private var showLogin = false
 
     /// 作为标签页被全屏包住时，需要自己收起来；作为导航推入时留空
     var onClose: (() -> Void)?
@@ -26,9 +28,13 @@ struct DYIMChatListScreen: View {
     private var feed: DYIMFeed { .shared }
     private var store: DYIMStore { .shared }
 
+    /// 信息页只放**登录账号的私信与对话**（用户口径）。
+    /// AI 会话、群聊、局域网房间都不在这里 —— 它们不是"谁给我发的消息"，
+    /// 混在私信列表里只会让「有谁找过我」这件事看不清。
     private var chats: [DYIMChat] {
         _ = revision   // 订阅靠这个版本号推动重算
-        let all = store.conversationSnapshot()
+        guard feed.isSignedIn else { return [] }
+        let all = store.conversationSnapshot().filter { $0.kind == .direct }
         guard !query.isEmpty else { return all }
         return all.filter {
             $0.title.localizedCaseInsensitiveContains(query) || $0.preview.localizedCaseInsensitiveContains(query)
@@ -103,6 +109,9 @@ struct DYIMChatListScreen: View {
             }
         }
         .ddOnChange(of: store.sequenceMarker) { _, _ in revision &+= 1 }
+        .sheet(isPresented: $showLogin, onDismiss: { Task { await feed.refresh() } }) {
+            DYAppLoginScreen()
+        }
         .toolbar {
             if let onClose {
                 ToolbarItem(placement: .cancellationAction) {
@@ -112,11 +121,6 @@ struct DYIMChatListScreen: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    Button {
-                        let chat = DYIMAgent.shared.createChat()
-                        openChat = chat
-                    } label: { Label("新建 AI 会话", systemImage: "sparkles") }
-                    .accessibilityIdentifier("im.new.agent")
                     Button {
                         showModelSettings = true
                     } label: { Label("模型与网络", systemImage: "brain") }
@@ -159,29 +163,21 @@ struct DYIMChatListScreen: View {
                 .foregroundStyle(presentation.color(.subtitle))
                 .multilineTextAlignment(.center)
 
-            // 「装完该干什么」：空状态不是一堵墙，是三步引导（做完一条打一个勾）
+            // 空状态：只讲「怎么把私信弄出来」。
+            // 以前这里是三步引导（配模型 / 设房间口令 / 开 AI 会话）——那些是 AI 会话的入口，
+            // 而信息页现在只放登录账号的私信与对话，引导跟着一起简化。
             VStack(alignment: .leading, spacing: 10) {
-                step(done: DYIMLLMStore.isReady,
-                     title: "配置模型（自带钥匙）",
-                     detail: DYIMLLMStore.isReady ? DYIMLLMStore.load().hostLabel : "支持任何 OpenAI 兼容接口") {
-                    showModelSettings = true
-                }
-                step(done: !DYIMNetworkStore.roomSecret.isEmpty,
-                     title: "设一个房间口令",
-                     detail: "两台设备口令一致就能直连，不经服务器") {
-                    showModelSettings = true
-                }
-                step(done: !store.conversationSnapshot().isEmpty,
-                     title: "开一个会话",
-                     detail: "AI 助手或局域网里的人") {
-                    openChat = DYIMAgent.shared.createChat()
-                }
-                // 没好友时不清零：把登录账号的会话接过来（有账号就有内容）
-                if DYIdentityStore.load().isSignedIn {
+                if !feed.isSignedIn {
                     step(done: false,
+                         title: "登录抖音账号",
+                         detail: "私信属于账号：登录后才看得到谁给你发过消息") {
+                        showLogin = true
+                    }
+                } else {
+                    step(done: !store.conversationSnapshot().isEmpty,
                          title: "导入账号会话",
                          detail: DYIdentityStore.load().nickname.isEmpty
-                            ? "把登录账号的会话接进这个列表"
+                            ? "把登录账号的私信接进这个列表"
                             : "从 \(DYIdentityStore.load().nickname) 导入") {
                         Task { await feed.refresh() }
                     }

@@ -42,6 +42,13 @@ struct DYSourceCenterScreen: View {
     @State private var probes: [String: DYSourceProbeState] = [:]
     @State private var account = DYIdentityStore.load()
     @State private var testingAll = false
+    @ObservedObject private var remoteStore = DYRemoteSourceStore.shared
+    /// 「添加外部源」表单
+    @State private var addingRemote = false
+    @State private var newName = ""
+    @State private var newURL = ""
+    @State private var newKind = "text"
+    @State private var probeNote: (id: String, text: String, ok: Bool)?
 
     var body: some View {
         List {
@@ -69,12 +76,65 @@ struct DYSourceCenterScreen: View {
             } footer: {
                 Text("\(feed.sources.filter { count(of: $0.id) > 0 }.count)/\(feed.sources.count) 个源本次有内容。")
             }
+
+            // 外部源：一个地址 + 一份 JSON。加之前必须实测取得到条目（用户口径：验证过才收录）。
+            Section {
+                ForEach(remoteStore.sources) { source in
+                    remoteRow(source)
+                }
+                Button {
+                    addingRemote = true
+                } label: {
+                    Label("添加外部源", systemImage: "plus.circle")
+                }
+                .accessibilityIdentifier("source.remote.add")
+            } header: {
+                Text("外部源（自己加的地址）")
+            } footer: {
+                Text("填一个返回 JSON 列表的地址：外壳认 数组 / results / items，条目认 title / url / cover / summary / kind。"
+                     + "加之前会先真取一次，取不到条目就不保存。")
+            }
         }
         .listStyle(.insetGrouped)
         .navigationTitle("数据源")
         .navigationBarTitleDisplayMode(.inline)
         .dyIMPresentation(scheme)
         .accessibilityIdentifier("source.center")
+        .sheet(isPresented: $addingRemote) {
+            NavigationStack {
+                List {
+                    Section {
+                        TextField("名字（例如：我的小说源）", text: $newName)
+                            .accessibilityIdentifier("source.remote.name")
+                        TextField("https://…（返回 JSON 列表）", text: $newURL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .keyboardType(.URL)
+                            .accessibilityIdentifier("source.remote.url")
+                        Picker("默认分类", selection: $newKind) {
+                            ForEach(DYMediaKind.allCases) { kind in
+                                Text(kind.title).tag(kind.rawValue)
+                            }
+                        }
+                        .accessibilityIdentifier("source.remote.kind")
+                    } footer: {
+                        Text("保存前会先真取一次；取不到条目就不保存（发现页里宁可少一个源，也不放一个点进去空的）。")
+                    }
+                    Section {
+                        Button("测试并添加") { Task { await addRemote() } }
+                            .accessibilityIdentifier("source.remote.save")
+                    }
+                }
+                .navigationTitle("添加外部源")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("取消") { addingRemote = false }
+                            .accessibilityIdentifier("source.remote.cancel")
+                    }
+                }
+            }
+        }
     }
 
     private var identityRow: some View {
@@ -161,6 +221,49 @@ struct DYSourceCenterScreen: View {
         .padding(.vertical, 2)
     }
 
+    private func remoteRow(_ source: DYRemoteSource) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Text(source.name).font(.system(size: 16))
+                if source.builtin {
+                    Text("内置").font(.system(size: 11))
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(presentation.color(.accent).opacity(0.15), in: Capsule())
+                }
+                Spacer()
+                if let note = probeNote, note.id == source.id {
+                    Text(note.text)
+                        .font(.system(size: 12))
+                        .foregroundStyle(note.ok ? .green : .red)
+                }
+                Button {
+                    Task {
+                        let result = await remoteStore.probe(source.url)
+                        probeNote = (source.id, result.note, result.ok)
+                    }
+                } label: {
+                    Image(systemName: "bolt.horizontal")
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("source.remote.test.\(source.id)")
+                if !source.builtin {
+                    Button(role: .destructive) {
+                        remoteStore.remove(source)
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("source.remote.remove.\(source.id)")
+                }
+            }
+            Text(source.url)
+                .font(.system(size: 12))
+                .foregroundStyle(presentation.color(.subtitle))
+                .lineLimit(1)
+        }
+        .padding(.vertical, 2)
+    }
+
     // MARK: - 连通性测试
 
     private func test(_ source: DYMediaSource) async {
@@ -186,6 +289,21 @@ struct DYSourceCenterScreen: View {
         } catch {
             probes[source.id] = .failed(shortReason(error))
         }
+    }
+
+    private func addRemote() async {
+        let result = await remoteStore.probe(newURL)
+        guard result.ok else {
+            probeNote = ("form", result.note, false)
+            return
+        }
+        if let problem = remoteStore.add(name: newName, url: newURL, kindHint: newKind) {
+            probeNote = ("form", problem, false)
+            return
+        }
+        newName = ""; newURL = ""; newKind = "text"
+        addingRemote = false
+        feed = DYMediaStore.load()
     }
 
     private func testAll() async {

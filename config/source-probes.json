@@ -4,7 +4,7 @@
   "douyin": {
    "kind": "native",
    "evidence": "App 原生链路（bridge 走系统 WebView 的登录态）。Mac 上无法代测：没有 iOS SDK 也没有设备。真机日志 DDMINE/DDFEED 里能拿到列表与播放地址，build 151 实测可播。",
-   "verifiedAt": "2026-12-09T06:24:38Z",
+   "verifiedAt": "2026-12-09T07:37:46Z",
    "ok": true,
    "failure": null
   },
@@ -17,10 +17,36 @@
    ],
    "minItems": 5,
    "ok": true,
-   "verifiedAt": "2026-12-09T06:24:40Z",
+   "verifiedAt": "2026-12-09T07:37:48Z",
    "sample": "https://hacker-news.firebaseio.com/v0/item/50818064.json",
    "failure": null
+  },
+  "gutendex": {
+   "kind": "http",
+   "endpoint": "https://gutendex.com/books/?page=1",
+   "contains": [
+    "\"title\"",
+    "\"results\""
+   ],
+   "why": "古登堡计划的公开 JSON（书目录，公有领域）。发现页按通用 JSON 契约解析。",
+   "ok": true,
+   "verifiedAt": "2026-12-09T07:37:50Z",
+   "failure": null,
+   "sample": "https://gutendex.com/books/?page=1"
+  },
+  "radio-browser": {
+   "kind": "http",
+   "endpoint": "https://de1.api.radio-browser.info/json/stations/topclick/8",
+   "contains": [
+    "\"url_resolved\"",
+    "\"name\""
+   ],
+   "why": "公开电台目录（CBAA/公开接口，无需 key）；条目里的 url_resolved 是可直接播放的音频流。",
+   "ok": true,
+   "verifiedAt": "2026-12-09T07:37:54Z",
+   "failure": null,
+   "sample": "https://de1.api.radio-browser.info/json/stations/topclick/8"
   }
  },
- "probedAt": "2026-12-09T06:24:40Z"
+ "probedAt": "2026-12-09T07:37:54Z"
 }

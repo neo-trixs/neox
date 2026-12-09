@@ -16,6 +16,8 @@ import SwiftUI
 struct DYDiscoverScreen: View {
     @Environment(\.dyIMPresentation) private var presentation
     @Environment(\.colorScheme) private var scheme
+    /// 能播的条目（有声/有流）走播放器：迷你条常驻，点开是大面板，切后台继续放
+    @ObservedObject private var player = DYMediaPlayerStore.shared
     var onClose: () -> Void
     var onOpenFeed: () -> Void
 
@@ -33,6 +35,8 @@ struct DYDiscoverScreen: View {
     /// 实时源（Hacker News 走官方 JSON 接口）：静态 media_feed.json 里放不了会变的新闻，
     /// 所以这一类源在页面出现时现取。取不到就是空，不编占位条目。
     @State private var liveItems: [DYMediaItem] = []
+    /// 用户自己加的外部源（JSON 契约，见 DYRemoteSourceStore）：同样现取现显示
+    @State private var remoteItems: [DYMediaItem] = []
 
     /// 只列真有数据的类型：0 条的分类点进去只是一句「暂时没有」，那是死标签
     private var availableKinds: [DYMediaKind] {
@@ -43,7 +47,7 @@ struct DYDiscoverScreen: View {
     }
 
     /// 静态源（media_feed.json）+ 实时源（HN）：界面上一视同仁
-    private var allItems: [DYMediaItem] { feed.items + liveItems }
+    private var allItems: [DYMediaItem] { feed.items + liveItems + remoteItems }
 
     private var items: [DYMediaItem] {
         if recommend, query.isEmpty {
@@ -104,6 +108,13 @@ struct DYDiscoverScreen: View {
     private var liveSources: [DYMediaSource] {
         var sources = feed.sources.filter { count(of: $0.id, among: allItems) > 0 }
         // 实时源可能还没登记进 registry：有内容就补在列表里，不能因为"没登记"就当它不存在
+        for source in DYRemoteSourceStore.shared.sources
+        where count(of: source.id, among: allItems) > 0 && !sources.contains(where: { $0.id == source.id }) {
+            sources.append(DYMediaSource(id: source.id, name: source.name, baseURL: source.url,
+                                         adult: false, capabilities: [source.kindHint],
+                                         license: nil, doc: source.url, category: "remote-json",
+                                         requiresKey: false, priority: 40))
+        }
         if !liveItems.isEmpty, !sources.contains(where: { $0.id == DYHackerNews.sourceID }) {
             sources.append(DYMediaSource(id: DYHackerNews.sourceID, name: DYHackerNews.sourceName,
                                          baseURL: DYHackerNews.siteURL, adult: false,
@@ -153,10 +164,19 @@ struct DYDiscoverScreen: View {
             .safeAreaInset(edge: .top) {
                 if showSearch { searchField }
             }
+            .safeAreaInset(edge: .bottom) {
+                DYMiniPlayerBar().padding(.bottom, 4)
+            }
             .sheet(isPresented: $showLogin) {
                 DYIdentityLoginScreen { account = DYIdentityStore.load() }
             }
             .dyIMPresentation(scheme)
+        }
+        // 播放器面板挂在 NavigationStack 外面：同一个视图上连挂两个 sheet 会互相顶掉
+        .sheet(isPresented: $player.expanded) {
+            DYMediaPlayerPanel()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
         }
         .accessibilityIdentifier("discover.root")
     }
@@ -323,27 +343,38 @@ struct DYDiscoverScreen: View {
                 .padding(.vertical, 18)
                 .accessibilityIdentifier("discover.empty")
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 10)],
-                          alignment: .leading, spacing: 12) {
-                    ForEach(items) { item in
-                        card(item)
+                // TV 式横排：大画面、一行一张海报，标题压在画面下沿。
+                // 之前是 104pt 的自适应网格 —— 那是"缩略图清单"，不是"发现"。
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 12) {
+                        ForEach(items) { item in
+                            card(item)
+                        }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 2)
                 }
-                .padding(.horizontal, 16)
                 .accessibilityIdentifier("discover.media")
             }
         }
     }
 
+    /// 一张 TV 式海报卡：16:9 大画面 + 底部渐变 + 压在图上的标题。
     private func card(_ item: DYMediaItem) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             ZStack(alignment: .bottomTrailing) {
                 Button {
-                    onOpenFeed()
+                    // 有可以直接播的地址就播（电台/音频/视频流）；没有才退到"全屏刷"
+                    if let media = item.mediaURL, !media.isEmpty {
+                        player.play(item)
+                        player.expanded = true
+                    } else {
+                        onOpenFeed()
+                    }
                 } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(presentation.color(.accent).opacity(0.12))
+                    ZStack(alignment: .bottomLeading) {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(presentation.color(.accent).opacity(0.16))
                         // 有封面就显示真图（缩略图下采样，滚动不抖）；没有才退回图标
                         if let cover = item.cover.flatMap(URL.init(string:)) {
                             CachedAsyncImage(url: cover, thumbnailMaxPixel: 320) { image in
@@ -359,8 +390,31 @@ struct DYDiscoverScreen: View {
                                 .foregroundStyle(presentation.color(.accent))
                         }
                     }
-                    .frame(height: 108)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .frame(width: 268, height: 151)
+                    .overlay(alignment: .bottom) {
+                        LinearGradient(colors: [.black.opacity(0), .black.opacity(0.78)],
+                                       startPoint: .center, endPoint: .bottom)
+                            .allowsHitTesting(false)
+                    }
+                    .overlay(alignment: .bottomLeading) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.white)  // scrim: 压在封面上的黑渐变上，两种模式都可见
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                            Text(sourceName(item.sourceID))
+                                .font(.system(size: 11))
+                                .foregroundStyle(.white.opacity(0.75))  // scrim: 同上
+                                .lineLimit(1)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 8)
+                        .allowsHitTesting(false)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(.white.opacity(0.10), lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("discover.card.\(item.id)")
@@ -403,18 +457,8 @@ struct DYDiscoverScreen: View {
                 .accessibilityIdentifier("discover.more.\(item.id)")
             }
 
-            Text(item.title)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(presentation.color(.title))
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(sourceName(item.sourceID))
-                .font(.system(size: 11))
-                .foregroundStyle(presentation.color(.subtitle))
-                .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(width: 268, alignment: .leading)
     }
 
     // MARK: - 来源（只列有内容的；为什么有的没有，写在脚注里）
@@ -519,9 +563,12 @@ struct DYDiscoverScreen: View {
     /// 实时源：页面出现时取一次。取不到就保持空 —— 空 = 「这个源现在没有数据」，
     /// 编占位条目才是骗人（判据 test_source_liveness 要求源必须真的能取到东西才能上架）。
     private func refreshLiveSources() async {
-        guard DYSourcePolicy.isLive(DYHackerNews.sourceID) else { return }
-        let fetched = await DYHackerNews.fetchTop()
-        if !fetched.isEmpty { liveItems = fetched }
+        if DYSourcePolicy.isLive(DYHackerNews.sourceID) {
+            let fetched = await DYHackerNews.fetchTop()
+            if !fetched.isEmpty { liveItems = fetched }
+        }
+        let remote = await DYRemoteSourceStore.shared.items()
+        if !remote.isEmpty { remoteItems = remote }
     }
 
     private func sourceName(_ id: String) -> String {
