@@ -99,22 +99,40 @@ _INTERACTIVE = _re.compile(r"\bButton\b\s*[\({]|TextField\(|Toggle\(|\.searchabl
 
 
 def _block_end(lines, start):
-    """从 start 行开始，按花括号配平找到这个视图表达式的结尾（再往后带 8 行放修饰链）。"""
-    depth = 0
+    """从 start 行开始，圆括号与花括号都配平后，再带 10 行放修饰链。
+
+    只数花括号不够：`Toggle("x", isOn: Binding(get: { ... }))` 里内层闭包先配平，
+    就会把结尾判早了，于是写在语句末尾的 accessibilityIdentifier 被漏掉 —— 假红。
+    """
+    braces = 0
+    parens = 0
     seen = False
     for i in range(start, len(lines)):
+        in_string = False
         for ch in lines[i]:
+            if ch == '"':
+                in_string = not in_string
+                continue
+            if in_string:
+                continue
             if ch == "{":
-                depth += 1
+                braces += 1
                 seen = True
             elif ch == "}":
-                depth -= 1
-        if seen and depth <= 0:
-            return min(i + 8, len(lines) - 1)
+                braces -= 1
+            elif ch == "(":
+                parens += 1
+            elif ch == ")":
+                parens -= 1
+        if seen and braces <= 0 and parens <= 0:
+            return min(i + 10, len(lines) - 1)
     return len(lines) - 1
 
 
 def _untagged(path):
+    if not path.exists():
+        problems.append(f"扫描清单里写了不存在的文件：{path.name}（清单本身要维护）")
+        return []
     lines = path.read_text().splitlines()
     out = []
     for i, line in enumerate(lines):
@@ -125,7 +143,16 @@ def _untagged(path):
     return out
 
 
-scanned = sorted(IM.glob("*.swift")) + [ROOT / "neox/DYDiscoverScreen.swift"]
+# 广度：本轮真正重构过的界面都算"产品面"，不只 IM。
+# 少扫一处，那一处的按钮就永远点不到、永远没被测过。
+scanned = sorted(IM.glob("*.swift")) + [
+    ROOT / f"neox/{name}" for name in (
+        "DYDiscoverScreen.swift",
+        "DYSourceCenterScreen.swift",
+        "Proxy/DYProxySettingsScreen.swift",
+        "Account/DYIdentityLoginScreen.swift",
+    )
+]
 missing = [m for p in scanned for m in _untagged(p)]
 for m in missing:
     problems.append(f"可点元素没有 accessibilityIdentifier: {m}")

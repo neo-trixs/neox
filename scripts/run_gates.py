@@ -24,6 +24,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -53,6 +54,58 @@ def discover(only: str | None, include_heavy: bool = False) -> list[Path]:
     if only:
         gates = [p for p in gates if only in p.name]
     return gates
+
+
+# 改了哪些文件 → 该跑哪些判据。
+# 判据的文件依赖从它自己的源码里读（写的路径字面量就是它读的东西），
+# 不维护第二份映射表 —— 手写的映射一定会跟判据本身脱节。
+PATH_LITERAL = re.compile(r'["\']((?:neox|Packages|scripts|config|docs|neoxCoreTests|neoxUITests)/[^"\']+)["\']')
+ALWAYS_RUN = (
+    # 判据本身的元判据：它们管着「判据还活着吗」，任何改动都要过一遍
+    "test_gate_support.py", "test_gate_paths.py", "test_gate_manifest.py",
+    "test_symbol_collisions.py", "test_module_imports.py",
+)
+
+
+def changed_files(base: str = "origin/main") -> set[str]:
+    out = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        out = subprocess.run(["git", "diff", "--name-only", "HEAD~1"],
+                             capture_output=True, text=True)
+    files = {line.strip() for line in out.stdout.splitlines() if line.strip()}
+    # 未提交的改动也要算（本地循环里最常见的场景）
+    for args in (["git", "diff", "--name-only"], ["git", "diff", "--cached", "--name-only"]):
+        extra = subprocess.run(args, capture_output=True, text=True)
+        files |= {line.strip() for line in extra.stdout.splitlines() if line.strip()}
+    return files
+
+
+def gates_for(changed: set[str], gates: list[Path]) -> list[Path]:
+    """只留「读的文件被改过」的判据。改不到的判据跑了也是白花时间。"""
+    if not changed:
+        return gates
+    picked: list[Path] = []
+    for gate in gates:
+        if gate.name in ALWAYS_RUN:
+            picked.append(gate)
+            continue
+        try:
+            text = gate.read_text(errors="replace")
+        except OSError:
+            picked.append(gate)
+            continue
+        literals = {m.group(1) for m in PATH_LITERAL.finditer(text)}
+        if not literals:
+            picked.append(gate)          # 说不出它读什么 ⇒ 宁可跑
+            continue
+        for literal in literals:
+            head = literal.rstrip("/")
+            if any(f == head or f.startswith(head + "/") or head.startswith(f)
+                   for f in changed):
+                picked.append(gate)
+                break
+    return picked
 
 
 def run_one(gate: Path) -> dict:
@@ -108,9 +161,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=int, default=min(8, (os.cpu_count() or 4)))
     parser.add_argument("--include-heavy", action="store_true",
                         help="连 gate-heavy（swift test 之类）一起跑")
+    parser.add_argument("--changed-only", action="store_true",
+                        help="只跑「读的文件被改过」的判据（本地快循环；CI 仍跑全量）")
+    parser.add_argument("--base", default="origin/main", help="--changed-only 的比较基线")
     args = parser.parse_args(argv)
 
     gates = discover(args.only, args.include_heavy)
+    if args.changed_only:
+        changed = changed_files(args.base)
+        before = len(gates)
+        gates = gates_for(changed, gates)
+        print(f"改动 {len(changed)} 个文件 → 判据 {before} → {len(gates)}")
     if not gates:
         print("没有匹配的判据")
         return 2

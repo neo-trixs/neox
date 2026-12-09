@@ -53,6 +53,8 @@ struct DYMineScreen: View {
         nonmutating set { Self.autoLoginShownAt = newValue ? Date() : nil }
     }
 
+    @Environment(\.colorScheme) private var scheme
+
     var body: some View {
         NavigationStack {
             content
@@ -60,7 +62,9 @@ struct DYMineScreen: View {
                 .dyEdgeBack(enabled: !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue) { dismiss() }
                 .modifier(DYSystemTabBar())
                 .navigationTitle(user?.name ?? "我的")
-                .navigationBarTitleDisplayMode(.inline)
+                // 三个标签页统一大标题：切页时标题位置不跳，才像同一个 App
+                .navigationBarTitleDisplayMode(.large)
+                .dyIMPresentation(scheme)
                 .toolbar(embedded ? .hidden : .automatic, for: .navigationBar)
                 .toolbar {
                     if !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue {

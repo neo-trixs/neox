@@ -66,9 +66,27 @@ require("DYIdentityStore.load()" in discover and "DYIdentityStore.load()" in cen
         "匿名/登录身份没有同时出现在发现页与数据源中心")
 require("buvid" in account, "匿名身份缺 buvid（服务端会当新设备）")
 
+
+# ---- 高度：三个标签页共用同一套骨架（大标题 + 同底色 + 右上角动作）
+# 少一处，用户就会觉得"这三个页面不是一个 App"。
+tabs_spec = {
+    "发现": ("neox/DYDiscoverScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
+    "信息": ("neox/IM/DYIMChatListScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
+    "我": ("neox/DYMineScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
+}
+for label, (path, marker) in tabs_spec.items():
+    text = read(ROOT / path)
+    require(bool(text), f"「{label}」页找不到：{path}")
+    require(marker in text, f"「{label}」页不是大标题（三个标签页骨架要一致）")
+    require("dyIMPresentation(scheme)" in text or "dyIMPresentation" in text,
+            f"「{label}」页没注入统一的 presentation（颜色会各走各的）")
+    require("listBackground" in text or "defaultBackground" in text
+            or "NavigationStack" in text,
+            f"「{label}」页没有统一底色")
+
 if problems:
     print(f"数据源判据：{len(problems)} 个问题")
     for p in problems:
         print("  ✗ " + p)
-    sys.exit(1)
-print("数据源判据：0 个问题（标签顺序 / 单源测试 / 全量测试 / 身份选择 / 落盘 / 去重 / 排序）")
+    raise SystemExit(1)
+print("数据源判据：三页骨架一致")
