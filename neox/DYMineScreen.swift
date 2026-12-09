@@ -216,31 +216,7 @@ struct DYMineScreen: View {
                 Text("每个平台一个身份，取数时各用各的；匿名也能看，不用先登录。")
             }
 
-            Section("应用") {
-                // 底栏的「信息」已移除：私信入口收在这里（点一下回到宿主页打开信息）
-                Button {
-                    NotificationCenter.default.post(name: .dyOpenMessages, object: nil)
-                } label: {
-                    Label("信息", systemImage: "bubble.left.and.bubble.right")
-                }
-                .accessibilityIdentifier("mine.messages")
-
-                // 这两页自己带 NavigationStack（它们本来是 sheet），所以不 push，用 sheet 免得两条导航条叠着
-                Button {
-                    showSources = true
-                } label: {
-                    Label("数据源", systemImage: "antenna.radiowaves.left.and.right")
-                }
-                .accessibilityIdentifier("mine.sources")
-
-                Button {
-                    showSettings = true
-                } label: {
-                    Label("设置", systemImage: "gearshape")
-                }
-                .accessibilityIdentifier("mine.settings")
-
-            }
+            appsSection
         }
         .listStyle(.insetGrouped)
         .accessibilityIdentifier("mine.accounts.list")
@@ -270,18 +246,52 @@ struct DYMineScreen: View {
         .contentShape(Rectangle())
     }
 
-    private var content: some View {
-        VStack(spacing: 0) {
-            if embedded {
-                // 跟信息页「消息」标题同字号、同高度、同位置
-                HStack {
-                    Text("我的").font(.title2.weight(.semibold))
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 20)
-                .frame(height: theme.messages.headerHeight)
-                .accessibilityIdentifier("douyin.mine.title")
+    /// 「应用」分组（单独拆出来：合并进 content 会让类型检查超时）
+    private var appsSection: some View {
+        Section("应用") {
+            Button {
+                NotificationCenter.default.post(name: .dyOpenMessages, object: nil)
+            } label: {
+                Label("信息", systemImage: "bubble.left.and.bubble.right")
             }
+            .accessibilityIdentifier("mine.messages")
+
+            Button {
+                showSources = true
+            } label: {
+                Label("数据源", systemImage: "antenna.radiowaves.left.and.right")
+            }
+            .accessibilityIdentifier("mine.sources")
+
+            Button {
+                showSettings = true
+            } label: {
+                Label("设置", systemImage: "gearshape")
+            }
+            .accessibilityIdentifier("mine.settings")
+        }
+    }
+
+    /// 嵌入信息页时的顶部标题（单独拆出来：合并进 content 会让类型检查超时）
+    @ViewBuilder
+    private var embeddedTitle: some View {
+        if embedded {
+            HStack {
+                Text("我的").font(.title2.weight(.semibold))
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 20)
+            .frame(height: theme.messages.headerHeight)
+            .accessibilityIdentifier("douyin.mine.title")
+        }
+    }
+
+    /// 顶部（标题 / 头像资料 / 发布 / 功能中心入口）。
+    /// 拆成独立属性不是"为了好看"：整块塞进 content 会让 Swift 类型检查超时（CI 实测报错过）。
+    @ViewBuilder
+    private var contentTop: some View {
+        VStack(spacing: 0) {
+            embeddedTitle
             header.padding(.horizontal, 16).padding(.bottom, 12)
             if user != nil {
                 Button { showUpload = true } label: {
@@ -304,21 +314,32 @@ struct DYMineScreen: View {
             .buttonStyle(.bordered)
             .padding(.horizontal, 16).padding(.bottom, 8)
             .accessibilityIdentifier("douyin.mine.features")
+        }
+    }
 
-            HStack(spacing: 22) {
-                ForEach(DYListKind.allCases) { k in
-                    Button { kind = k } label: {
-                        VStack(spacing: 5) {
-                            Text(k.title).font(.subheadline.weight(kind == k ? .bold : .medium))
-                                .foregroundStyle(Color.primary.opacity(kind == k ? 1 : 0.6))
-                            Capsule().fill(Color.primary).frame(width: 18, height: 2.5).opacity(kind == k ? 1 : 0)
-                        }
+    /// 作品分类切换条（收藏 / 作品 / 喜欢 …）
+    private var kindSelector: some View {
+        HStack(spacing: 22) {
+            ForEach(DYListKind.allCases) { k in
+                Button { kind = k } label: {
+                    VStack(spacing: 5) {
+                        Text(k.title).font(.subheadline.weight(kind == k ? .bold : .medium))
+                            .foregroundStyle(Color.primary.opacity(kind == k ? 1 : 0.6))
+                        Capsule().fill(Color.primary).frame(width: 18, height: 2.5).opacity(kind == k ? 1 : 0)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("douyin.mine.\(k.rawValue)")
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("douyin.mine.\(k.rawValue)")
             }
-            .padding(.bottom, 6)
+        }
+        .padding(.bottom, 6)
+    }
+
+    private var content: some View {
+        VStack(spacing: 0) {
+            contentTop
+
+            kindSelector
 
             if kind == .collect && !managing {
                 ScrollView(.horizontal, showsIndicators: false) {
