@@ -96,7 +96,11 @@ enum DYBilibiliPasswordLogin {
     /// 从 Set-Cookie 里挑出真正需要的三个（其余（如 buvid）不影响登录态）
     static func cookies(from headers: [String]) -> [String: String] {
         var out: [String: String] = [:]
-        for line in headers {
+        // 多块 Set-Cookie 有时被中间层合并成一行（逗号分隔），先拆开再解析
+        let expanded = headers.flatMap { line -> [String] in
+            line.contains("SESSDATA=") && line.contains(", ") ? line.components(separatedBy: ", ") : [line]
+        }
+        for line in expanded {
             let first = line.split(separator: ";").first.map(String.init) ?? line
             let parts = first.split(separator: "=", maxSplits: 1).map(String.init)
             guard parts.count == 2 else { continue }
@@ -147,6 +151,7 @@ extension DYBilibiliPasswordLogin {
 
     /// 3) 提交。成功返回 cookie 字典；失败按错误码翻译。
     static func submit(username: String, password: String,
+                       validate: String? = nil, seccode: String? = nil,
                        session: URLSession = .shared) async throws -> [String: String] {
         let (hash, pem) = try await key(session: session)
         let encrypted = try encryptedPassword(password, hash: hash, pem: pem)
@@ -158,17 +163,31 @@ extension DYBilibiliPasswordLogin {
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.setValue("https://www.bilibili.com", forHTTPHeaderField: "Referer")
+        // 设备指纹随请求一起发：新设备/无异地的差异主要就体现在这几个 cookie 上，
+        // 不带的话同一条密码也会被判成危险登录（这不是"猜"，是接口的要求）。
+        let device = DYAnonymousIdentity.cookies
+            .merging(DYIdentityStore.load().cookies) { anonymous, _ in anonymous }
+            .map { "\($0.key)=\($0.value)" }
+            .sorted()
+            .joined(separator: "; ")
+        if !device.isEmpty { request.setValue(device, forHTTPHeaderField: "Cookie") }
         request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) "
                          + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1",
                          forHTTPHeaderField: "User-Agent")
         var form = URLComponents()
-        form.queryItems = [
+        var items = [
             URLQueryItem(name: "username", value: username),
             URLQueryItem(name: "password", value: encrypted),
             URLQueryItem(name: "key", value: hash),
             URLQueryItem(name: "go_url", value: "https://www.bilibili.com"),
             URLQueryItem(name: "source", value: "main-feature"),
         ]
+        // 过过验证码的话，把极验的 validate / seccode 一起带上重试
+        if let validate, !validate.isEmpty {
+            items.append(URLQueryItem(name: "validate", value: validate))
+            items.append(URLQueryItem(name: "seccode", value: validate + "|jordan"))
+        }
+        form.queryItems = items
         request.httpBody = form.percentEncodedQuery?.data(using: .utf8)
 
         let (data, response) = try await session.data(for: request)

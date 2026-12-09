@@ -60,6 +60,12 @@ for leak in ("print(", "NSLog(", "DYLiveModel.log("):
     if leak in wiped and "password" in wiped.split(leak, 1)[-1][:200]:
         problems.append(f"密码可能被 {leak.strip('(')} 写进日志")
 
+# 5b. 设备指纹 + 验证码重试（新设备不带 buvid 必被风控；过了验证码要能带上重试）
+if "DYAnonymousIdentity.cookies" not in SERVICE:
+    problems.append("登录请求没有带匿名设备指纹（buvid）：新设备必被风控拦")
+if "validate: String?" not in SERVICE or 'name: "validate"' not in SERVICE:
+    problems.append("验证码通过后没有带上 validate 重试（等于永远过不了验证码那一步）")
+
 # 6. 主机名单一入口
 if "https://passport" in SERVICE:
     problems.append("URL 里写死了主机名（应只经 DYIdentityConfig.host）")
