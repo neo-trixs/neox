@@ -4,14 +4,9 @@
 //
 
 import Foundation
-import NeoxCore
+import NeoxCore     // DYProxyEndpoint 在这里（判据 test_module_imports.py 会核对）
 
-/// 单个数据源的用户配置：是否启用、优先用哪套身份
-struct DYSourcePreference: Codable, Equatable {
-    var enabled: Bool = true
-    /// 优先匿名取（口令式内容才需要账号）
-    var preferAnonymous: Bool = true
-}
+// DYSourcePreference 已搬到 Models/DYSourcePreferenceStore.swift（和它的读写口在一起）
 
 /// 代理池的用户配置
 struct DYProxyConfig: Codable, Equatable {

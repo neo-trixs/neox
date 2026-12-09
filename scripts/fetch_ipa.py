@@ -139,14 +139,32 @@ def _fetch_range(url: str, start: int, end: int) -> bytes:
     raise FetchError(f"回应不对：status={status} len={len(body)} 期望 {want} range={content_range!r}")
 
 
+PARALLEL_CHUNKS = int(os.environ.get("NEOX_DL_PAR", "8"))
+
+
 def download(url: str, total: int, out: Path, chunk: int = CHUNK,
              retries: int = RETRIES, log=print) -> Path:
-    """把 url 下到 out（从头到尾都是这一个 .part，单写者）。
+    """把 url 下到 out。
 
-    已存在的部分内容会被保留并**按字节续传**；一旦发现它比 total 长、或者服务端
-    忽略 Range，就从 0 重来 —— 宁可多花两分钟，也不要一个装作成功的坏包。
+    两条路子：
+      · **并行分片（默认，>4MB 时）** —— 这条链路单连接被限速且会断流，
+        实测单流 10–30 KB/s，8 片并行 ≈143 KB/s，而且断一片不影响其它片；
+      · 单流分块续传（小文件或并行失败时兜底）—— 一个 .part 单写者，按字节续传。
+
+    无论哪条，最后只认一个事实：盘上字节数正好等于 total，否则报错不装作成功。
     """
     out = Path(out)
+    if PARALLEL_CHUNKS > 1 and total > 4 << 20:
+        try:
+            import dl as _dl                       # 同目录的抗抖动下载器
+            got = _dl.download(url, out, None, 3 << 20, PARALLEL_CHUNKS, None)
+            if got.get("bytes") == total:
+                log(f"并行 {PARALLEL_CHUNKS} 片下载完成：{total} 字节 · {got.get('kb_per_s')} KB/s")
+                return out
+            log(f"并行下载结果不对（{got}），退回单流续传")
+        except Exception as error:                 # noqa: BLE001 - 并行只是加速，失败就退回
+            log(f"并行下载失败（{type(error).__name__}: {error}），退回单流续传")
+
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists() and out.stat().st_size > total:
         log(f"已有片段比总长还大（{out.stat().st_size} > {total}）：删掉重来")

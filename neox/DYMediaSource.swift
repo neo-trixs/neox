@@ -124,7 +124,12 @@ enum DYSourcePolicy {
     ///  · gutendex  —— 古登堡计划公开 JSON（公有领域书籍），实测响应体含 results/title
     ///  · radio-browser —— 公开电台目录，条目的 url_resolved 是能直接播的音频流
     /// 证据在 config/source-probes.json，判据 scripts/test_source_liveness.py 会拒绝没有证据的源。
-    static let live: Set<String> = ["douyin", "hackernews", "gutendex", "radio-browser"]
+    static let live: Set<String> = ["douyin", "hackernews", "gutendex", "radio-browser", "bilibili"]
+
+    /// 知道、但还没接通的源（界面上要**说清原因**，而不是让它看起来"点了没反应"）
+    static let unwired: [String: String] = [
+        "xiaohongshu": "小红书接口要 x-s/x-t 签名（前端 JS 现算），没有签名一律 400；等接入签名器再上架",
+    ]
 
     static func isLive(_ sourceID: String) -> Bool {
         live.contains(sourceID.lowercased())
@@ -150,6 +155,13 @@ enum DYMediaStore {
                 let parked = feed.items.filter { !DYSourcePolicy.isLive($0.sourceID) }
                 if !isOverride {
                     feed.items = feed.items.filter { DYSourcePolicy.isLive($0.sourceID) }
+                }
+                // 用户在「数据源」里关掉的源，必须在这里就不出数据。
+                // 以前开关只写进偏好、没有任何地方读它 —— 所以"关了还在"。
+                let off = feed.items.filter { !DYSourcePreferenceStore.isEnabled($0.sourceID) }
+                feed.items = feed.items.filter { DYSourcePreferenceStore.isEnabled($0.sourceID) }
+                if !off.isEmpty {
+                    DYMangoLog.record("已按偏好关闭 \(Set(off.map(\.sourceID)).sorted()) 共 \(off.count) 条")
                 }
                 DYMangoLog.record("媒体源加载：\(url.lastPathComponent) 源 \(feed.sources.count) "
                                   + "条目 \(feed.items.count) 已下架 \(parked.count)"

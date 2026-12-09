@@ -102,9 +102,36 @@ for label, (path, marker) in tabs_spec.items():
             or "NavigationStack" in text,
             f"「{label}」页没有统一底色")
 
+# 开关"关了要真关"：真机上暴露过一次（开关只写偏好、没人读它）
+
+
+
+def check_toggle_takes_effect() -> list[str]:
+    """「数据源」的开关必须真的能关掉数据。
+
+    真机上暴露的 bug：开关把 enabled 写进偏好，但**没有任何地方读它** ——
+    用户关掉 B 站/小红书，发现页还是照样出现。判据钉住两件事：
+      1. 偏好有读口 DYSourcePreferenceStore.isEnabled；
+      2. DYMediaStore.load() 与外部源取数都用它过滤（单一过滤点，不靠各处自觉）。
+    """
+    problems: list[str] = []
+    store = (ROOT / "neox/DYMediaSource.swift").read_text(encoding="utf-8")
+    center = (ROOT / "neox/Models/DYSourcePreferenceStore.swift").read_text(encoding="utf-8")
+    remote = (ROOT / "neox/DYRemoteSourceStore.swift").read_text(encoding="utf-8")
+    if "static func isEnabled(" not in center:
+        problems.append("DYSourcePreferenceStore 没有 isEnabled 读口（开关写了没人读）")
+    if "DYSourcePreferenceStore.isEnabled($0.sourceID)" not in store:
+        problems.append("DYMediaStore.load() 没有按偏好过滤：关掉的源还会出数据")
+    if "DYSourcePreferenceStore.isEnabled($0.sourceID)" not in remote:
+        problems.append("外部源取数没有按偏好过滤：关掉的源还会被拉")
+    return problems
+
+
+problems += check_toggle_takes_effect()
+
 if problems:
     print(f"数据源判据：{len(problems)} 个问题")
     for p in problems:
         print("  ✗ " + p)
     raise SystemExit(1)
-print("数据源判据：三页骨架一致")
+print("数据源判据：三页骨架一致 · 数据源开关能真关")

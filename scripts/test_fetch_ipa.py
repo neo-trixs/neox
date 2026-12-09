@@ -195,5 +195,32 @@ class AssetPickTests(unittest.TestCase):
             ASSET.pick_asset({"tag_name": "build-1", "assets": [{"name": "notes.txt"}]})
 
 
+
+class ParallelDownloadTests(unittest.TestCase):
+    """并行分片是这台机子能下完大文件的唯一现实路子，得钉住。
+
+    实测（2026-12-09，26.8MB release 资产）：单连接 10–30 KB/s 且会断流，
+    8 片并行 ≈143 KB/s 且断一片不影响其它片。所以：
+      · 大文件默认走并行，且必须校验字节数；
+      · dl.py 必须能续传（已完成的片不重下）；
+      · 并行失败要能退回单流，而不是整次下载失败。
+    """
+
+    def test_parallel_is_default_for_big_files(self):
+        source = (ROOT / "scripts/fetch_ipa.py").read_text()
+        self.assertIn("PARALLEL_CHUNKS", source)
+        self.assertIn("total > 4 << 20", source, "大文件要走并行分片")
+        self.assertIn("got.get(\"bytes\") == total", source, "并行下完必须校验字节数")
+        self.assertIn("退回单流续传", source, "并行失败要有兜底")
+
+    def test_dl_module_resumes_and_verifies(self):
+        source = (ROOT / "scripts/dl.py").read_text()
+        self.assertIn("content-range", source.lower(), "要能从 Content-Range 读总长度")
+        self.assertIn("start + have", source, "已下的字节要接着下（断点续传）")
+        self.assertIn("sha256", source, "支持哈希校验")
+        self.assertIn("application/octet-stream", source,
+                      "api.github.com 资产必须显式要二进制，否则拿到 JSON 元数据")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -9,24 +9,6 @@
 
 import SwiftUI
 
-enum DYSourcePreferenceStore {
-    private static let prefix = "neox.sources.pref."
-
-    static func load(_ id: String) -> DYSourcePreference {
-        guard let data = UserDefaults.standard.data(forKey: prefix + id),
-              let pref = try? JSONDecoder().decode(DYSourcePreference.self, from: data) else {
-            return DYSourcePreference()
-        }
-        return pref
-    }
-
-    static func save(_ pref: DYSourcePreference, for id: String) {
-        if let data = try? JSONEncoder().encode(pref) {
-            UserDefaults.standard.set(data, forKey: prefix + id)
-        }
-    }
-}
-
 private enum DYSourceProbeState: Equatable {
     case idle
     case running
@@ -61,6 +43,10 @@ struct DYSourceCenterScreen: View {
             Section {
                 ForEach(feed.sources) { source in
                     sourceRow(source)
+                }
+                // 知道但没接通的源也列在这里，各写一句原因（小红书要签名）
+                ForEach(DYSourcePolicy.unwired.sorted(by: { $0.key < $1.key }), id: \.key) { entry in
+                    unwiredRow(entry.key, reason: entry.value)
                 }
             } header: {
                 HStack {
@@ -158,6 +144,20 @@ struct DYSourceCenterScreen: View {
                 .accessibilityIdentifier("source.signout")
             }
         }
+    }
+
+    /// 未接通的源：列出来 + 说清为什么（不然用户只会看到"这一项点了没用"）
+    private func unwiredRow(_ id: String, reason: String) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(presentation.color(.subtitle)).frame(width: 8, height: 8)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(id == "xiaohongshu" ? "小红书" : id).font(.system(size: 16))
+                Text(reason).font(.system(size: 12)).foregroundStyle(presentation.color(.subtitle))
+            }
+            Spacer()
+            Text("未接通").font(.system(size: 12)).foregroundStyle(presentation.color(.subtitle))
+        }
+        .accessibilityIdentifier("source.unwired.\(id)")
     }
 
     private func sourceRow(_ source: DYMediaSource) -> some View {

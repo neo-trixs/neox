@@ -113,7 +113,63 @@ final class DYRemoteSourceStore: ObservableObject {
                 DYLiveModel.log("DDREMOTE \(source.name) 取数失败：\(error.localizedDescription)")
             }
         }
+        // 内置源（不是"用户填地址"那种）：B 站官方 web 接口，不用登录就能拿到推荐流
+        out += await Self.bilibili(limit: limitPerSource)
+        return out.filter { DYSourcePreferenceStore.isEnabled($0.sourceID) }
+    }
+
+    static let bilibiliUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) "
+        + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1"
+
+    /// 哔哩哔哩推荐流（不登录）：`index/top/feed/rcmd` 给 bvid + cid，
+    /// 再取 `player/playurl?platform=html5` 拿直链 mp4 —— 带 Referer 就能播，
+    /// 跟抖音一样交给 DYStreamStore 边下边播。两个接口都要 UA + Referer，否则 412。
+    static func bilibili(limit: Int) async -> [DYMediaItem] {
+        guard DYSourcePolicy.isLive("bilibili"),
+              DYSourcePreferenceStore.isEnabled("bilibili"),
+              let url = URL(string: "https://api.bilibili.com/x/web-interface/index/top/feed/rcmd?ps=\(max(limit, 6))")
+        else { return [] }
+        func request(_ url: URL) -> URLRequest {
+            var r = URLRequest(url: url)
+            r.timeoutInterval = 12
+            r.setValue(bilibiliUA, forHTTPHeaderField: "User-Agent")
+            r.setValue("https://www.bilibili.com", forHTTPHeaderField: "Referer")
+            return r
+        }
+        guard let (data, _) = try? await URLSession.shared.data(for: request(url)),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let payload = root["data"] as? [String: Any],
+              let rows = payload["item"] as? [[String: Any]] else { return [] }
+
+        var out: [DYMediaItem] = []
+        for row in rows.prefix(limit) {
+            guard let bvid = row["bvid"] as? String, let cid = row["cid"] as? Int else { continue }
+            let play = await Self.bilibiliPlayURL(bvid: bvid, cid: cid, request: request)
+            let owner = (row["owner"] as? [String: Any])?["name"] as? String
+            out.append(DYMediaItem(id: "bilibili:\(bvid)", kind: .video,
+                                   title: (row["title"] as? String) ?? "B 站视频",
+                                   summary: owner,
+                                   cover: (row["pic"] as? String)?.replacingOccurrences(of: "http://", with: "https://"),
+                                   mediaURL: play,
+                                   pageURL: "https://www.bilibili.com/video/\(bvid)",
+                                   sourceID: "bilibili", sourceName: "哔哩哔哩",
+                                   tags: (row["tname"] as? String).map { [$0] } ?? []))
+        }
+        if !out.isEmpty { DYLiveModel.log("DDREMOTE B站 \(out.count) 条（可播 \(out.filter { $0.mediaURL != nil }.count)）") }
         return out
+    }
+
+    private static func bilibiliPlayURL(bvid: String, cid: Int,
+                                        request: (URL) -> URLRequest) async -> String? {
+        guard let url = URL(string: "https://api.bilibili.com/x/player/playurl"
+                            + "?bvid=\(bvid)&cid=\(cid)&qn=64&fnval=1&platform=html5&high_quality=1")
+        else { return nil }
+        guard let (data, _) = try? await URLSession.shared.data(for: request(url)),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let payload = root["data"] as? [String: Any],
+              let durl = payload["durl"] as? [[String: Any]],
+              let first = durl.first?["url"] as? String, !first.isEmpty else { return nil }
+        return first
     }
 
     /// JSON 契约（宽松外壳 + 常见字段）。纯函数：不联网，判据可以直接喂 JSON 测。

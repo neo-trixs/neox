@@ -492,6 +492,7 @@
   "source.signout",
   "source.test.\\(source.id)",
   "source.test.all",
+  "source.unwired.\\(id)",
   "storage.bytes.",
   "storage.clear",
   "storage.device-share",
