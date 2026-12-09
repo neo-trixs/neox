@@ -48,7 +48,11 @@ struct DYBottomTabBar: View {
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
             ForEach(DYRootTab.allCases) { tab in
-                Button { onSelect(tab) } label: {
+                Button {
+                    // 换 tab 只给「划过」那一档轻震：这是最频繁的动作，重了会烦
+                    if tab != selected { DYHaptics.play(.selection) }
+                    onSelect(tab)
+                } label: {
                     VStack(spacing: 4) {
                         ZStack(alignment: .topTrailing) {
                             Image(systemName: tab == selected ? tab.filledSymbol : tab.symbol)

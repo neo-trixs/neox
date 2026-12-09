@@ -136,7 +136,7 @@ struct PlayerGestureView: UIViewRepresentable {
                 let fraction = g.location(in: coordinateView).x / max(coordinateView?.bounds.width ?? 1, 1)
                 pressOpensMenu = parent.onContextMenu != nil && (0.3...0.7).contains(fraction)
                 if pressOpensMenu {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    DYHaptics.play(.selection)
                     parent.onContextMenu?()
                 } else {
                     #if DEBUG
@@ -149,7 +149,7 @@ struct PlayerGestureView: UIViewRepresentable {
                 let dy = g.location(in: view).y - pressStartY
                 if !pressLocked, abs(dy) > 50 {
                     pressLocked = true
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    DYHaptics.play(.impact)
                     if dy > 0 { parent.onLongPressLock() } else { parent.onLongPressUnlock() }
                 }
             case .ended, .cancelled, .failed:

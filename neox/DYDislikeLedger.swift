@@ -47,6 +47,18 @@ enum DYDislikeLedger {
         DYLiveModel.log("DDINTEREST 记下不感兴趣 id=\(item.id) 作者=\(authorID.prefix(8)) 标签=\(tags.prefix(3))")
     }
 
+    /// 撤销某条视频的负反馈（「撤销优于确认」：先执行，再给 3 秒反悔，不弹窗拦人）。
+    /// 返回是否真的撤销了东西 —— 没有记录就不该让界面假装撤销成功。
+    @discardableResult
+    static func undo(videoID: String, now: Date = Date()) -> Bool {
+        var signals = load(now: now)
+        let before = signals.count
+        signals.removeAll { $0.videoID == videoID }
+        guard signals.count != before else { return false }
+        save(signals)
+        return true
+    }
+
     static func reset() {
         defaults().removeObject(forKey: storageKey)
         DYLiveModel.log("DDINTEREST 已清空负反馈")

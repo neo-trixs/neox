@@ -121,6 +121,7 @@ extension DYRecommendFeedHost {
         guard let i = feed.items.firstIndex(where: { $0.id == id }) else { return }
         // 先记负反馈再删：下次启动同一条/同作者/同话题不会再被推回来
         DYDislikeLedger.record(feed.items[i])
+        DYHaptics.play(.warn)          // 负反馈要有"重一点"的手感，和点赞区分开
         let next = i + 1 < feed.items.count ? feed.items[i + 1].id : (i > 0 ? feed.items[i - 1].id : nil)
         scrollEndTask?.cancel(); userScrolling = false
         showComments = false

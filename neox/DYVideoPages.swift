@@ -285,6 +285,7 @@ struct DYUpstreamVideoPage: View {
         .ddSensoryFeedback(.impact(weight: .light), trigger: liked) { old, new in !old && new }
         .onLongPressGesture(minimumDuration: 0.35) {
             guard isCurrent, onBack == nil else { return }
+            DYHaptics.play(.impact)      // 长按成立要有"落定"的手感，否则用户不知道自己按够了没有
             showActions = true
         }
         .sheet(isPresented: $showActions) {
@@ -468,7 +469,8 @@ struct DYUpstreamVideoPage: View {
         [
             DYRailSlot(id: "douyin.like", icon: liked ? "heart.fill" : "heart",
                        text: DYFormat.count(item.stats.digg + (liked ? 1 : 0)),
-                       tint: liked ? theme.status.danger.color(for: scheme) : fg, action: onLike),
+                       tint: liked ? theme.status.danger.color(for: scheme) : fg,
+                       action: { DYHaptics.play(.impact); onLike() }),
             DYRailSlot(id: "douyin.comments", icon: "ellipsis.bubble",
                        text: DYFormat.count(item.stats.comment), tint: fg, action: onComments),
         ]

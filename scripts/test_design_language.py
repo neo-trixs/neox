@@ -73,6 +73,18 @@ for relative in SURFACES:
             continue
         problems.append(f"{relative} 里有裸圆角 {match.group(1)}：用 DYDesign.Radius.*")
 
+# 落地台账必须在（用户给的手感/体验清单，逐条要有"落到哪儿"）
+LEDGER = ROOT / "docs/interaction-principles.md"
+if not LEDGER.exists():
+    problems.append("缺 docs/interaction-principles.md —— 交互原则没有落地台账")
+else:
+    ledger = LEDGER.read_text(encoding="utf-8")
+    for section in ("操作手感", "响应速度", "状态管理", "软件架构", "人机交互",
+                    "信息架构", "视觉感知", "人体工学", "视觉工艺", "无障碍",
+                    "AI 交互", "容错", "设计系统"):
+        if section not in ledger:
+            problems.append(f"台账缺「{section}」这一节")
+
 if problems:
     print(f"设计语言判据：{len(problems)} 个问题")
     for problem in problems[:20]:

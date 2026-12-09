@@ -118,7 +118,7 @@ struct DYTouchpadPane: View {
                         axis = abs(v.translation.width) > abs(v.translation.height) ? .horizontal : .vertical
                     }
                     guard axis == .horizontal else { return }
-                    if !seeking { seeking = true; link.player?.seekBegan(); UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                    if !seeking { seeking = true; link.player?.seekBegan(); DYHaptics.play(.selection) }
                     link.player?.seekChanged(v.translation.width, max(size.width, 1))
                 }
                 .onEnded { v in
@@ -143,7 +143,7 @@ struct DYTouchpadPane: View {
                     let dy = drag.translation.height
                     guard abs(dy) > 50 else { return }
                     lockDone = true
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    DYHaptics.play(.impact)
                     if dy > 0 { link.player?.lockBoost() } else { link.player?.unlockBoost() }
                 })
             .ddOnChange(of: holding) { _, on in
@@ -151,7 +151,7 @@ struct DYTouchpadPane: View {
                     guard !seeking else { return }
                     boostOn = true; lockDone = false
                     link.player?.boost(true)
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    DYHaptics.play(.impact)
                 } else if boostOn {
                     boostOn = false
                     lastBoostEnd = Date()
@@ -168,7 +168,7 @@ struct DYTouchpadPane: View {
 
     private func page(_ step: Int) {
         guard let onPage else { return }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        DYHaptics.play(.selection)
         onPage(step)
     }
 }

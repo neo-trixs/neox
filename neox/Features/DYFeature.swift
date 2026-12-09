@@ -235,7 +235,7 @@ struct DYFeatureCenterScreen: View {
     }
 
     private func note(_ feature: DYFeature, _ on: Bool) {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        DYHaptics.play(.impact)
         withAnimation(.easeOut(duration: 0.12)) {
             flash = "\(feature.title)：\(on ? "开" : "关")"
         }
