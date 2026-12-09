@@ -145,6 +145,8 @@ struct DYUpstreamVideoPage: View {
     @State private var shareCoversOfflineVideo = false
     /// 右侧栏的分享键：转发面板（原来在「⋯」里，现在 ⋯ 只留评论/发弹幕）
     @State private var showShare = false
+    /// 长按画面弹出的「液态玻璃」动作面板
+    @State private var showActions = false
     @State private var saving = false
     @FocusState private var danmakuFocused: Bool
     @StateObject private var dm = DYDanmakuModel()
@@ -281,6 +283,20 @@ struct DYUpstreamVideoPage: View {
             }
         }
         .ddSensoryFeedback(.impact(weight: .light), trigger: liked) { old, new in !old && new }
+        .onLongPressGesture(minimumDuration: 0.35) {
+            guard isCurrent, onBack == nil else { return }
+            showActions = true
+        }
+        .sheet(isPresented: $showActions) {
+            DYVideoLongPressPanel(item: item, collected: collected, saving: saving,
+                                  onCollect: { onCollect(); showActions = false },
+                                  onSave: { save(); showActions = false },
+                                  onShare: { showActions = false; showShare = true },
+                                  onDislike: onDislike.map { action in { action(); showActions = false } })
+                .presentationDetents([.height(260)])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(.ultraThinMaterial)
+        }
         .sheet(isPresented: $showShare) {
             DYForwardScreen(item: item, fromOfflineLibrary: usesOfflineFile,
                             onlineActionsAllowed: offlinePlayback?.onlineActionsAllowed != false)
@@ -435,10 +451,9 @@ struct DYUpstreamVideoPage: View {
                 .opacity(chromeHidden ? 0 : 1)
                 .allowsHitTesting(!chromeHidden)
                 .accessibilityHidden(chromeHidden)
+            // 「⋯」不再常驻：长按画面弹出液态玻璃面板（下载 / 不感兴趣 / 分享 / 收藏）
             if immersed {
                 DYImmersiveExitButton(tint: fg) { withAnimation(.easeOut(duration: 0.2)) { immersive.on = false } }
-            } else {
-                moreMenu(fg)
             }
         }
         .themeShadow(.mediaLabel)
@@ -447,23 +462,17 @@ struct DYUpstreamVideoPage: View {
     /// 右侧栏只留「这条视频上的动作」：赞 / 评论 / 收藏 / 分享 / 不感兴趣。
     /// 搜索、铺满、倍速、静音、听书、自动连播都不是「这一条的动作」，全在设置页/功能中心，
     /// 不再占视频画面（用户口径：右侧只留动作，其余收进设置）。
+    /// 右栏只要两个：点赞、评论（用户口径）。
+    /// 其余（收藏/分享/下载/稍后再看/不感兴趣）都收进**长按视频弹出的液态玻璃面板** ——
+    /// 那些不是"看着就想点"的动作，摆在画面上只会一直挡着内容。
     private func railSlots(_ fg: Color) -> [DYRailSlot] {
-        var out = [
-            DYRailSlot(id: "douyin.like", icon: liked ? "heart.fill" : "heart", text: DYFormat.count(item.stats.digg + (liked ? 1 : 0)),
+        [
+            DYRailSlot(id: "douyin.like", icon: liked ? "heart.fill" : "heart",
+                       text: DYFormat.count(item.stats.digg + (liked ? 1 : 0)),
                        tint: liked ? theme.status.danger.color(for: scheme) : fg, action: onLike),
-            DYRailSlot(id: "douyin.comments", icon: "ellipsis.bubble", text: DYFormat.count(item.stats.comment), tint: fg, action: onComments),
-            DYRailSlot(id: "douyin.collect", icon: collected ? "star.fill" : "star", text: DYFormat.count(item.stats.collect + (collected ? 1 : 0)),
-                       tint: collected ? theme.status.warning.color(for: scheme) : fg, action: onCollect),
-            DYRailSlot(id: "douyin.share", icon: "arrowshape.turn.up.right", tint: fg, action: { showShare = true }),
+            DYRailSlot(id: "douyin.comments", icon: "ellipsis.bubble",
+                       text: DYFormat.count(item.stats.comment), tint: fg, action: onComments),
         ]
-        if bridge != nil {
-            out.append(DYRailSlot(id: "douyin.save", icon: "arrow.down.to.line", tint: fg, action: save))
-            out.append(DYRailSlot(id: "douyin.watchlater.add", icon: "clock", tint: fg, action: addWatchLater))
-        }
-        if let onDislike {
-            out.append(DYRailSlot(id: "douyin.dislike", icon: "hand.thumbsdown", tint: fg, action: onDislike))
-        }
-        return out
     }
 
     private func rateTitle(_ r: Double) -> String { r == 1 ? "正常速度" : String(format: "%g 倍速", r) }
@@ -594,6 +603,8 @@ struct DYClassicVideoPage: View {
     @AppStorage("douyin_autoplay_v1") private var autoNext = true
     @State private var heart = false
     @State private var showShare = false
+    /// 长按画面弹出的「液态玻璃」动作面板
+    @State private var showActions = false
     @State private var showOptions = false
     /// 从「视频设置 → 全部开关」进来时的功能中心
     @State private var showFeatures = false

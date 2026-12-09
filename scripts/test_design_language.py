@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""判据：全 App 一套设计语言 —— 圆角 / 间距 / 字号 / 语义色只有一处定义。
+
+用户原话：「app 的样式主题外观都要保持一套语言设计风格」。
+这件事没法靠"每次注意一下"保证：几轮下来同一个东西在各页面各有各的数
+（发现卡片 16、设置行 12、面板 18；次要文字一处 .secondary、一处 #8E8E93）。
+所以钉一条结构判据：
+
+  1. neox/DYDesignTokens.swift 必须存在，且四组 token 齐全（Radius / Space / Font / Palette）；
+  2. 被"接管"的界面文件里不许再写裸圆角数字、裸十六进制色（颜色必须走语义 token）；
+  3. 每个接管文件都要真的用上 DYDesign（不然 token 只是摆设）。
+
+新页面要不要纳入：先把自己的数换成 token，再把文件名加进 SURFACES。
+没纳入的文件不在判据范围内 —— 这样这条判据永远绿得有意义，不会一上线就一片红。
+
+Run: python3 scripts/test_design_language.py
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOKENS = ROOT / "neox/DYDesignTokens.swift"
+
+# 已经统一到 token 的界面（新增页面按上面说明往里加）
+SURFACES = [
+    "neox/DYDiscoverScreen.swift",
+    "neox/DYVideoLongPressPanel.swift",
+    "neox/DYMediaPlayerViews.swift",
+    "neox/DYMineScreen.swift",
+]
+
+REQUIRED = {
+    "Radius": ("small", "card", "panel", "capsule"),
+    "Space": ("xs", "s", "m", "l", "xl", "page"),
+    "Font": ("pageTitle", "sectionTitle", "rowTitle", "cardTitle", "body", "caption", "tiny"),
+    "Palette": ("textPrimary", "textSecondary", "cardFill", "pageFill", "glassStroke",
+                "onMedia", "onMediaSecondary", "danger", "success"),
+}
+
+problems: list[str] = []
+
+if not TOKENS.exists():
+    problems.append("缺 neox/DYDesignTokens.swift —— 没有单一真源，设计语言就只能靠人记")
+else:
+    tokens = TOKENS.read_text(encoding="utf-8")
+    for group, names in REQUIRED.items():
+        block = re.search(rf"enum {group} \{{(.*?)\n    \}}", tokens, re.S)
+        if not block:
+            problems.append(f"token 组 {group} 不存在")
+            continue
+        for name in names:
+            if f"static let {name}" not in block.group(1):
+                problems.append(f"token 组 {group} 缺 {name}")
+
+for relative in SURFACES:
+    path = ROOT / relative
+    if not path.exists():
+        problems.append(f"{relative} 不存在（SURFACES 该更新了）")
+        continue
+    text = path.read_text(encoding="utf-8")
+    code = "\n".join(line for line in text.splitlines()
+                     if not line.strip().startswith(("//", "///")))
+    if "DYDesign." not in code:
+        problems.append(f"{relative} 没有用 DYDesign token（列进 SURFACES 却不接，等于没统一）")
+    for match in re.finditer(r"Color\(hex:\s*0x([0-9A-Fa-f]{6})", code):
+        problems.append(f"{relative} 里有裸十六进制色 0x{match.group(1)}：颜色要走语义 token")
+    for match in re.finditer(r"cornerRadius:\s*(\d+(?:\.\d+)?)", code):
+        if f"DYDesign.Radius" in match.group(0):
+            continue
+        problems.append(f"{relative} 里有裸圆角 {match.group(1)}：用 DYDesign.Radius.*")
+
+if problems:
+    print(f"设计语言判据：{len(problems)} 个问题")
+    for problem in problems[:20]:
+        print("  ✗ " + problem)
+    sys.exit(1)
+print(f"设计语言判据：{len(REQUIRED)} 组 token 齐全，{len(SURFACES)} 个页面已接 token")

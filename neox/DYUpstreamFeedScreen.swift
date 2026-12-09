@@ -271,6 +271,9 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 if currentIndex != nil { feed.remix(after: currentIndex, keepAll: true) }
                 await feed.loadMore(bridge)
                 feed.mergeUnifiedMedia()   // 统一媒体源：瓜果那一份并进来（去重 + 去掉放不出来的）
+                // 外部源（电台 / 小说 / 用户自己加的 JSON 源）也并进同一条流：
+                // 推荐 = 登录账号的内容 + 各数据源的内容，融合后再排
+                await feed.mergeRemoteSources()
                 if currentID == nil { currentID = feed.items.first?.id }
                 focusCurrent()
             }

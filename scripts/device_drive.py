@@ -49,12 +49,12 @@ STEPS = [
     ("切到「信息」", "iphone_tap_element", {"id": "douyin.tab.messages"}, "douyin.tab.messages"),
     ("切到「我」", "iphone_tap_element", {"id": "douyin.tab.mine"}, "douyin.mine.features"),
     ("进功能中心", "iphone_tap_element", {"id": "douyin.mine.features"}, "feature.center"),
-    ("拨一个可自由选择的开关", "iphone_tap_element", {"id": "feature.autoplay"}, None),
+    ("拨一个可自由选择的开关", "iphone_tap_element", {"id": "feature.precache"}, None),
     ("回「推荐」页", "iphone_tap_element", {"id": "douyin.tab.discover"}, "douyin.tab.discover"),
 ]
 
 SMOKE_IDS = ["douyin.tab.discover", "douyin.tab.messages", "douyin.tab.mine",
-             "douyin.mine.features", "feature.center", "feature.autoplay"]
+             "douyin.mine.features", "feature.center", "feature.precache"]
 
 
 # ---------------------------------------------------------------- 标识符真源

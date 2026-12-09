@@ -136,6 +136,8 @@ private extension Double {
                 str(ROOT/'neox/DYUnifiedMedia.swift'), str(ROOT/'neox/DYMediaSource.swift'),
                 # 「不感兴趣」的负反馈现在挂在 allowedRecommendations 上，模型要能被编进来
                 str(ROOT/'neox/Models/DYDislikeSignal.swift'), str(ROOT/'neox/DYDislikeLedger.swift'),
+                # 推荐流现在还会并「外部源」（DYRemoteSourceStore）
+                str(ROOT/'neox/Models/DYRemoteSource.swift'), str(ROOT/'neox/DYRemoteSourceStore.swift'),
                 str(ROOT/'Packages/NeoxCore/Sources/NeoxCore/DYHashtag.swift'), str(filter_copy),
                 str(test), '-o', str(d/'verify')], check=True)
             subprocess.run([str(d/'verify')], check=True)

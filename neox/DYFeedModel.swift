@@ -63,6 +63,22 @@ final class DYFeedModel: ObservableObject {
         UserDefaults.standard.object(forKey: "douyin_union_media_v1") as? Bool ?? true
     }
 
+    /// 把「外部源」（用户自己加的 / 内置的电台·小说）并进推荐流。
+    /// 推荐不该只有抖音：登录账号的内容 + 各数据源的内容要融成一条流再排（用户口径）。
+    func mergeRemoteSources(limitPerSource: Int = 6) async {
+        guard unionMedia else { return }
+        let items = await DYRemoteSourceStore.shared.items(limitPerSource: limitPerSource)
+        guard !items.isEmpty else { return }
+        let feed = DYMediaFeed(version: 1, generatedAt: nil, sources: [], items: items)
+        let extra = DYUnifiedMedia.awemes(from: feed)
+        guard !extra.isEmpty else { return }
+        let before = self.items.count
+        self.items = DYUnifiedMedia.merge(self.items, extra)
+        if self.items.count != before {
+            DYLiveModel.log("DDREMOTE 并入推荐 \(self.items.count - before) 条（外部源），共 \(self.items.count)")
+        }
+    }
+
     /// 把瓜果那一份并进当前流。幂等：重复调用只会被去重掉。
     func mergeUnifiedMedia() {
         guard unionMedia else { return }

@@ -32,6 +32,7 @@ struct DYDiscoverScreen: View {
     @State private var recommend = true
     @State private var account = DYIdentityStore.load()
     @State private var showLogin = false
+    @State private var web: DYWebTarget?
     /// 实时源（Hacker News 走官方 JSON 接口）：静态 media_feed.json 里放不了会变的新闻，
     /// 所以这一类源在页面出现时现取。取不到就是空，不编占位条目。
     @State private var liveItems: [DYMediaItem] = []
@@ -173,6 +174,9 @@ struct DYDiscoverScreen: View {
             .dyIMPresentation(scheme)
         }
         // 播放器面板挂在 NavigationStack 外面：同一个视图上连挂两个 sheet 会互相顶掉
+        .fullScreenCover(item: $web) { target in
+            DouyinWebScreen(start: target.url)
+        }
         .sheet(isPresented: $player.expanded) {
             DYMediaPlayerPanel()
                 .presentationDetents([.large])
@@ -240,7 +244,7 @@ struct DYDiscoverScreen: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(presentation.color(.listRow), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(presentation.color(.listRow), in: RoundedRectangle(cornerRadius: DYDesign.Radius.small, style: .continuous))
             .padding(.horizontal, 16)
         }
         .buttonStyle(.plain)
@@ -368,12 +372,15 @@ struct DYDiscoverScreen: View {
                     if let media = item.mediaURL, !media.isEmpty {
                         player.play(item)
                         player.expanded = true
+                    } else if let raw = item.pageURL, let url = URL(string: raw) {
+                        // 只有信息没有流：直接开原站（以前这里什么都不做，看起来就是"点了没反应"）
+                        web = DYWebTarget(url: url)
                     } else {
                         onOpenFeed()
                     }
                 } label: {
                     ZStack(alignment: .bottomLeading) {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous)
                             .fill(presentation.color(.accent).opacity(0.16))
                         // 有封面就显示真图（缩略图下采样，滚动不抖）；没有才退回图标
                         if let cover = item.cover.flatMap(URL.init(string:)) {
@@ -399,12 +406,12 @@ struct DYDiscoverScreen: View {
                     .overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title)
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(DYDesign.Font.cardTitle)
                                 .foregroundStyle(.white)  // scrim: 压在封面上的黑渐变上，两种模式都可见
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                             Text(sourceName(item.sourceID))
-                                .font(.system(size: 11))
+                                .font(DYDesign.Font.tiny)
                                 .foregroundStyle(.white.opacity(0.75))  // scrim: 同上
                                 .lineLimit(1)
                         }
@@ -412,8 +419,8 @@ struct DYDiscoverScreen: View {
                         .padding(.bottom, 8)
                         .allowsHitTesting(false)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .clipShape(RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous)
                         .strokeBorder(.white.opacity(0.10), lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
@@ -484,7 +491,7 @@ struct DYDiscoverScreen: View {
                 }
             }
             .background(presentation.color(.listRow))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DYDesign.Radius.small, style: .continuous))
             .padding(.horizontal, 16)
 
             if silent > 0 {

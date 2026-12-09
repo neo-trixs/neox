@@ -73,8 +73,8 @@ struct DYMineScreen: View {
         NavigationStack {
             stageView
                 // 左缘右滑返回（和左上「返回」同条件：经典模式下「我的」是底部 Tab，没有上一层）
-                .dyEdgeBack(enabled: stage == .profile && !embedded
-                            && chromeModeRaw != DDChromeMode.duoClassic.rawValue) { dismiss() }
+                // 左滑退出：两级都要能退（用户反馈一级账号列表既没有返回键也划不走）
+                .dyEdgeBack(enabled: !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue) { dismiss() }
                 .modifier(DYSystemTabBar())
                 .navigationTitle(stage == .accounts ? "我" : (user?.name ?? "我"))
                 // 三个标签页统一大标题：切页时标题位置不跳，才像同一个 App
@@ -82,10 +82,14 @@ struct DYMineScreen: View {
                 .dyIMPresentation(scheme)
                 .toolbar(embedded ? .hidden : .automatic, for: .navigationBar)
                 .toolbar {
-                    if stage == .profile && !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue {
+                    // 返回键两级都在：一级回上一层页面，二级回账号列表
+                    if !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue {
                         ToolbarItem(placement: .navigation) {
-                            Button("返回", systemImage: "chevron.backward") { dismiss() }
-                                .accessibilityIdentifier("douyin.mine.back")
+                            Button("返回", systemImage: "chevron.backward") {
+                                if stage == .profile { stage = .accounts } else { dismiss() }
+                            }
+                            .accessibilityIdentifier("douyin.mine.back")
+                            .accessibilityIdentifier("mine.back")
                         }
                     }
                     // 嵌在信息页（简洁 / 极简）时「账号」在右侧栏，顶栏不放，免得跟返回键挤在一起
@@ -177,7 +181,7 @@ struct DYMineScreen: View {
                     Button {
                         stage = .profile
                     } label: {
-                        accountRow(symbol: "play.square.fill", tint: .pink, name: "抖音",
+                        accountRow(symbol: "play.square.fill", tint: DYDesign.Palette.brandDouyin, name: "抖音",
                                    detail: "未登录 · 点进去登录", chevron: true)
                     }
                     .buttonStyle(.plain)
@@ -187,7 +191,7 @@ struct DYMineScreen: View {
                         Button {
                             stage = .profile
                         } label: {
-                            accountRow(symbol: "play.square.fill", tint: .pink, name: account.name,
+                            accountRow(symbol: "play.square.fill", tint: DYDesign.Palette.brandDouyin, name: account.name,
                                        detail: account.id == accountStore.currentID ? "当前账号" : "点进去看主页",
                                        chevron: true)
                         }
@@ -195,7 +199,7 @@ struct DYMineScreen: View {
                         .accessibilityIdentifier("mine.account.douyin.\(account.id)")
                     }
                 }
-                accountRow(symbol: "sparkles", tint: Color(hex: 0xFB7299), name: "Bilibili",
+                accountRow(symbol: "sparkles", tint: DYDesign.Palette.brandBilibili, name: "Bilibili",
                            detail: DYIdentityStore.load().isSignedIn
                                ? "已登录 · \(DYIdentityStore.load().nickname)" : "匿名可取数，登录后内容更多",
                            chevron: true)
@@ -224,12 +228,6 @@ struct DYMineScreen: View {
                 }
                 .accessibilityIdentifier("mine.settings")
 
-                Button {
-                    showFeatures = true
-                } label: {
-                    Label("功能中心", systemImage: "switch.2")
-                }
-                .accessibilityIdentifier("mine.features")
             }
         }
         .listStyle(.insetGrouped)
@@ -243,10 +241,11 @@ struct DYMineScreen: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: 38, height: 38)
-                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(tint.opacity(0.14),
+                            in: RoundedRectangle(cornerRadius: DYDesign.Radius.small, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.system(size: 16, weight: .medium))
-                Text(detail).font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(name).font(DYDesign.Font.rowTitle).foregroundStyle(DYDesign.Palette.textPrimary)
+                Text(detail).font(DYDesign.Font.caption).foregroundStyle(DYDesign.Palette.textSecondary)
             }
             Spacer(minLength: 8)
             if chevron {

@@ -42,7 +42,7 @@ struct DYMiniPlayerBar: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous))
             .padding(.horizontal, 12)
             .contentShape(Rectangle())
             .onTapGesture { store.expanded = true }
@@ -56,12 +56,12 @@ struct DYMiniPlayerBar: View {
             CachedAsyncImage(url: url) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
-                RoundedRectangle(cornerRadius: 8).fill(.quaternary)
+                RoundedRectangle(cornerRadius: DYDesign.Radius.small).fill(.quaternary)
             }
             .frame(width: side, height: side)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DYDesign.Radius.small, style: .continuous))
         } else {
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: DYDesign.Radius.small)
                 .fill(.quaternary)
                 .frame(width: side, height: side)
                 .overlay(Image(systemName: "waveform").font(.system(size: 16)))
@@ -84,14 +84,14 @@ struct DYMediaPlayerPanel: View {
                 CachedAsyncImage(url: url) { image in
                     image.resizable().scaledToFill()
                 } placeholder: {
-                    RoundedRectangle(cornerRadius: 18).fill(.quaternary)
+                    RoundedRectangle(cornerRadius: DYDesign.Radius.panel).fill(.quaternary)
                 }
                 .frame(maxWidth: .infinity)
                 .aspectRatio(1, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DYDesign.Radius.panel, style: .continuous))
                 .padding(.horizontal, 24)
             } else {
-                RoundedRectangle(cornerRadius: 18).fill(.quaternary)
+                RoundedRectangle(cornerRadius: DYDesign.Radius.panel).fill(.quaternary)
                     .aspectRatio(1, contentMode: .fit)
                     .overlay(Image(systemName: "waveform").font(.system(size: 48)))
                     .padding(.horizontal, 24)

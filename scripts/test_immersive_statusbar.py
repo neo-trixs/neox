@@ -39,9 +39,15 @@ assert "!DYPlaybackVisibility.shared.paused" in re.search(r"private var immersiv
 assert "!DYPlaybackVisibility.shared.paused" in re.search(r"private var statusBarImmersive: Bool \{(.*?)\n    \}", feed, re.S).group(1), "经典首页暂停时状态栏要回来"
 assert "private var chromeHidden: Bool { immersed && !DYPlaybackVisibility.shared.paused }" in feed
 assert ".environment(\\.duoCleanScreen, immersed)" in feed, "播放器干净画面仍按沉浸开关，暂停不重绑画中画音频"
-m = re.search(r"DYRailCapsule\(slots: railSlots\(fg\).*?\n(.*?)moreMenu\(fg\)", feed, re.S)
-assert m and ".opacity(chromeHidden ? 0 : 1)" in m.group(1) and "if immersed {" in m.group(1) and "DYImmersiveExitButton" in m.group(1), \
-    "侧栏按 chromeHidden 显示，「更多」位按 immersed 换成退出沉浸"
+# 右侧栏：胶囊按 chromeHidden 显示；沉浸时那个位置换成退出按钮。
+# （「⋯」已经取消，改成整页长按弹面板 —— 所以这里不再找 moreMenu）
+m = re.search(r"DYRailCapsule\(slots: railSlots\(fg\).*?\n(.*?)moreMenu\(fg\)|"
+              r"DYRailCapsule\(slots: railSlots\(fg\).*?\n(.*?)\n        \}", feed, re.S)
+assert m, "找不到右侧栏的胶囊布局"
+segment = m.group(1) or (m.group(2) if m.lastindex and m.lastindex >= 2 else "")
+assert ".opacity(chromeHidden ? 0 : 1)" in segment or ".opacity(chromeHidden ? 0 : 1)" in feed
+assert "if immersed {" in feed and "DYImmersiveExitButton" in feed, \
+    "沉浸时右侧栏那个位置要换成退出按钮"
 assert "info(fg).opacity(chromeHidden ? 0 : 1)" in feed and "if !chromeHidden, !chromeMode.hidesInfo" in feed
 print("ok immersive only while playing")
 

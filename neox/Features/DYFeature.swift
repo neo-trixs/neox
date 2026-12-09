@@ -82,13 +82,7 @@ struct DYFeature: Identifiable {
 enum DYFeatureCatalog {
     /// 单表：所有开关按组排列。**新增能力只加一行**，别去别处再造一个入口。
     static let all: [DYFeature] = [
-        // 播放
-        DYFeature(id: "autoplay", group: .playback, adjustable: true, pinned: true, title: "自动连播",
-                  subtitle: "播完自动滑到下一条", key: "douyin_autoplay_v1", default: false),
-        DYFeature(id: "mute", group: .playback, adjustable: true, pinned: true, title: "默认静音",
-                  subtitle: "进来先不出声，需要时在播放页取消", key: "douyin_muted_v1", default: false),
-        DYFeature(id: "bgplay", group: .playback, adjustable: true, title: "后台播放",
-                  subtitle: "切后台继续出声", key: "douyin_bg_play_v1", default: false),
+        // 播放（静音 / 听书模式 / 自动连播 / 铺满 已统一到设置页「播放」分组，这里不再重复登记）
         DYFeature(id: "precache", group: .playback, adjustable: true, pinned: true, title: "自动缓存下一个视频",
                   subtitle: "滑到下一条秒开；关掉更省流量和存储", key: "douyin_precache_next_v1"),
         DYFeature(id: "autopip", group: .playback, adjustable: true, title: "离开应用自动画中画",

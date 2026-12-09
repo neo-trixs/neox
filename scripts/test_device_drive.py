@@ -49,7 +49,7 @@ class DeviceDriveTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         taps = [c["arguments"].get("id") for c in calls if c["tool"] == "iphone_tap_element"]
         self.assertEqual(taps, ["douyin.tab.messages", "douyin.tab.mine",
-                                "douyin.mine.features", "feature.autoplay",
+                                "douyin.mine.features", "feature.precache",
                                 "douyin.tab.discover"])
         # 每一步都先等后动：wait_for 次数不少于带期望的步骤数
         waits = [c for c in calls if c["tool"] == "iphone_wait_for"]
@@ -92,7 +92,7 @@ class DeviceDriveTests(unittest.TestCase):
         self.assertEqual(finished.returncode, 0, finished.stderr)
         ids = set(finished.stdout.split())
         for ident in ("douyin.tab.discover", "douyin.tab.messages", "douyin.tab.mine",
-                      "douyin.mine.features", "feature.center", "feature.autoplay"):
+                      "douyin.mine.features", "feature.center", "feature.precache"):
             self.assertIn(ident, ids)
         self.assertTrue(any(i.startswith("feature.") and i != "feature.center" for i in ids),
                         "功能中心的行 id 没进来 —— 清单没递归扫子目录")

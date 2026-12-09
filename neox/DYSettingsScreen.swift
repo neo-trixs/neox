@@ -120,19 +120,6 @@ struct DYSettingsScreen: View {
                 }
 
                 Section {
-                    // 清晰度与弹幕密度是引擎参数，已搬进功能中心（单一真源，改一处就够）
-                    NavigationLink {
-                        DYFeatureCenterScreen()
-                    } label: {
-                        DDSettingRow(icon: "dial.medium", tint: DDSettingTint.blue, title: "清晰度 / 弹幕密度",
-                                     subtitle: "已移到功能中心，跟其它开关放在一起") {
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
-                        }
-                    }
-                    .accessibilityIdentifier("settings.engine.center")
-                } header: { Text("播放引擎") }
-
-                Section {
                     NavigationLink {
                         DYIMChatListScreen()
                     } label: {

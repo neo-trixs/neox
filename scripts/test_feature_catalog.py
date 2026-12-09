@@ -146,8 +146,8 @@ def main() -> int:
     for legacy in ("settings.quality.wifi", "settings.quality.cellular", "douyin.danmaku.density"):
         if legacy in settings:
             problems.append(f"设置页还留着 {legacy} —— 它已搬进功能中心，两处会打架")
-    if "settings.engine.center" not in settings:
-        problems.append("设置页没有再指向功能中心的入口（settings.engine.center）")
+    if "settings.feature.center" not in settings:
+        problems.append("设置页没有再指向功能中心的入口（settings.feature.center）")
 
     # 选择器行必须带 choices 与 defaultChoice（不然 Picker 没选项/没默认值）
     text = CATALOG.read_text()

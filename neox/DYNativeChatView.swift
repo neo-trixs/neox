@@ -303,10 +303,13 @@ struct DYNativeChatView: View {
         case .text(let t):
             emojiStore.rich(t)
                 .font(.body)
-                .foregroundStyle(mine ? Color.white : Color.primary)
+                // 以前是「我的气泡 = 强调色 + 白字」：亮色主题下强调色偏浅时白字根本读不出来
+                //（用户反馈「聊天界面字体白色」）。改成 WeChat 那套气泡配色（见 DYTelegram.color），
+                // 和新的 IM 聊天页同一口径：日间浅绿 + 黑字，夜间深绿 + 白字。
+                .foregroundStyle(DYTelegram.color(mine ? .bubbleTextOut : .bubbleTextIn, scheme))
                 .textSelection(.enabled)
                 .padding(.horizontal, 12).padding(.vertical, 9)
-                .background(mine ? theme.accent.color(for: scheme) : Color(.secondarySystemBackground),
+                .background(DYTelegram.color(mine ? .bubbleOut : .bubbleIn, scheme),
                             in: RoundedRectangle(cornerRadius: 16))
         case .sticker(let url, let w, let h):
             media(url, w: w, h: h, maxSide: 120, corner: 0)
