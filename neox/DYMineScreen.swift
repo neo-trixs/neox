@@ -46,8 +46,8 @@ struct DYMineScreen: View {
     @State private var clearingHistory = false
     /// App 内登录页（DYAppLoginScreen）；检测到未登录时进「我的」先弹它
     @State private var showLogin = false
-    /// B 站账号说明（登录态未接入，内容本身不需要登录）
-    @State private var showBilibiliInfo = false
+    /// B 站账号密码登录（内容本身不需要登录，登录是为了关注/收藏/历史与关注流）
+    @State private var showBilibiliLogin = false
     @State private var showAccounts = false
     /// 发布作品：开抖音创作者中心的上传页（DYUploadScreen），关掉后刷新作品列表
     @State private var showUpload = false
@@ -206,10 +206,9 @@ struct DYMineScreen: View {
                                ? "已登录 · \(DYIdentityStore.load().nickname)" : "匿名可取数，登录后内容更多",
                            chevron: true)
                     .contentShape(Rectangle())
-                    // 点 B 站原来弹的是**抖音**登录页 —— 登完也不会变成 B 站账号，
-                    // 用户看到的就是"B 站登录不了"。B 站内容走公开接口（不需要登录），
-                    // 账号态要单独抓 cookie，还没接：这里如实说明，而不是给一个假入口。
-                    .onTapGesture { showBilibiliInfo = true }
+                    // 点 B 站原来弹的是**抖音**登录页（登完也不是 B 站账号 = "登录不了"）。
+                    // 现在给真正的 B 站登录：账号 + 密码（原生 RSA 加密，不走网页桥）。
+                    .onTapGesture { showBilibiliLogin = true }
                     .accessibilityIdentifier("mine.account.bilibili")
             } header: {
                 Text("账号")
@@ -430,6 +429,9 @@ struct DYMineScreen: View {
         }
         .sheet(isPresented: $showFeatures) {
             NavigationStack { DYFeatureCenterScreen() }
+        }
+        .sheet(isPresented: $showBilibiliLogin) {
+            DYBilibiliLoginScreen(onDone: { showBilibiliLogin = false; onLogin() })
         }
         .sheet(isPresented: $showBilibiliInfo) {
             NavigationStack {
