@@ -105,6 +105,30 @@ struct DYMediaFeed: Codable {
     }
 }
 
+/// 哪些源现在真的能用。
+///
+/// 这一层是**实测结论**，不是猜的：装到真机上的 build 里，除抖音外其它源的数据
+/// 加载失败（列表能出来、点进去播不了/拉不到详情）。与其让用户点到坏条目，
+/// 不如先只上架验证过的那一个源，其它源保留登记但不下发内容。
+///
+/// 放回一个源的条件（写在这里，避免“想起来了就加”）：
+///   1. `media_feed.json` 里它的条目 mediaURL 能直出（不是网页地址）；
+///   2. 真机实测能播/能看，且失败时能给出可读的原因；
+///   3. 同时补一条判据，证明它在清单里且契约完整。
+///
+/// 判据见 scripts/test_source_center.py（DYSourcePolicy.live 必须含抖音，且其余源不参与下发）。
+enum DYSourcePolicy {
+    /// 小写 sourceID。`douyin` 是 App 自己的原生链路，不依赖 media_feed.json。
+    static let live: Set<String> = ["douyin"]
+
+    static func isLive(_ sourceID: String) -> Bool {
+        live.contains(sourceID.lowercased())
+    }
+
+    /// 下架原因（界面上要说清楚，而不是留一片空白）
+    static let parkedReason = "其余数据源暂时下架（数据加载失败），修好后会逐个放回"
+}
+
 /// 读取媒体源数据（Documents 覆盖包内）。
 enum DYMediaStore {
     static let fileName = "media_feed.json"
@@ -114,8 +138,12 @@ enum DYMediaStore {
             guard let url else { continue }
             do {
                 let data = try Data(contentsOf: url)
-                let feed = try JSONDecoder().decode(DYMediaFeed.self, from: data)
-                DYMangoLog.record("媒体源加载：\(url.lastPathComponent) 源 \(feed.sources.count) 条 \(feed.items.count)")
+                var feed = try JSONDecoder().decode(DYMediaFeed.self, from: data)
+                // 先只要“验证过能用”的源：下架的条目留在文件里，不下发就不会被点到。
+                let parked = feed.items.filter { !DYSourcePolicy.isLive($0.sourceID) }
+                feed.items = feed.items.filter { DYSourcePolicy.isLive($0.sourceID) }
+                DYMangoLog.record("媒体源加载：\(url.lastPathComponent) 源 \(feed.sources.count) "
+                                  + "上架条目 \(feed.items.count) 已下架 \(parked.count)")
                 return feed
             } catch {
                 DYMangoLog.record("媒体源解析失败 \(url.lastPathComponent): \(error.localizedDescription)")

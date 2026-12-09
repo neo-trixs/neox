@@ -28,14 +28,17 @@ def require(condition: bool, message: str) -> None:
 
 
 tabs = read(ROOT / "neox/DYBottomTab.swift")
-require("case discover, messages, mine" in tabs,
-        "底栏顺序不是 发现 / 信息 / 我（顺序即主张）")
-for title in ('case .discover: "发现"', 'case .messages: "信息"', 'case .mine: "我"'):
+require("case recommend, discover, messages, mine" in tabs,
+        "底栏顺序不是 推荐 / 发现 / 信息 / 我（顺序即主张：第一眼是内容）")
+for title in ('case .recommend: "推荐"', 'case .discover: "发现"',
+              'case .messages: "信息"', 'case .mine: "我"'):
     require(title in tabs, f"底栏标题没对上：{title}")
 
 feed_screen = read(ROOT / "neox/DYUpstreamFeedScreen.swift")
-require("DYBottomTabBar(selected: .discover" in feed_screen,
-        "底栏默认选中项还是旧的（打开 App 应该落在「发现」）")
+require("DYBottomTabBar(selected: .recommend" in feed_screen,
+        "底栏默认选中项还是旧的（打开 App 应该落在「推荐」）")
+require("case .recommend:" in feed_screen,
+        "底栏「推荐」没接线：点它应该关掉盖层回到视频流")
 
 center = read(ROOT / "neox/DYSourceCenterScreen.swift")
 require(bool(center), "缺数据源中心页")
@@ -74,6 +77,21 @@ tabs_spec = {
     "信息": ("neox/IM/DYIMChatListScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
     "我": ("neox/DYMineScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
 }
+# ---- 「我」是两级：一级是登录的多平台账号列表，点进去才是某个平台的主页（用户口径）
+mine = read(ROOT / "neox/DYMineScreen.swift")
+require("enum DYMineStage" in mine and "case accounts" in mine and "case profile" in mine,
+        "「我」没有分成两级（账号列表 → 个人主页）")
+require('accessibilityIdentifier("mine.accounts.list")' in mine,
+        "「我」的第一级不是账号列表（又直接把抖音主页当一级了）")
+require('accessibilityIdentifier("mine.account.bilibili")' in mine,
+        "账号列表里没有第二个平台（多平台账号根本没地方列）")
+
+# ---- 只下发「验证过能用」的源：其余源数据加载失败，先下架
+media = read(ROOT / "neox/DYMediaSource.swift")
+require("enum DYSourcePolicy" in media, "没有源可用性清单（下架的源依旧会下发内容）")
+require("\"douyin\"" in media, "可用源里必须包含抖音（它是现在唯一能播的）")
+require("DYSourcePolicy.isLive" in media, "加载 media_feed.json 时没按可用性过滤")
+
 for label, (path, marker) in tabs_spec.items():
     text = read(ROOT / path)
     require(bool(text), f"「{label}」页找不到：{path}")

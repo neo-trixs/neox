@@ -40,9 +40,12 @@ for tone in ("listBackground", "listRow", "separator", "title", "subtitle", "tim
 
 # 每个色都要有日夜两套（用 night 三元判断出现次数兜底）
 require(theme.count("night ?") >= 10, "关键色只给了一套配色（丢掉夜间模式就等于没做）")
-require("0x0088CC" in theme and "0x3390EC" in theme, "强调色应为日 #0088CC / 夜 #3390EC")
-require("0x17212B" in theme, "夜间列表底色应为 #17212B")
-require("0xE1FFC7" in theme and "0x2B5278" in theme, "我的气泡应为日浅绿 / 夜深蓝")
+# 配色口径：WeChat 观感（用户要求「参考 WeChat 的对话 UI」）。
+# 这里只钉「产品口径」的值；**能不能读**由 scripts/test_chat_contrast.py 算 WCAG 比值来钉。
+require("0x95EC69" in theme, "我的气泡日间应为 WeChat 绿 #95EC69")
+require("0xEDEDED" in theme, "聊天页底色应为 WeChat 灰 #EDEDED")
+require("0x111111" in theme, "日间正文应为 #111111（黑白分明）")
+require("0x07C160" in theme or "0x0E7A3C" in theme, "强调色应为 WeChat 绿系")
 
 # 列表尺寸：Telegram 观感（头像 54、标题 17 semibold、预览 15、时间 13、分隔线缩进 78）
 require("avatarSize: CGFloat = 54" in theme, "头像应为 54pt（Telegram 列表行）")

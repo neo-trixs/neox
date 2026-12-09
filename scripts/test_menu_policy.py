@@ -33,8 +33,8 @@ problems: list[str] = []
 # 1. 三个页签 + 可定位的 id
 cases = re.search(r"^\s*case ([\w\s,]+)$", TAB, re.M)
 names = {item.strip() for item in cases.group(1).split(",")} if cases else set()
-if names != {"discover", "messages", "mine"}:
-    problems.append(f"底部页签应为 discover/messages/mine，实际 {sorted(names)}")
+if names != {"recommend", "discover", "messages", "mine"}:
+    problems.append(f"底部页签应为 recommend/discover/messages/mine，实际 {sorted(names)}")
 if "douyin.tab." not in TAB:
     problems.append("页签缺少 douyin.tab.<case> 标识符（UI 测试与真机驱动靠它定点）")
 

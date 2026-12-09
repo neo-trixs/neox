@@ -90,7 +90,8 @@ for text in (llm, transport):
 
 # ---- 6. 标签顺序与发现模块
 tabs = read(ROOT / "neox/DYBottomTab.swift")
-require("case discover, messages, mine" in tabs, "标签顺序必须是 发现 / 信息 / 我")
+require("case recommend, discover, messages, mine" in tabs,
+        "标签顺序必须是 推荐 / 发现 / 信息 / 我（第一眼是内容）")
 require('case .discover: "发现"' in tabs, "第一个标签应叫「发现」")
 require('case .messages: "信息"' in tabs, "第二个标签应叫「信息」")
 discover = read(ROOT / "neox/DYDiscoverScreen.swift")

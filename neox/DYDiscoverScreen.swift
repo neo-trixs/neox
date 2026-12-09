@@ -267,12 +267,38 @@ struct DYDiscoverScreen: View {
             .padding(.horizontal, 16)
 
             if items.isEmpty {
-                Text(query.isEmpty ? "这个类型下暂时没有条目。" : "没有匹配「\(query)」的内容。")
-                    .font(.system(size: 14))
-                    .foregroundStyle(presentation.color(.subtitle))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 24)
-                    .accessibilityIdentifier("discover.empty")
+                // 空并不等于坏：现在只有抖音这条链路是验证过的，其余源已下架。
+                // 所以空状态要给出路（去推荐看抖音 / 看源状态），而不是一句“没有条目”。
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(query.isEmpty ? "这里暂时只上架了抖音" : "没有匹配「\(query）」的内容")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(presentation.color(.title))
+                    Text(query.isEmpty ? DYSourcePolicy.parkedReason : "换个关键词，或清掉筛选。")
+                        .font(.system(size: 13))
+                        .foregroundStyle(presentation.color(.subtitle))
+                    HStack(spacing: 10) {
+                        Button {
+                            onClose()
+                        } label: {
+                            Text("去推荐刷抖音")
+                                .font(.system(size: 13, weight: .semibold))
+                                .padding(.horizontal, 12).padding(.vertical, 7)
+                                .background(presentation.color(.accent), in: Capsule())
+                                .foregroundStyle(presentation.color(.onAccent))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("discover.empty.recommend")
+                        if !query.isEmpty {
+                            Button("清掉筛选") { query = ""; sourceFilter = nil; recommend = true }
+                                .font(.system(size: 13, weight: .semibold))
+                                .accessibilityIdentifier("discover.empty.clear")
+                        }
+                    }
+                    .padding(.top, 2)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 18)
+                .accessibilityIdentifier("discover.empty")
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 10)],
                           alignment: .leading, spacing: 12) {

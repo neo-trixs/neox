@@ -619,8 +619,14 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             // 顶栏又压在系统状态栏上（用户反馈：App 顶栏和系统顶栏重叠）。
             // 挪到下面后，顶栏只剩内容本身，重叠问题从结构上消失。
             if tab != .live, !commentsOpen, !immersiveOn, web == nil, !overlayOpen {
-                DYBottomTabBar(selected: .discover, unread: DYBadges.count(noticeUnread)) { root in
+                DYBottomTabBar(selected: .recommend, unread: DYBadges.count(noticeUnread)) { root in
                     switch root {
+                    case .recommend:
+                        // 「推荐」就是这一页本身：关掉所有盖层、回到视频流，不重建页面
+                        showDiscover = false
+                        showMessages = false
+                        showMine = false
+                        if tab != .recommend { selectTab(.recommend) }
                     case .discover:
                         showDiscover = true
                     case .messages:

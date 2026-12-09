@@ -5,11 +5,16 @@
 //  为什么单独一个文件：之前每个视图各写各的字号/间距/颜色，改一次风格要翻十几个文件。
 //  这里把「IM 列表」「聊天气泡」「页签」三块需要的数字收成一张表，视图只引用令牌。
 //
-//  取值依据（Telegram iOS 官方观感，非像素级复刻）：
-//  - 列表行：头像 54pt，标题 17 semibold，预览 15，时间 13，未读胶囊 20 高
-//  - 分隔线左缩进 = 头像宽 + 行左内边距 + 间距 = 54 + 16 + 8 = 78
-//  - 聊天：气泡圆角 18、最大宽度 78%、我的气泡浅绿（日）/ 深蓝（夜）
-//  - 强调色 #0088CC（日）/ #3390EC（夜）
+//  取值依据：**WeChat 的对话观感**（用户反馈「黑白看不清具体的对话信息」后改的）
+//  - 聊天页底色 #EDEDED（日）/ #111111（夜）；列表行白 / #1C1C1E
+//  - 我的气泡 #95EC69（WeChat 绿）+ 黑字；对方白底 + 黑字；夜间 #2C2C2E + 近白字
+//  - 强调色 #07C160（WeChat 绿）、未读徽标 #FA5151
+//  - 列表行：头像 54pt、标题 17 semibold、预览 15、时间 13、未读胶囊 20 高
+//  - 聊天：气泡圆角 18、最大宽度 78%
+//
+//  一条硬约束：**任何一对「文字色 / 底色」的对比度 ≥ 4.5**（WCAG AA）。
+//  这不是审美偏好 —— 之前夜间气泡文字与底色撞在一起，聊天内容根本读不出来。
+//  判据 scripts/test_chat_contrast.py 直接算这个比值，改颜色改到看不清就红。
 //
 
 import SwiftUI
@@ -19,28 +24,31 @@ enum DYTelegram {
     enum Tone {
         case listBackground, listRow, separator, title, subtitle, time
         case bubbleIn, bubbleOut, bubbleTextIn, bubbleTextOut
-        case accent, unreadBadge, unreadBadgeText, tabBar, tabSelected, tabIdle
+        case accent, onAccent, unreadBadge, unreadBadgeText, tabBar, tabSelected, tabIdle
     }
 
     static func color(_ tone: Tone, _ scheme: ColorScheme) -> Color {
         let night = scheme == .dark
         switch tone {
-        case .listBackground: return night ? Color(hex: 0x17212B) : Color(hex: 0xEFEFF4)
-        case .listRow:        return night ? Color(hex: 0x17212B) : .white
-        case .separator:      return night ? Color(hex: 0x2A3644) : Color(hex: 0xC8C7CC)
-        case .title:          return night ? Color(hex: 0xFFFFFF) : Color(hex: 0x000000)
-        case .subtitle:       return night ? Color(hex: 0x8E9BA9) : Color(hex: 0x8E8E93)
-        case .time:           return night ? Color(hex: 0x6D7F8F) : Color(hex: 0x8E8E93)
-        case .bubbleIn:       return night ? Color(hex: 0x182533) : .white
-        case .bubbleOut:      return night ? Color(hex: 0x2B5278) : Color(hex: 0xE1FFC7)
-        case .bubbleTextIn:   return night ? Color(hex: 0xFFFFFF) : Color(hex: 0x000000)
-        case .bubbleTextOut:  return night ? Color(hex: 0xFFFFFF) : Color(hex: 0x000000)
-        case .accent:         return night ? Color(hex: 0x3390EC) : Color(hex: 0x0088CC)
-        case .unreadBadge:    return night ? Color(hex: 0x3390EC) : Color(hex: 0x0088CC)
+        case .listBackground: return night ? Color(hex: 0x111111) : Color(hex: 0xEDEDED)
+        case .listRow:        return night ? Color(hex: 0x1C1C1E) : Color(hex: 0xFFFFFF)
+        case .separator:      return night ? Color(hex: 0x2C2C2E) : Color(hex: 0xD9D9D9)
+        case .title:          return night ? Color(hex: 0xFFFFFF) : Color(hex: 0x111111)
+        case .subtitle:       return night ? Color(hex: 0xA8A8A8) : Color(hex: 0x666666)
+        case .time:           return night ? Color(hex: 0x9A9A9A) : Color(hex: 0x666666)
+        case .bubbleIn:       return night ? Color(hex: 0x2C2C2E) : Color(hex: 0xFFFFFF)
+        case .bubbleOut:      return night ? Color(hex: 0x1F7A44) : Color(hex: 0x95EC69)
+        case .bubbleTextIn:   return night ? Color(hex: 0xF2F2F7) : Color(hex: 0x111111)
+        case .bubbleTextOut:  return night ? Color(hex: 0xFFFFFF) : Color(hex: 0x111111)
+        // 强调色既当填充也当文字色，所以取能过 AA 的深一档绿（#07C160 只当品牌填充用）
+        case .accent:         return night ? Color(hex: 0x3EB575) : Color(hex: 0x0E7A3C)
+        // 填充按钮上的字：固定白（accent 取够深的一档，白字对比度 ≥ 4.5，见 test_chat_contrast）
+        case .onAccent:       return .white
+        case .unreadBadge:    return night ? Color(hex: 0xFA5151) : Color(hex: 0xFA5151)
         case .unreadBadgeText: return .white
-        case .tabBar:         return night ? Color(hex: 0x17212B) : .white
-        case .tabSelected:    return night ? Color(hex: 0x3390EC) : Color(hex: 0x0088CC)
-        case .tabIdle:        return night ? Color(hex: 0x6D7F8F) : Color(hex: 0x8E8E93)
+        case .tabBar:         return night ? Color(hex: 0x1C1C1E) : Color(hex: 0xF7F7F7)
+        case .tabSelected:    return night ? Color(hex: 0x3EB575) : Color(hex: 0x07C160)
+        case .tabIdle:        return night ? Color(hex: 0x9A9A9A) : Color(hex: 0x7F7F7F)
         }
     }
 

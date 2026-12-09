@@ -4,6 +4,13 @@ import AVFoundation
 import Photos
 
 
+/// 「我」的两级：账号列表 → 某个平台的个人主页。
+/// 单独定义在文件顶（不在 DYMineScreen 里）是为了让判据能按名字找到这个分层的存在。
+enum DYMineStage {
+    case accounts
+    case profile
+}
+
 struct DYMineScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appTheme) private var theme
@@ -15,6 +22,13 @@ struct DYMineScreen: View {
     var onMessages: (() -> Void)? = nil
     /// 嵌在信息页里（跟信息共用右侧栏）：不画自己的返回键、不做左缘返回
     var embedded = false
+    /// 「我」是两层：第一级是**多平台账号列表**，点某个平台才进它的个人主页。
+    /// 以前一进「我」就直接是抖音个人主页 —— 等于把某个平台的详情当成一级入口，
+    /// 而 bilibili 等其它平台根本没有地方列出来。
+    @State private var stage: DYMineStage = .accounts
+    @State private var showSources = false
+    @State private var showSettings = false
+    @ObservedObject private var accountStore = DYAccountStore.shared
     /// 内存缓存：「我的」被重建（切 Tab / 经典模式底栏切换）时直接用上次的资料和列表，先出画面再后台刷新。
     /// 换账号时清空（accountChanged）。
     @MainActor static var cachedUser: DYUser?
@@ -57,21 +71,22 @@ struct DYMineScreen: View {
 
     var body: some View {
         NavigationStack {
-            content
+            stageView
                 // 左缘右滑返回（和左上「返回」同条件：经典模式下「我的」是底部 Tab，没有上一层）
-                .dyEdgeBack(enabled: !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue) { dismiss() }
+                .dyEdgeBack(enabled: stage == .profile && !embedded
+                            && chromeModeRaw != DDChromeMode.duoClassic.rawValue) { dismiss() }
                 .modifier(DYSystemTabBar())
-                .navigationTitle(user?.name ?? "我的")
+                .navigationTitle(stage == .accounts ? "我" : (user?.name ?? "我"))
                 // 三个标签页统一大标题：切页时标题位置不跳，才像同一个 App
                 .navigationBarTitleDisplayMode(.large)
                 .dyIMPresentation(scheme)
                 .toolbar(embedded ? .hidden : .automatic, for: .navigationBar)
                 .toolbar {
-                    if !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue {
+                    if stage == .profile && !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue {
                         ToolbarItem(placement: .navigation) { Button("返回", systemImage: "chevron.backward") { dismiss() } }
                     }
                     // 嵌在信息页（简洁 / 极简）时「账号」在右侧栏，顶栏不放，免得跟返回键挤在一起
-                    if !embedded {
+                    if !embedded && stage == .profile {
                         ToolbarItem(placement: .primaryAction) {
                             Button("账号", systemImage: "person.2.circle") { showAccounts = true }
                                 .accessibilityIdentifier("douyin.mine.accounts")
@@ -79,6 +94,8 @@ struct DYMineScreen: View {
                     }
                 }
         }
+        .sheet(isPresented: $showSources) { NavigationStack { DYSourceCenterScreen() } }
+        .sheet(isPresented: $showSettings) { DYSettingsScreen() }
         .onReceive(NotificationCenter.default.publisher(for: .dyOpenAccounts)) { _ in if embedded { showAccounts = true } }
         .sheet(isPresented: $showAccounts) {
             DYAccountsScreen(onChanged: { Task { await accountChanged() } },
@@ -137,6 +154,106 @@ struct DYMineScreen: View {
         } else if user != nil, models.isEmpty {
             models = [:]; Self.cachedModels = [:]; ensure(kind)
         }
+    }
+
+    /// 两级页面（账号列表 / 平台主页）
+    @ViewBuilder
+    private var stageView: some View {
+        switch stage {
+        case .accounts: accountsHome
+        case .profile: content
+        }
+    }
+
+    /// 第一级：登录的多平台账号 + 非账号类的入口（数据源 / 设置）。
+    /// 抖音那一行显示的是真账号（`DYAccountStore`），点进去才是原来的「我的」整页。
+    private var accountsHome: some View {
+        List {
+            Section {
+                if accountStore.accounts.isEmpty {
+                    Button {
+                        stage = .profile
+                    } label: {
+                        accountRow(symbol: "play.square.fill", tint: .pink, name: "抖音",
+                                   detail: "未登录 · 点进去登录", chevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("mine.account.douyin")
+                } else {
+                    ForEach(accountStore.accounts) { account in
+                        Button {
+                            stage = .profile
+                        } label: {
+                            accountRow(symbol: "play.square.fill", tint: .pink, name: account.name,
+                                       detail: account.id == accountStore.currentID ? "当前账号" : "点进去看主页",
+                                       chevron: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("mine.account.douyin.\(account.id)")
+                    }
+                }
+                accountRow(symbol: "sparkles", tint: Color(hex: 0xFB7299), name: "Bilibili",
+                           detail: DYIdentityStore.load().isSignedIn
+                               ? "已登录 · \(DYIdentityStore.load().nickname)" : "匿名可取数，登录后内容更多",
+                           chevron: true)
+                    .contentShape(Rectangle())
+                    .onTapGesture { showLogin = true }
+                    .accessibilityIdentifier("mine.account.bilibili")
+            } header: {
+                Text("账号")
+            } footer: {
+                Text("每个平台一个身份，取数时各用各的；匿名也能看，不用先登录。")
+            }
+
+            Section("应用") {
+                // 这两页自己带 NavigationStack（它们本来是 sheet），所以不 push，用 sheet 免得两条导航条叠着
+                Button {
+                    showSources = true
+                } label: {
+                    Label("数据源", systemImage: "antenna.radiowaves.left.and.right")
+                }
+                .accessibilityIdentifier("mine.sources")
+
+                Button {
+                    showSettings = true
+                } label: {
+                    Label("设置", systemImage: "gearshape")
+                }
+                .accessibilityIdentifier("mine.settings")
+
+                Button {
+                    showFeatures = true
+                } label: {
+                    Label("功能中心", systemImage: "switch.2")
+                }
+                .accessibilityIdentifier("mine.features")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .accessibilityIdentifier("mine.accounts.list")
+    }
+
+    private func accountRow(symbol: String, tint: Color, name: String,
+                            detail: String, chevron: Bool) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 38, height: 38)
+                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).font(.system(size: 16, weight: .medium))
+                Text(detail).font(.system(size: 12)).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            if chevron {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
     }
 
     private var content: some View {
