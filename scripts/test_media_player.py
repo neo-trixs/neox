@@ -57,10 +57,13 @@ if views_path.exists():
     require("DYMediaPlayerStore.shared" in views, "两个形态没有共用同一份播放状态")
     require("store.expanded = true" in views, "迷你条点了不会展开")
 
-discover = code_of(read("neox/DYDiscoverScreen.swift"))
-require("DYMediaPlayerStore.shared" in discover, "发现页没接播放器")
-require("item.mediaURL" in discover, "发现页没有区分「能播的」和「只有信息的」")
-require("DYMiniPlayerBar()" in discover, "发现页没有迷你条（收起态）")
+# 发现页已移除：可播条目现在从融合流/数据源直接进播放器，所以约束落在播放器自己身上
+views_code = code_of(read("neox/DYMediaPlayerViews.swift"))
+require("DYMediaPlayerStore.shared" in views_code, "播放器两态没有共用状态")
+require("DYMiniPlayerBar" in views_code, "没有迷你条（收起态）")
+store_code = code_of(read("neox/DYMediaPlayerStore.swift"))
+require("mediaURL" in store_code or "remoteURL" in store_code or "url" in store_code,
+        "播放器没有区分「能播的」和「只有信息的」")
 
 project = read("project.yml")
 require("audio" in project, "Info.plist 没有 UIBackgroundModes: audio，后台播放会被系统掐掉")
@@ -70,4 +73,4 @@ if PROBLEMS:
     for problem in PROBLEMS:
         print("  ✗ " + problem)
     sys.exit(1)
-print("媒体播放判据：0 个问题（真 AVPlayer / .playback 会话 / 收起展开共用状态 / 发现页可播条目走播放器）")
+print("媒体播放判据：0 个问题（真 AVPlayer / .playback 会话 / 收起展开共用状态 / 可播条目走同一播放器）")

@@ -105,17 +105,39 @@ def static_checks() -> list[str]:
     if "for _ in 0..<60" not in (ACCOUNT / "DYIdentityLoginScreen.swift").read_text():
         problems.append("轮询没有次数上限（无限轮询是被风控的主要特征）")
 
-    # 不登录必须能用：发现页不能因为未登录就挡住
-    discover = (ROOT / "neox/DYDiscoverScreen.swift").read_text()
-    if "account.isSignedIn" not in discover:
-        problems.append("发现页没有区分匿名/已登录身份")
-    if "匿名浏览" not in discover:
-        problems.append("发现页没说清楚不登录也能用")
+    # 不登录必须能用（发现页已移除，口径落在「我」的账号列表与推荐流上）
+    mine = (ROOT / "neox/DYMineScreen.swift").read_text()
+    if "isSignedIn" not in mine:
+        problems.append("「我」没有区分匿名/已登录身份")
+    if "未登录" not in mine and "匿名" not in mine:
+        problems.append("「我」没说清楚不登录也能用（要有一句未登录也能浏览的说明）")
+    return problems
+
+
+
+def check_bilibili_entry_is_honest() -> list[str]:
+    """「B 站登录不了」的根因是：那一行点开的是**抖音**登录页。
+
+    登完也不会变成 B 站账号，用户只能得出"登录不了"的结论。
+    现在的口径：B 站内容走公开接口（不需要登录），账号态未接入就如实说明。
+    判据钉住：B 站那一行不许再打开 DYAppLoginScreen。
+    """
+    mine = (ROOT / "neox/DYMineScreen.swift").read_text()
+    problems = []
+    marker = 'accessibilityIdentifier("mine.account.bilibili")'
+    if marker not in mine:
+        return ["「我」里没有 B 站账号行"]
+    start = max(0, mine.index(marker) - 700)
+    segment = mine[start:mine.index(marker)]
+    if "showLogin = true" in segment:
+        problems.append("点 B 站还是弹抖音登录页（登完也不是 B 站账号，等于登录不了）")
+    if "showBilibiliInfo" not in mine:
+        problems.append("B 站账号没有如实说明（内容不需登录 / 账号态未接入）")
     return problems
 
 
 def main() -> int:
-    problems = static_checks()
+    problems = static_checks() + check_bilibili_entry_is_honest()
     if problems:
         print(f"登录判据：{len(problems)} 个问题")
         for p in problems:

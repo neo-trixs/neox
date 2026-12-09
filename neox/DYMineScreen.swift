@@ -46,6 +46,8 @@ struct DYMineScreen: View {
     @State private var clearingHistory = false
     /// App 内登录页（DYAppLoginScreen）；检测到未登录时进「我的」先弹它
     @State private var showLogin = false
+    /// B 站账号说明（登录态未接入，内容本身不需要登录）
+    @State private var showBilibiliInfo = false
     @State private var showAccounts = false
     /// 发布作品：开抖音创作者中心的上传页（DYUploadScreen），关掉后刷新作品列表
     @State private var showUpload = false
@@ -204,7 +206,10 @@ struct DYMineScreen: View {
                                ? "已登录 · \(DYIdentityStore.load().nickname)" : "匿名可取数，登录后内容更多",
                            chevron: true)
                     .contentShape(Rectangle())
-                    .onTapGesture { showLogin = true }
+                    // 点 B 站原来弹的是**抖音**登录页 —— 登完也不会变成 B 站账号，
+                    // 用户看到的就是"B 站登录不了"。B 站内容走公开接口（不需要登录），
+                    // 账号态要单独抓 cookie，还没接：这里如实说明，而不是给一个假入口。
+                    .onTapGesture { showBilibiliInfo = true }
                     .accessibilityIdentifier("mine.account.bilibili")
             } header: {
                 Text("账号")
@@ -417,6 +422,29 @@ struct DYMineScreen: View {
         }
         .sheet(isPresented: $showFeatures) {
             NavigationStack { DYFeatureCenterScreen() }
+        }
+        .sheet(isPresented: $showBilibiliInfo) {
+            NavigationStack {
+                List {
+                    Section {
+                        Text("B 站的视频走官方公开接口（推荐流 + 播放地址），**不登录也能看**。")
+                        Text("账号登录还没接：抖音那套网页登录桥只抓抖音的 cookie；B 站要单独接一套，"
+                             + "所以这里不做假的登录入口。")
+                    } header: { Text("Bilibili") }
+                    Section {
+                        Text("登录后会多出的能力：关注/收藏/历史、关注流推荐。")
+                            .foregroundStyle(DYDesign.Palette.textSecondary)
+                    }
+                }
+                .navigationTitle("关于 B 站账号")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) {
+                    Button("知道了") { showBilibiliInfo = false }
+                        .accessibilityIdentifier("mine.bilibili.info.close")
+                } }
+                .accessibilityIdentifier("mine.bilibili.info")
+            }
+            .presentationDetents([.medium])
         }
         .sheet(isPresented: $showLogin, onDismiss: {
             // 网页登录组件把登录态写进共享 cookie：签名页重载后再读一次资料

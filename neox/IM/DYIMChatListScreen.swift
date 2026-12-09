@@ -184,7 +184,8 @@ struct DYIMChatListScreen: View {
                 }
             }
             .padding(16)
-            .background(presentation.color(.listRow), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(presentation.color(.listRow),
+                        in: RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous))
             .padding(.horizontal, 24)
             .accessibilityIdentifier("im.onboarding")
         }

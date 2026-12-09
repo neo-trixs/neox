@@ -90,17 +90,13 @@ for text in (llm, transport):
 
 # ---- 6. 标签顺序与发现模块
 tabs = read(ROOT / "neox/DYBottomTab.swift")
-require("case recommend, discover, messages, mine" in tabs,
-        "标签顺序必须是 推荐 / 发现 / 信息 / 我（第一眼是内容）")
-require('case .discover: "发现"' in tabs, "第一个标签应叫「发现」")
+require("case recommend, messages, mine" in tabs,
+        "标签顺序必须是 推荐 / 信息 / 我（发现页已移除，第一眼是内容）")
 require('case .messages: "信息"' in tabs, "第二个标签应叫「信息」")
-discover = read(ROOT / "neox/DYDiscoverScreen.swift")
-require(bool(discover), "缺 neox/DYDiscoverScreen.swift（媒体应作为「发现」里的一个模块）")
-require('accessibilityIdentifier("discover.media")' in discover, "发现页缺媒体模块标识")
-require("DYMediaStore.load()" in discover,
-        "发现页没有读统一媒体源（DYMediaStore.load()）")
+# 发现页已移除：媒体内容现在直接并进推荐流（DYFeedModel.mergeRemoteSources）
+require("mergeRemoteSources" in read(ROOT / "neox/DYFeedModel.swift"),
+        "外部源没有并进推荐流（发现页移除后就没人读媒体源了）")
 feed_screen = read(ROOT / "neox/DYUpstreamFeedScreen.swift")
-require("DYDiscoverScreen(" in feed_screen, "发现页没有挂到标签上（死代码）")
 require("DYIMChatListScreen(" in feed_screen, "会话标签没有指向新版 IM 列表")
 
 # ---- 7. AI 对话接在聊天里

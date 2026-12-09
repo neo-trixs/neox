@@ -67,7 +67,13 @@ final class DYFeedModel: ObservableObject {
     /// 推荐不该只有抖音：登录账号的内容 + 各数据源的内容要融成一条流再排（用户口径）。
     func mergeRemoteSources(limitPerSource: Int = 6) async {
         guard unionMedia else { return }
-        let items = await DYRemoteSourceStore.shared.items(limitPerSource: limitPerSource)
+        let all = await DYRemoteSourceStore.shared.items(limitPerSource: limitPerSource)
+        // 用户口径：**推荐只推送能加载的 抖音 / B 站 / 小红书**。
+        // 两条都卡住：源必须在名单里，条目必须有能播的地址（没地址的点了就是死卡）。
+        let items = all.filter { DYRecommendSources.accepts($0) }
+        if items.count != all.count {
+            DYLiveModel.log("DDREMOTE 推荐只收 \(items.count)/\(all.count) 条（其余源或不可加载的已剔除）")
+        }
         guard !items.isEmpty else { return }
         let feed = DYMediaFeed(version: 1, generatedAt: nil, sources: [], items: items)
         let extra = DYUnifiedMedia.awemes(from: feed)

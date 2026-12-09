@@ -28,9 +28,9 @@ def require(condition: bool, message: str) -> None:
 
 
 tabs = read(ROOT / "neox/DYBottomTab.swift")
-require("case recommend, discover, messages, mine" in tabs,
-        "底栏顺序不是 推荐 / 发现 / 信息 / 我（顺序即主张：第一眼是内容）")
-for title in ('case .recommend: "推荐"', 'case .discover: "发现"',
+require("case recommend, messages, mine" in tabs,
+        "底栏顺序不是 推荐 / 信息 / 我（顺序即主张：第一眼是内容；发现页已移除）")
+for title in ('case .recommend: "推荐"',
               'case .messages: "信息"', 'case .mine: "我"'):
     require(title in tabs, f"底栏标题没对上：{title}")
 
@@ -56,24 +56,23 @@ settings = read(ROOT / "neox/DYSettingsScreen.swift")
 require('accessibilityIdentifier("settings.sources")' in settings,
         "「我」里没有数据源入口")
 
-discover = read(ROOT / "neox/DYDiscoverScreen.swift")
-require("DYDiscoverDedupe.collapse(" in discover, "融合流没去重（多个源收录同一部片子会重复出现）")
-require("DYDiscoverRank.rank(" in discover, "融合流没走推荐排序")
-require("recommend = true" in discover, "默认视图不是推荐（混排）")
-require('accessibilityIdentifier("discover.search")' in discover, "搜索键不在右上角")
-require("ForEach(availableKinds)" in discover, "筛选器仍在罗列没有数据的类型")
 
-# 登录/匿名双身份必须在两处都可见：发现页与数据源中心
+# 登录/匿名双身份：数据源中心必须给出选择（发现页已移除，选择留在设置里）
 account = read(ROOT / "neox/Account/DYIdentity.swift")
-require("DYIdentityStore.load()" in discover and "DYIdentityStore.load()" in center,
-        "匿名/登录身份没有同时出现在发现页与数据源中心")
+require("DYIdentityStore.load()" in center,
+        "数据源中心没有提供匿名/登录身份选择")
 require("buvid" in account, "匿名身份缺 buvid（服务端会当新设备）")
 
 
-# ---- 高度：三个标签页共用同一套骨架（大标题 + 同底色 + 右上角动作）
+feed = read(ROOT / "neox/DYUpstreamFeedScreen.swift")
+require("DYFeedPager" in feed or "DYUpstreamFeed" in feed,
+        "推荐页不是全屏内容流（发现页移除后，推荐页是唯一的内容入口）")
+
+# ---- 高度：列表标签页共用同一套骨架（大标题 + 同底色 + 右上角动作）
 # 少一处，用户就会觉得"这三个页面不是一个 App"。
+# 列表页（信息 / 我）共用一套骨架；推荐页是全屏播放器，**故意**没有导航栏，
+# 所以它不在这张表里 —— 但它必须真的是全屏内容（黑色底 + 不透明），否则就是"漏做了"。
 tabs_spec = {
-    "发现": ("neox/DYDiscoverScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
     "信息": ("neox/IM/DYIMChatListScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
     "我": ("neox/DYMineScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
 }

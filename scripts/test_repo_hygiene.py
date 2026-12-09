@@ -96,7 +96,6 @@ class RepoHygieneTests(unittest.TestCase):
     def test_source_layout_still_passes(self):
         """反向：正常情况下不该误报（真实源码/文档/配置全部放行）。"""
         cases = [
-            "neox/DYDiscoverScreen.swift",
             "scripts/test_repo_hygiene.py",
             "docs/build-unsigned-ipa.md",
             "config/neo-media-sources.json",

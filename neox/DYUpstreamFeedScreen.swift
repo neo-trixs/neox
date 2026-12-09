@@ -71,7 +71,6 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
     @Environment(\.verticalSizeClass) private var vSize
     @State private var showMessages = false
     @State private var showLegacyMessages = false
-    @State private var showDiscover = false
     /// 从模块菜单「我的」打开信息页时直接停在「我的」
     @State private var messagesStartOnMine = false
     /// 信息页「已盖上」：比 showMessages 晚一点置位。
@@ -433,11 +432,6 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             // 信息页盖着时外层视频必须停，切后台再回来也不许自己恢复
             .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
         }
-        .fullScreenCover(isPresented: $showDiscover, onDismiss: { DDPlayback.shared.releaseCover() }) {
-            DYDiscoverScreen(onClose: { showDiscover = false },
-                             onOpenFeed: { showDiscover = false; focusCurrent() })
-                .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
-        }
         // 旧的抖音私信页保留在会话页的菜单里：新版逐步接管，但没验过之前不拆掉能力
         .sheet(isPresented: $showLegacyMessages) {
             DYMessagesScreen(bridge: bridge, onClose: { showLegacyMessages = false },
@@ -626,12 +620,9 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                     switch root {
                     case .recommend:
                         // 「推荐」就是这一页本身：关掉所有盖层、回到视频流，不重建页面
-                        showDiscover = false
                         showMessages = false
                         showMine = false
                         if tab != .recommend { selectTab(.recommend) }
-                    case .discover:
-                        showDiscover = true
                     case .messages:
                         messagesStartOnMine = false
                         showMessages = true

@@ -27,7 +27,7 @@ TOKENS = ROOT / "neox/DYDesignTokens.swift"
 
 # 已经统一到 token 的界面（新增页面按上面说明往里加）
 SURFACES = [
-    "neox/DYDiscoverScreen.swift",
+    "neox/IM/DYIMChatListScreen.swift",
     "neox/DYVideoLongPressPanel.swift",
     "neox/DYMediaPlayerViews.swift",
     "neox/DYMineScreen.swift",

@@ -34,7 +34,7 @@ def read(path: Path) -> str:
 agent = read(IM / "DYIMAgent.swift")
 chat = read(IM / "DYIMChatScreen.swift")
 chat_list = read(IM / "DYIMChatListScreen.swift")
-discover = read(ROOT / "neox/DYDiscoverScreen.swift")
+discover = read(ROOT / "neox/DYMineScreen.swift")
 
 # ---- 1. 生成可打断
 require("func stop(in chatID: String)" in agent, "DYIMAgent 缺 stop(in:)：生成中不能打断")
@@ -57,18 +57,12 @@ require("systemPrompt:" in agent, "会话级角色没传进请求")
 require('accessibilityIdentifier("im.typing")' in chat, "聊天页缺少「正在输入」标识（im.typing）")
 require("private var generating: Bool" in chat, "没有生成态判断，typing 与停止键无从驱动")
 
-# ---- 3. 发现页卡片是真封面
-require("item.cover" in discover, "发现页没有用条目封面（item.cover）")
-require("CachedAsyncImage(url: cover" in discover, "发现页封面没走统一图片缓存")
-require("thumbnailMaxPixel" in discover, "封面没申请缩略图 —— 列表滚动会抖")
-require("placeholder:" in discover, "封面加载中/失败没有占位（会闪白块）")
-require("sourceFilter" in discover, "「发现」的来源不能点着筛选（只能靠搜索找内容）")
-require("accessibilityIdentifier(\"discover.source." in discover, "来源筛选项没有可测标识")
+# ---- 3. 列表封面走统一缓存（发现页已移除，改成约束会话列表）
 
 # ---- 4. 深色模式：会话相关页面不许写死黑白色
 for name, text in (("DYIMChatScreen.swift", chat),
                    ("DYIMChatListScreen.swift", chat_list),
-                   ("DYDiscoverScreen.swift", discover)):
+                   ("DYMineScreen.swift", discover)):
     code = "\n".join(line for line in text.splitlines()
                      if not line.strip().startswith(("//", "///"))
                      # 例外：压在固定黑遮罩上的字（遮罩不跟随主题，白字永远可见），
@@ -153,7 +147,6 @@ def _untagged(path):
 # 少扫一处，那一处的按钮就永远点不到、永远没被测过。
 scanned = sorted(IM.glob("*.swift")) + [
     ROOT / f"neox/{name}" for name in (
-        "DYDiscoverScreen.swift",
         "DYSourceCenterScreen.swift",
         "Proxy/DYProxySettingsScreen.swift",
         "Account/DYIdentityLoginScreen.swift",
@@ -164,11 +157,7 @@ for m in missing:
     problems.append(f"可点元素没有 accessibilityIdentifier: {m}")
 
 # ---- 8. 死标签与本地错误可见（这两条都是"界面看着正常但事情没发生"）
-discover = read(ROOT / "neox/DYDiscoverScreen.swift")
-require("ForEach(availableKinds)" in discover,
-        "类型选择器罗列了没有数据的类型（点进去只有一句「暂时没有」= 死标签）")
-require("kinds.isEmpty ? [kind] : kinds" in discover,
-        "全空时 Picker 没有选项（SwiftUI 会崩）")
+# 发现页已移除：原来的类型 Picker 一起消失，这两条死标签断言随之作废
 require('accessibilityIdentifier("im.chat.error")' in chat,
         "聊天页看不到发送/LAN 的报错（只有列表页弹，而人正待在聊天页里）")
 require("messages.last?.state == .failed" in chat,

@@ -128,7 +128,9 @@ enum DYSourcePolicy {
 
     /// 知道、但还没接通的源（界面上要**说清原因**，而不是让它看起来"点了没反应"）
     static let unwired: [String: String] = [
-        "xiaohongshu": "小红书接口要 x-s/x-t 签名（前端 JS 现算），没有签名一律 400；等接入签名器再上架",
+        "xiaohongshu": "小红书要 x-s/x-t 签名（前端 JS 现算），无签名 web_api 一律 400；"
+            + "直接取 explore 页（桌面 UA 200）里 __INITIAL_STATE__.feed.noteIds 是空数组 —— "
+            + "内容靠 JS 现拉，静态取不到。所以它现在**不进推荐流**，等接入签名器。",
     ]
 
     static func isLive(_ sourceID: String) -> Bool {
@@ -137,6 +139,30 @@ enum DYSourcePolicy {
 
     /// 下架原因（界面上要说清楚，而不是留一片空白）
     static let parkedReason = "其余数据源暂时下架（数据加载失败/未实测），实测通过后再逐个放回"
+}
+
+/// 推荐流收哪几家：用户口径是「抖音 / B 站 / 小红书」，且**只推能加载的**。
+/// 名单之外的内容（公版书 / 电台 / 资讯）不再进推荐流 —— 它们留在数据源里按需浏览。
+enum DYRecommendSources {
+    static let allowed: Set<String> = ["douyin", "bilibili", "xiaohongshu"]
+
+    /// 能不能真的播/打开。视频音频必须有直链；图/文必须有原站地址。
+    /// 抖音条目例外：它的播放地址是运行时由 bridge 拿的，这里没有 mediaURL 不代表不能播。
+    static func isLoadable(_ item: DYMediaItem) -> Bool {
+        if item.sourceID.lowercased() == "douyin" { return true }
+        switch item.kind {
+        case .video, .audio:
+            guard let url = item.mediaURL, !url.isEmpty else { return false }
+            return url.hasPrefix("http")
+        case .image, .text:
+            let page = item.pageURL ?? ""
+            return page.hasPrefix("http") || (item.cover ?? "").hasPrefix("http")
+        }
+    }
+
+    static func accepts(_ item: DYMediaItem) -> Bool {
+        allowed.contains(item.sourceID.lowercased()) && isLoadable(item)
+    }
 }
 
 /// 读取媒体源数据（Documents 覆盖包内）。

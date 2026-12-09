@@ -1,21 +1,21 @@
 import SwiftUI
 
-/// 根部四个标签（iOS 原生观感：图标 + 小字，选中填色加粗）。
-/// 顺序：推荐 / 发现 / 信息 / 我。
+/// 根部三个标签（iOS 原生观感：图标 + 小字，选中填色加粗）。
+/// 顺序：推荐 / 信息 / 我。
 ///
-/// 为什么「推荐」在最左且是默认落点：它承载的是**内容本身**（抖音以及后续 bilibili 等
-/// 视频·图文·音乐的融合流）。打开 App 第一眼应该是内容，不是导航；「发现」退成第二个
-/// 入口，管的是「从哪些源找」；「信息」是对话；「我」是第一级的**账号列表**（多平台），
-/// 点进去才是某个平台的个人主页。
+/// 为什么「推荐」在最左且是默认落点：它承载的是**内容本身**（抖音以及 bilibili 等
+/// 视频·图文·音乐的融合流）。打开 App 第一眼应该是内容，不是导航。
+/// 原来第二个入口「发现」已经移除（它的作用——按源浏览——被两件事吸收了：
+/// 融合流里本来就混着各源的内容，而「从哪些源取数」属于设置里的数据源管理）。
+/// 「信息」是对话；「我」是第一级的**账号列表**（多平台），点进去才是某个平台的主页。
 ///
 /// 顺序就是声明顺序（allCases），改动顺序会改变用户的肌肉记忆，判据会查这个顺序。
 enum DYRootTab: String, CaseIterable, Identifiable {
-    case recommend, discover, messages, mine
+    case recommend, messages, mine
     var id: String { rawValue }
     var title: String {
         switch self {
         case .recommend: "推荐"
-        case .discover: "发现"
         case .messages: "信息"
         case .mine: "我"
         }
@@ -23,7 +23,6 @@ enum DYRootTab: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .recommend: "play.rectangle.on.rectangle"
-        case .discover: "sparkles"
         case .messages: "bubble.left.and.bubble.right"
         case .mine: "person.crop.circle"
         }
@@ -31,7 +30,6 @@ enum DYRootTab: String, CaseIterable, Identifiable {
     var filledSymbol: String {
         switch self {
         case .recommend: "play.rectangle.on.rectangle.fill"
-        case .discover: "sparkles"
         case .messages: "bubble.left.and.bubble.right.fill"
         case .mine: "person.crop.circle.fill"
         }
