@@ -2,7 +2,9 @@ import SwiftUI
 import NeoxCore
 
 /// 完整设置页：「更多 → 设置」点进来。行样式与 GuoDuo 一致：苹果设置同款分组定色图标块、绿色开关 + 标题 / 小字说明 + 右侧控件。
-/// 当前视频相关的操作（转发 / 不感兴趣 / 下载 / 倍速 / 静音 / 听书 / 自动连播 / 发弹幕）和铺满宽度都在播放页菜单，这里不重复。
+/// 分工：**这一条视频的动作**（赞/评论/收藏/分享/不感兴趣/发弹幕）在播放页；
+/// **一次设定、长期有效**的偏好（静音 / 听书模式 / 自动连播 / 铺满）都在这里。
+/// 以前它们挤在播放页的「⋯」里 —— 看视频时突然弹出一排开关，谁都不想点。
 struct DYSettingsScreen: View {
     /// 清缓存后让宿主把当前视频重新挂回播放器
     var onCacheCleared: () -> Void = {}
@@ -24,6 +26,10 @@ struct DYSettingsScreen: View {
     @AppStorage("douyin_danmaku_v1") private var danmakuEnabled = true
     @AppStorage(DYDanmakuPolicy.densityKey) private var density = DYDanmakuPolicy.Density.standard.rawValue
     @AppStorage(DYDMNotificationSettings.notifyKey) private var dmNotifications = true
+    @AppStorage("douyin_muted_v1") private var muted = false
+    @AppStorage("douyin_bg_play_v1") private var bgPlay = false
+    @AppStorage("douyin_autoplay_v1") private var autoNext = true
+    @AppStorage(DYVideoFit.preferenceKey) private var autoFit = true
     @AppStorage("douyin_wide_landscape_v1") private var landscapeOnly = false
     @AppStorage("douyin_portrait_mix_v1") private var portraitMix = false
     @AppStorage(DYVideoQuality.wifiKey) private var wifiQuality = DYVideoQuality.auto.rawValue
@@ -87,6 +93,31 @@ struct DYSettingsScreen: View {
                         .accessibilityIdentifier("settings.chrome")
                     }
                 } header: { Text("界面") }
+
+                Section {
+                    DDSettingRow(icon: "speaker.slash.fill", tint: DDSettingTint.red, title: "静音",
+                                 subtitle: "进来先不出声；和播放页的静音是同一个开关") {
+                        Toggle("静音", isOn: $muted).labelsHidden()
+                            .accessibilityIdentifier("settings.muted")
+                    }
+                    DDSettingRow(icon: "headphones", tint: DDSettingTint.blue, title: "听书模式",
+                                 subtitle: "锁屏 / 后台继续播声音") {
+                        Toggle("听书模式", isOn: $bgPlay).labelsHidden()
+                            .accessibilityIdentifier("settings.bgplay")
+                    }
+                    DDSettingRow(icon: "play.square.stack.fill", tint: DDSettingTint.green, title: "自动连播",
+                                 subtitle: "播完自动滑到下一条（默认开）") {
+                        Toggle("自动连播", isOn: $autoNext).labelsHidden()
+                            .accessibilityIdentifier("settings.autonext")
+                    }
+                    DDSettingRow(icon: "arrow.up.left.and.arrow.down.right", tint: DDSettingTint.gray, title: "铺满画面",
+                                 subtitle: "裁掉黑边铺满屏；关掉就保留完整画面") {
+                        Toggle("铺满画面", isOn: $autoFit).labelsHidden()
+                            .accessibilityIdentifier("settings.autofit")
+                    }
+                } header: { Text("播放") } footer: {
+                    Text("这些是「一次设定、长期生效」的偏好，所以留在设置里；每条视频上的动作（赞/评论/收藏/分享/不感兴趣/发弹幕）在播放页右侧。")
+                }
 
                 Section {
                     // 清晰度与弹幕密度是引擎参数，已搬进功能中心（单一真源，改一处就够）

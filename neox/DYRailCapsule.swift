@@ -47,7 +47,9 @@ struct DYRailCapsule: View {
         }
         .padding(.vertical, short ? 6 : 8)
         .frame(width: railWidth)
-        .ddMediaGlassCapsule()
+        // 透明：不再画那层液态玻璃胶囊。用户口径是「右侧按钮组件透明化」——
+        // 视频画面本身就是最好的底，加一层半透明壳只是脏了画面。
+        // 可读性靠 actions() 上的 themeShadow(.mediaLabel) 兜（图标自带投影，亮画面上也看得清）。
         .frame(width: Self.columnWidth)
     }
 

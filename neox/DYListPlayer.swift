@@ -270,6 +270,8 @@ struct DYListPlayer: View {
             insets: insets, resume: playback.resume[item.id],
             liked: playback.liked.contains(item.id), collected: playback.collected.contains(item.id),
             onLike: { toggleLike(item.id, force: nil) }, onCollect: { toggleCollect(item.id) },
+            // 不感兴趣：作者主页/收藏里也要有（以前这里没接，按钮在面板里就整块不见了）
+            onDislike: offlineLibrary ? nil : { dislikeFromList(item.id) },
             onDoubleTap: { toggleLike(item.id, force: true) },
             onComments: { if requireConnection() { showComments.toggle() } },
             onSearch: { if requireConnection() {
@@ -297,6 +299,22 @@ struct DYListPlayer: View {
         } else {
             video
         }
+    }
+
+    /// 「不感兴趣」：记负反馈 → 从列表拿掉 → 切下一条。
+    /// 不通知抖音：作者主页/收藏里的内容本来就来自这个作者/这一次收藏，
+    /// 服务端那条 dislike 只会影响账号侧推荐，本地过滤才是真的要的那一步。
+    private func dislikeFromList(_ id: String) {
+        guard let i = playback.items.firstIndex(where: { $0.id == id }) else { return }
+        DYDislikeLedger.record(playback.items[i])
+        let next = i + 1 < playback.items.count ? playback.items[i + 1].id : (i > 0 ? playback.items[i - 1].id : nil)
+        playback.items.remove(at: i)
+        if let next {
+            advance(from: id, to: next)
+        } else if !playback.items.isEmpty {
+            playback.currentID = playback.items[0].id
+        }
+        show("将减少此类推荐")
     }
 
     private func requireConnection() -> Bool {

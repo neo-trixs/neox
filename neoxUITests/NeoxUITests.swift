@@ -1707,7 +1707,7 @@ final class NeoxUITests: XCTestCase {
             if mode == "duoClassic" {
                 XCTAssertTrue(app.buttons["我的"].firstMatch.waitForExistence(timeout: 30)); app.buttons["我的"].firstMatch.tap()
             } else if mode == "classic" {
-                XCTAssertTrue(app.buttons["douyin.mine.top"].firstMatch.waitForExistence(timeout: 30)); app.buttons["douyin.mine.top"].firstMatch.tap()
+                XCTAssertTrue(app.buttons["douyin.tab.mine"].firstMatch.waitForExistence(timeout: 30)); app.buttons["douyin.tab.mine"].firstMatch.tap()
             }
             let login = app.buttons["去登录"].firstMatch
             guard login.waitForExistence(timeout: 30) else { attach(app, "login-no-button-" + mode); throw XCTSkip("\(mode): 已登录，没有「去登录」") }
@@ -1759,7 +1759,7 @@ final class NeoxUITests: XCTestCase {
                 app.buttons["首页"].firstMatch.tap()
                 app.buttons["我的"].firstMatch.tap()
             case "classic":
-                XCTAssertTrue(app.buttons["douyin.mine.top"].firstMatch.waitForExistence(timeout: 30)); app.buttons["douyin.mine.top"].firstMatch.tap()
+                XCTAssertTrue(app.buttons["douyin.tab.mine"].firstMatch.waitForExistence(timeout: 30)); app.buttons["douyin.tab.mine"].firstMatch.tap()
             default:   // 简洁 / 极简：模块菜单 →「我的」
                 let menu = app.buttons["douyin.module.menu"].firstMatch
                 XCTAssertTrue(menu.waitForExistence(timeout: 30), "\(mode): 没有模块菜单"); menu.tap()
@@ -1799,7 +1799,7 @@ final class NeoxUITests: XCTestCase {
         app.launchArguments += ["-douyin_muted_v1", "YES", "-douyin_autoplay_v1", "NO", "-duoduomain_tab_v1", "首页",
                                 "-douduo_dismissed_update_v1", "9.9.9"]
         app.launch()
-        XCTAssertTrue(app.buttons["douyin.mine.top"].firstMatch.waitForExistence(timeout: 30)); app.buttons["douyin.mine.top"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["douyin.tab.mine"].firstMatch.waitForExistence(timeout: 30)); app.buttons["douyin.tab.mine"].firstMatch.tap()
         let phone = app.textFields["douyin.login.phone"].firstMatch
         XCTAssertTrue(phone.waitForExistence(timeout: 30), "没弹登录页")
         sleep(4)   // 等网页登录页加载完
@@ -2090,7 +2090,7 @@ final class NeoxUITests: XCTestCase {
             if mode == "duoClassic" {   // 与 testStandaloneCommentsRespectLayout 同一入口
                 app.buttons["首页"].firstMatch.tap()
                 app.buttons["我的"].firstMatch.tap()
-            } else if mode == "classic" { app.buttons["douyin.mine.top"].firstMatch.tap() }
+            } else if mode == "classic" { app.buttons["douyin.tab.mine"].firstMatch.tap() }
             XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "douyin.list.player").firstMatch.waitForExistence(timeout: 30), mode + " 列表播放页没打开")
             let screen = app.windows.firstMatch.frame
             let list = app.scrollViews["douyin.comments.list"].firstMatch
@@ -3353,7 +3353,7 @@ final class NeoxUITests: XCTestCase {
         XCTAssertTrue(app.buttons["douyin.messages.back"].waitForExistence(timeout: 20), app.debugDescription)
         print("DDHIT info-bottom-edge ok")
         app.buttons["douyin.messages.back"].tap()
-        let mine = app.buttons["douyin.mine.top"]
+        let mine = app.buttons["douyin.tab.mine"]
         tapEdge(mine, dx: 0.5, dy: 0.94)
         XCTAssertTrue(app.buttons["douyin.mine.back"].waitForExistence(timeout: 20), app.debugDescription)
         print("DDHIT mine-bottom-edge ok")
@@ -3819,7 +3819,7 @@ final class NeoxUITests: XCTestCase {
                 app.buttons["首页"].firstMatch.tap()
                 app.buttons["我的"].firstMatch.tap()
             } else if mode == "classic" {
-                app.buttons["douyin.mine.top"].firstMatch.tap()
+                app.buttons["douyin.tab.mine"].firstMatch.tap()
             }   // 简洁 / 极简：启动时 DOUDUO_OPEN=mine 直接打开「我的」
             XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "douyin.list.player").firstMatch.waitForExistence(timeout: 30))
             let comment = app.buttons.matching(identifier: "douyin.comments").allElementsBoundByIndex.first { $0.isHittable }

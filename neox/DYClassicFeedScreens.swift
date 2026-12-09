@@ -71,7 +71,7 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
 
     @AppStorage("douyin_muted_v1") private var muted = false
     @AppStorage("douyin_bg_play_v1") private var bgPlay = false
-    @AppStorage("douyin_autoplay_v1") private var autoNext = false
+    @AppStorage("douyin_autoplay_v1") private var autoNext = true
     @AppStorage(DYVideoFit.preferenceKey) private var autoFit = true
     @Environment(\.appTheme) private var theme
     @Environment(\.colorScheme) private var scheme
@@ -971,23 +971,11 @@ struct DYClassicFeedScreen: DYRecommendFeedHost {
             .environment(\.dyOfflineVideoPlayback, offlinePlaybackContext(for: item))
     }
 
-    /// 经典顶栏「更多」：铺满宽度 / 静音 / 听书 / 自动连播在表层，其余全在设置页（刷新推荐 / 弹幕 / 界面不在这里重复）。
+    /// 经典顶栏「更多」：只留一个「设置」入口。
+    /// 静音 / 听书模式 / 自动连播 / 铺满都是「一次设定、长期生效」的偏好，已经只住在设置页
+    /// （同一个 AppStorage 键，在哪儿改都一样，但不再在播放时弹一排开关）。
     @ViewBuilder
     private var moreExtrasMenu: some View {
-        Section {
-            if DYVideoFit.showsLabeledControl(on: .classicMore) {
-                Toggle(isOn: $autoFit) {
-                    Label(DYVideoFit.title, systemImage: "arrow.up.left.and.arrow.down.right")
-                }
-                .accessibilityIdentifier(DYVideoFit.moreIdentifier)
-            }
-            Toggle(isOn: $muted) { Label("静音", systemImage: "speaker.slash") }
-                .accessibilityIdentifier("douyin.quick.muted")
-            Toggle(isOn: $bgPlay) { Label("听书模式（后台播放）", systemImage: "headphones") }
-                .accessibilityIdentifier("douyin.quick.bgplay")
-            Toggle(isOn: $autoNext) { Label("自动连播", systemImage: "play.square.stack") }
-                .accessibilityIdentifier("douyin.quick.autonext")
-        }
         Section { DYSettingsButton() }
     }
 

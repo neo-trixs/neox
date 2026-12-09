@@ -12,7 +12,7 @@ struct DYVideoOptionsPanel: View {
     @AppStorage(DYVideoFit.preferenceKey) private var autoFit = true
     @AppStorage("douyin_playback_rate_v1") private var playbackRate = 1.0
     @AppStorage("douyin_bg_play_v1") private var backgroundPlay = false
-    @AppStorage("douyin_autoplay_v1") private var autoNext = false
+    @AppStorage("douyin_autoplay_v1") private var autoNext = true
     @State private var listAtTop = true
     @State private var headerHeight: CGFloat = 44
     var onDislike: (() -> Void)?

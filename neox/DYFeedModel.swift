@@ -38,7 +38,14 @@ final class DYFeedModel: ObservableObject {
 
     func allowedRecommendations(_ candidates: [DYAweme]) -> [DYAweme] {
         let filter = DYHashtagFilter(rawValue: defaults.string(forKey: DYHashtagFilter.storageKey) ?? "")
-        return withoutDisabledLive(candidates.filter { !filter.blocks(description: $0.desc, knownNames: $0.hashtagNames ?? []) })
+        let kept = candidates.filter {
+            !filter.blocks(description: $0.desc, knownNames: $0.hashtagNames ?? [])
+            // 自己踩过的（视频 / 同作者两次 / 同话题两次）不再进列表：
+            // 抖音那边的「不感兴趣」只在登录态生效，而且只影响下一次服务端下发，
+            // 本地缓存和"同作者换了条新视频"照样会回来（见 DYDislikeLedger）。
+            && !DYDislikeLedger.blocks($0)
+        }
+        return withoutDisabledLive(kept)
     }
 
     /// 看过的不再推荐（开关「不再推荐看过的视频」，App 启动时注入 DYSeenHistory；脚本测试里默认什么都没看过）

@@ -38,19 +38,27 @@ class UpstreamLiveQualityTests(unittest.TestCase):
         self.assertNotIn("setQuality", playback)
         self.assertNotIn("qualityOptions", playback)
 
-    def test_short_video_background_setting_is_separate(self):
-        # 短视频「听书模式（后台播放）」在播放页「更多」表层（设置页不重复），跟直播的后台声音是两个独立开关
-        # 听书模式跟着播放页「更多」表走：DYUpstreamFeedScreen / DYVideoPages 里都可能有
-        _bg_path, _bg_text = gate_support.require_symbol(
-            r'Toggle\(isOn: \$bgPlay\) \{ Label\("听书模式（后台播放）"')
-        self.assertIn('Toggle(isOn: $bgPlay) { Label("听书模式（后台播放）"', _bg_text)
-        self.assertIn('@AppStorage("douyin_bg_play_v1") private var bgPlay', _bg_text)
+    def test_short_video_playback_prefs_live_in_settings(self):
+        # 用户口径改了：听书模式 / 静音 / 自动连播 / 铺满 都是「一次设定、长期生效」的偏好，
+        # 只住在设置页。以前它们在播放页「更多」里，同一条视频看的时候突然弹一排开关。
         settings = (ROOT / "neox/DYSettingsScreen.swift").read_text()
-        self.assertNotIn('"douyin_bg_play_v1"', settings)
+        for key, identifier in (("douyin_bg_play_v1", "settings.bgplay"),
+                                ("douyin_muted_v1", "settings.muted"),
+                                ("douyin_autoplay_v1", "settings.autonext")):
+            self.assertIn(f'@AppStorage("{key}")', settings, f"设置页没有 {key} 的开关")
+            self.assertIn(f'accessibilityIdentifier("{identifier}")', settings,
+                          f"设置页的 {identifier} 没有可测标识")
+        # 播放页不再重复画（同一个键两个入口 = 两处各说一套）
+        for path in ("neox/DYVideoPages.swift", "neox/DYClassicFeedScreens.swift"):
+            text = (ROOT / path).read_text()
+            self.assertNotIn('Label("听书模式（后台播放）"', text,
+                             f"{path} 还在播放页重复画听书模式（现在只住设置页）")
+            self.assertNotIn('Label("静音", systemImage: "speaker.slash")', text,
+                             f"{path} 还在播放页重复画静音")
+        # 直播的后台声音是另一件事：开关在直播间里，命名不许混
         _room_path, _room_text = gate_support.require_symbol(r"struct DYLiveRoomPage\b")
-        live = _room_text
-        self.assertIn('Toggle("后台播放"', live)
-        self.assertNotIn("听书", live)
+        self.assertIn('Toggle("后台播放"', _room_text)
+        self.assertNotIn("听书", _room_text)
         _bg2_path, _bg2_text = gate_support.require_symbol(r'douyin_live_background_sound_v1')
         self.assertIn("douyin_live_background_sound_v1", _bg2_text)
 

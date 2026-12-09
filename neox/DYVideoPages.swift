@@ -138,7 +138,7 @@ struct DYUpstreamVideoPage: View {
     /// 播完切下一条（「自动连播」打开才生效）
     var onEnded: (() -> Void)? = nil
     var onBack: (() -> Void)? = nil
-    @AppStorage("douyin_autoplay_v1") private var autoNext = false
+    @AppStorage("douyin_autoplay_v1") private var autoNext = true
     @AppStorage("douyin_muted_v1") private var muted = false
     @AppStorage("douyin_bg_play_v1") private var bgPlay = false
     @State private var heart = false
@@ -438,6 +438,9 @@ struct DYUpstreamVideoPage: View {
         .themeShadow(.mediaLabel)
     }
 
+    /// 右侧栏只留「这条视频上的动作」：赞 / 评论 / 收藏 / 分享 / 不感兴趣。
+    /// 搜索、铺满、倍速、静音、听书、自动连播都不是「这一条的动作」，全在设置页/功能中心，
+    /// 不再占视频画面（用户口径：右侧只留动作，其余收进设置）。
     private func railSlots(_ fg: Color) -> [DYRailSlot] {
         var out = [
             DYRailSlot(id: "douyin.like", icon: liked ? "heart.fill" : "heart", text: DYFormat.count(item.stats.digg + (liked ? 1 : 0)),
@@ -445,77 +448,32 @@ struct DYUpstreamVideoPage: View {
             DYRailSlot(id: "douyin.comments", icon: "ellipsis.bubble", text: DYFormat.count(item.stats.comment), tint: fg, action: onComments),
             DYRailSlot(id: "douyin.collect", icon: collected ? "star.fill" : "star", text: DYFormat.count(item.stats.collect + (collected ? 1 : 0)),
                        tint: collected ? theme.status.warning.color(for: scheme) : fg, action: onCollect),
+            DYRailSlot(id: "douyin.share", icon: "arrowshape.turn.up.right", tint: fg, action: { showShare = true }),
         ]
-        if !chromeMode.usesRail { out.append(DYRailSlot(id: "douyin.search", icon: "magnifyingglass", tint: fg, action: onSearch)) }
-        if item.images.isEmpty {
-            out.append(DYRailSlot.fit(fill: autoFit, tint: fg) { autoFit.toggle(); onToast?(autoFit ? "铺满：开" : "完整画面") })
+        if bridge != nil {
+            out.append(DYRailSlot(id: "douyin.save", icon: "arrow.down.to.line", tint: fg, action: save))
+            out.append(DYRailSlot(id: "douyin.watchlater.add", icon: "clock", tint: fg, action: addWatchLater))
+        }
+        if let onDislike {
+            out.append(DYRailSlot(id: "douyin.dislike", icon: "hand.thumbsdown", tint: fg, action: onDislike))
         }
         return out
     }
 
     private func rateTitle(_ r: Double) -> String { r == 1 ? "正常速度" : String(format: "%g 倍速", r) }
 
-    /// 「更多」：转发 / 不感兴趣 / 下载 → 铺满宽度 / 倍速 / 静音 / 听书 / 自动连播 → 发弹幕 → 设置。
+    /// 「⋯」只做两件事：评论 / 发弹幕。
+    ///
+    /// 用户口径：三个点里只留这两个。其余（转发→改到右侧栏的分享键、下载、稍后再看、
+    /// 倍速、静音、听书模式、自动连播、铺满、沉浸）都不该在"看视频"时突然冒出来：
+    ///   · 每一条视频都会用到的动作 → 右侧栏（透明）；
+    ///   · 一次设定、长期有效的偏好 → 设置页 / 功能中心；
+    ///   · 「沉浸模式」直接移除（它和自动隐藏顶栏是一回事，留着只会让人猜哪个才是对的）。
     @ViewBuilder
     private func moreMenu(_ fg: Color) -> some View {
         Menu {
-            ControlGroup {
-                if offlinePlayback?.onlineActionsAllowed == false {
-                    Button("复制链接", systemImage: "link") {
-                        DYCopyVideoLink.copy(item)
-                        onToast?("链接已复制")
-                    }
-                } else {
-                    DYForwardMenu(item: item, bridge: bridge, foreground: fg)
-                }
-                if let onDislike {
-                    Button("不感兴趣", systemImage: "hand.thumbsdown") { onDislike() }
-                        .accessibilityIdentifier("douyin.dislike")
-                }
-                Button {
-                    save()
-                } label: {
-                    Label(saving ? "保存中…" : "下载", systemImage: "arrow.down.to.line")
-                }
-                .disabled(saving)
-                .accessibilityIdentifier("douyin.save")
-            }
-            // 表层：铺满宽度 / 倍速 / 静音 / 听书 / 自动连播。其余全局偏好都在设置页，不重复。
-            Section {
-                if item.images.isEmpty, DYVideoFit.showsLabeledControl(on: .upstreamMore) {
-                    Toggle(isOn: $autoFit) {
-                        Label(DYVideoFit.title, systemImage: "arrow.up.left.and.arrow.down.right")
-                    }
-                    .accessibilityIdentifier(DYVideoFit.moreIdentifier)
-                }
-                Menu {
-                    Picker("倍速", selection: Binding(
-                        get: { playbackRate },
-                        set: { r in playbackRate = r; onToast?(rateTitle(r)) })) {
-                        ForEach([0.75, 1.0, 1.25, 1.5, 2.0], id: \.self) { r in Text(rateTitle(r)).tag(r) }
-                    }
-                } label: {
-                    Label("倍速 · \(playbackRate == playbackRate.rounded() ? String(format: "%.0f", playbackRate) : String(format: "%g", playbackRate))×", systemImage: "speedometer")
-                }
-                .accessibilityIdentifier("douyin.quick.speed")
-                Toggle(isOn: $muted) { Label("静音", systemImage: "speaker.slash") }
-                    .accessibilityIdentifier("douyin.quick.muted")
-                Toggle(isOn: $bgPlay) { Label("听书模式（后台播放）", systemImage: "headphones") }
-                    .accessibilityIdentifier("douyin.quick.bgplay")
-                Toggle(isOn: $autoNext) { Label("自动连播", systemImage: "play.square.stack") }
-                    .accessibilityIdentifier("douyin.quick.autonext")
-            }
-            if bridge != nil {
-                Button("稍后再看", systemImage: "clock") { addWatchLater() }
-                    .accessibilityIdentifier("douyin.watchlater.add")
-            }
-            if onBack == nil {
-                Button("沉浸模式", systemImage: "arrow.up.left.and.arrow.down.right") {
-                    withAnimation(.easeOut(duration: 0.2)) { immersive.on = true }
-                }
-                .accessibilityIdentifier("douyin.immersive")
-            }
-
+            Button("评论", systemImage: "ellipsis.bubble") { onComments() }
+                .accessibilityIdentifier("douyin.comment.open")
             if item.images.isEmpty, bridge != nil {
                 Button("发弹幕", systemImage: "text.bubble") {
                     dm.showInput = true
@@ -523,15 +481,12 @@ struct DYUpstreamVideoPage: View {
                 }
                 .accessibilityIdentifier("douyin.danmaku.open")
             }
-            moreExtras
         } label: {
             DYRailMoreLabel(tint: fg)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .accessibilityIdentifier("douyin.more")
-        .modifier(DYForwardPresentation(item: item, fromOfflineLibrary: usesOfflineFile,
-                                        onVisibilityChanged: { shareCoversOfflineVideo = usesOfflineFile && $0 }))
     }
 
 }
@@ -630,7 +585,7 @@ struct DYClassicVideoPage: View {
         bridge?.$authorFollowStates.eraseToAnyPublisher() ?? Just([:]).eraseToAnyPublisher()
     }
     @Environment(\.ddScale) private var ui
-    @AppStorage("douyin_autoplay_v1") private var autoNext = false
+    @AppStorage("douyin_autoplay_v1") private var autoNext = true
     @State private var heart = false
     @State private var showShare = false
     @State private var showOptions = false

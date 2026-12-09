@@ -83,7 +83,10 @@ struct DYMineScreen: View {
                 .toolbar(embedded ? .hidden : .automatic, for: .navigationBar)
                 .toolbar {
                     if stage == .profile && !embedded && chromeModeRaw != DDChromeMode.duoClassic.rawValue {
-                        ToolbarItem(placement: .navigation) { Button("返回", systemImage: "chevron.backward") { dismiss() } }
+                        ToolbarItem(placement: .navigation) {
+                            Button("返回", systemImage: "chevron.backward") { dismiss() }
+                                .accessibilityIdentifier("douyin.mine.back")
+                        }
                     }
                     // 嵌在信息页（简洁 / 极简）时「账号」在右侧栏，顶栏不放，免得跟返回键挤在一起
                     if !embedded && stage == .profile {

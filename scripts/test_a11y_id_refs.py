@@ -22,6 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 ID_DECL = re.compile(r'accessibilityIdentifier\(\s*"([^"]+)"')
+# 右侧栏的槽位标识不是 accessibilityIdentifier(...) 字面量，而是 DYRailSlot(id:) 的参数，
+# 运行时才被赋成 accessibilityIdentifier(slot.id)。判据要认这一种，否则真存在的标识会被报成"不存在"。
+SLOT_DECL = re.compile(r'DYRailSlot\(\s*id:\s*"([^"]+)"')
 # 测试与设备驱动脚本里引用的标识（只认带点的命名空间式标识，避免把普通字符串当标识）
 ID_REF = re.compile(r'"((?:douyin|im|discover|settings|source|proxy|account|feed|live)\.[a-zA-Z0-9_.]*)"')
 
@@ -31,7 +34,8 @@ SCAN_REFS = [ROOT / "neoxUITests", ROOT / "scripts", ROOT / "neoxCoreTests"]
 def app_id_prefixes() -> set[str]:
     prefixes: set[str] = set()
     for path in (ROOT / "neox").rglob("*.swift"):
-        for match in ID_DECL.finditer(path.read_text(errors="replace")):
+        text = path.read_text(errors="replace")
+        for match in list(ID_DECL.finditer(text)) + list(SLOT_DECL.finditer(text)):
             literal = match.group(1)
             # 插值之前的部分就是前缀：im.row.\(chat.id) → "im.row."
             cut = literal.split("\\(")[0]
@@ -50,15 +54,16 @@ def dynamic_ids() -> set[str]:
     纯前缀匹配完全看不出问题 —— 而 UI 测试正是找不到这个标识才报「白屏」。
     解析方式：取同文件里该变量声明的类型，再把该 enum 的 case rawValue 拼回去。
     """
-    resolved: set[str] = set()
+    # 枚举候选**要在全 App 范围内收集**，不能只看当前文件：
+    # 之前是"文件内找枚举"，于是在视图文件里新加一个无关的小枚举（比如
+    # `enum DYMineStage { case accounts, profile }`）就会把这个文件里所有
+    # `"\(k.rawValue)"` 都按它来解析，凭空造出三个「标识不存在」的假红。
+    # 变量类型常常是函数参数、声明在别的文件，跨文件解析才是对的做法。
+    candidates: dict[str, set[str]] = {}
+    files: list[tuple[Path, str]] = []
     for path in (ROOT / "neox").rglob("*.swift"):
         text = path.read_text(errors="replace")
-        interpolations = RAWVALUE.findall(text)
-        if not interpolations:
-            continue
-        # 同文件里所有带 case 的 enum 都是候选：变量类型常常是函数参数（本文件不声明），
-        # 所以按"这个文件里的枚举"来解析，比按变量声明解析更稳。
-        candidates: dict[str, set[str]] = {}
+        files.append((path, text))
         for enum_match in re.finditer(r'enum\s+([A-Za-z_][A-Za-z0-9_]*)[^{]*\{([^}]*)', text, re.S):
             # `case discover, messages, mine` 一行多个 case；也允许多行续写，
             # 但只认"整段都是标识符"的片段 —— 用 \s 直通会把后面的 `var id` 一起吃进来。
@@ -72,11 +77,33 @@ def dynamic_ids() -> set[str]:
                     if candidate and re.fullmatch(r"[a-z][A-Za-z0-9_]*", candidate):
                         cases.add(candidate)
             if cases:
-                candidates[enum_match.group(1)] = cases
-        for prefix, _variable in interpolations:
+                candidates.setdefault(enum_match.group(1), set()).update(cases)
+
+    # Int 枚举（`case comment = 2`）的 rawValue 是数字，上面那轮只收小写标识符，
+    # 于是 `"douyin.notice.filter.\(g.rawValue)"` 拼出来的 `…filter.2` 会被误判成"不存在"。
+    numeric: set[str] = set()
+    for _path, text in files:
+        for enum_match in re.finditer(r'enum\s+[A-Za-z_][A-Za-z0-9_]*\s*:\s*Int\b[^{]*\{', text):
+            body = text[enum_match.end():]
+            depth, end = 1, 0
+            for end, char in enumerate(body):
+                if char == "{":
+                    depth += 1
+                elif char == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+            for value in re.findall(r"case\s+[a-z][A-Za-z0-9_]*\s*=\s*(-?\d+)", body[:end]):
+                numeric.add(value)
+
+    resolved: set[str] = set()
+    for _path, text in files:
+        for prefix, _variable in RAWVALUE.findall(text):
             for cases in candidates.values():
                 for case in cases:
                     resolved.add(prefix + case)
+            for value in numeric:
+                resolved.add(prefix + value)
     return resolved
 
 

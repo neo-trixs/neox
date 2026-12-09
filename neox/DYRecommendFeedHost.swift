@@ -119,6 +119,8 @@ extension DYRecommendFeedHost {
     /// 不感兴趣：立刻从列表拿掉并切到下一条，后台告诉抖音（失败只提示，不把视频塞回来）
     func dislike(_ id: String) {
         guard let i = feed.items.firstIndex(where: { $0.id == id }) else { return }
+        // 先记负反馈再删：下次启动同一条/同作者/同话题不会再被推回来
+        DYDislikeLedger.record(feed.items[i])
         let next = i + 1 < feed.items.count ? feed.items[i + 1].id : (i > 0 ? feed.items[i - 1].id : nil)
         scrollEndTask?.cancel(); userScrolling = false
         showComments = false
