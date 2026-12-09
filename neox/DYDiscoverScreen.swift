@@ -2,11 +2,15 @@
 //  DYDiscoverScreen.swift
 //  「发现」标签：媒体只是这里的一个小模块，不是整个 App 的全部。
 //
-//  为什么不再让视频占满首屏：这个 App 现在首先是个通讯工具（会话在第一格），
-//  媒体退成「想刷的时候点进来」的东西 —— 所以它在这里是一块架子（shelf），
-//  点进去才全屏刷。要刷视频：点第一张卡片或右上角「全屏」。
+//  设计上跟「会话」「我」同一套骨架（Telegram 风格列表 + 大标题 + 右上角动作），
+//  不再用铺满整行的大标签/分段控件 —— 那些控件把首屏占满了，而它们只是筛选器。
+//  筛选收进右上角菜单，内容区自己铺满（自适应列宽）。
+//
+//  点赞 / 评论 / 全屏刷 都收进卡片右下角那个「⋯」里，不要给它们各配一个带底色的胶囊：
+//  一个卡片上塞三个胶囊按钮，比内容本身还显眼。
 //
 
+import NeoxCore
 import SwiftUI
 
 struct DYDiscoverScreen: View {
@@ -20,142 +24,447 @@ struct DYDiscoverScreen: View {
     @State private var query = ""
     /// 点某个来源就只看它（再点一次取消）——「发现」里找内容最快的方式
     @State private var sourceFilter: String?
+    @State private var showSearch = false
+    @State private var liked: Set<String> = []
+    /// 推荐（混排）是默认视图：图/文/视频/音乐在一张画布上排，而不是先选类型再看
+    @State private var recommend = true
+    @State private var account = DYAccountStore.load()
+    @State private var showLogin = false
 
     /// 只列真有数据的类型：0 条的分类点进去只是一句「暂时没有」，那是死标签
     private var availableKinds: [DYMediaKind] {
         let kinds = DYMediaKind.allCases.filter {
             !feed.items(kind: $0, source: sourceFilter, query: query).isEmpty
         }
-        // 全空时保留当前选中项，免得 Picker 无选项（SwiftUI 会崩）
         return kinds.isEmpty ? [kind] : kinds
     }
 
     private var items: [DYMediaItem] {
-        Array(feed.items(kind: kind, source: sourceFilter, query: query).prefix(24))
+        if recommend, query.isEmpty {
+            return Array(rankedAll.prefix(60))
+        }
+        return Array(feed.items(kind: kind, source: sourceFilter, query: query).prefix(60))
+    }
+
+    /// 全量候选（按来源筛选后）→ 统一排序。登录态与匿名态的内容在这里就合成了一条流。
+    private var rankedAll: [DYMediaItem] {
+        let pool = feed.items.filter { item in
+            (sourceFilter == nil || item.sourceID == sourceFilter) && !item.title.isEmpty
+        }
+        let counts = countBySource(pool)
+        let candidates = pool.map { item in
+            DYDiscoverCandidate(
+                id: item.id,
+                kind: rankKind(item.kind),
+                publishedAt: parseDate(item.publishDate),
+                hasCover: !(item.cover ?? "").isEmpty,
+                hasPlayable: !(item.mediaURL ?? "").isEmpty,
+                hasSummary: !(item.summary ?? "").isEmpty,
+                sourceItemCount: counts[item.sourceID] ?? 1
+            )
+        }
+        let order = DYDiscoverRank.rank(candidates, limit: 60, now: Date().timeIntervalSince1970)
+        let byID = Dictionary(uniqueKeysWithValues: pool.map { ($0.id, $0) })
+        return order.compactMap { byID[$0.id] }
+    }
+
+    private var canvasLabel: String {
+        recommend && query.isEmpty
+            ? DYDiscoverRank.explain(rankedAll.prefix(60).map {
+                DYDiscoverCandidate(id: $0.id, kind: rankKind($0.kind), publishedAt: nil,
+                                    hasCover: true, hasPlayable: false, hasSummary: false,
+                                    sourceItemCount: 1)
+            })
+            : "\(label(for: kind)) · \(items.count)"
+    }
+
+    /// 有内容的来源才出现。13 个来源里只有 3 个真出内容时，
+    /// 把另外 10 个也列出来 = 十个点进去空空的死行。
+    private var liveSources: [DYMediaSource] {
+        feed.sources.filter { count(of: $0.id, among: feed.items) > 0 }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    mediaModule
-                    sourceModule
+                LazyVStack(alignment: .leading, spacing: 16, pinnedViews: []) {
+                    accountRow
+                    mediaSection
+                    sourceSection
                 }
-                .padding(.vertical, 12)
+                .padding(.vertical, 8)
             }
             .background(presentation.color(.listBackground))
             .navigationTitle("发现")
             .navigationBarTitleDisplayMode(.large)
-            .searchable(text: $query, prompt: Text("搜标题 / 来源"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("关闭") { onClose() }
                         .accessibilityIdentifier("discover.close")
                 }
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    // 搜索放右上角（不是常驻搜索栏）：不搜的时候它不该占一整条高度
+                    Button {
+                        showSearch.toggle()
+                    } label: {
+                        Image(systemName: showSearch ? "xmark" : "magnifyingglass")
+                    }
+                    .accessibilityIdentifier("discover.search")
+                    filterMenu
+                    Button {
+                        onOpenFeed()
+                    } label: {
+                        Image(systemName: "play.rectangle.fill")
+                    }
+                    .accessibilityIdentifier("discover.fullscreen")
+                }
+            }
+            .safeAreaInset(edge: .top) {
+                if showSearch { searchField }
+            }
+            .sheet(isPresented: $showLogin) {
+                DYAccountLoginScreen { account = DYAccountStore.load() }
+            }
+            .dyIMPresentation(scheme)
+        }
+        .accessibilityIdentifier("discover.root")
+    }
+
+    // MARK: - 顶部：搜索与筛选（只在需要时出现）
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(presentation.color(.subtitle))
+            TextField("搜标题 / 来源", text: $query)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("discover.query")
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(presentation.color(.subtitle))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("discover.query.clear")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(presentation.color(.listRow), in: Capsule())
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
+    }
+
+    /// 身份行：说清楚现在用的是哪套身份取数（匿名也能用，登录只是多一点）
+    private var accountRow: some View {
+        Button {
+            if account.isSignedIn {
+                DYAccountService.shared.signOut()
+                account = DYAccountStore.load()
+            } else {
+                showLogin = true
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: account.isSignedIn ? "person.crop.circle.fill" : "person.crop.circle")
+                    .font(.system(size: 18))
+                    .foregroundStyle(presentation.color(.accent))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(account.isSignedIn ? (account.nickname.isEmpty ? "已登录" : account.nickname)
+                                            : "匿名浏览")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(presentation.color(.title))
+                    Text(account.isSignedIn ? "登录源与匿名源已合并" : "不登录也能看；登录后合并更多来源")
+                        .font(.system(size: 12))
+                        .foregroundStyle(presentation.color(.subtitle))
+                }
+                Spacer()
+                Text(account.isSignedIn ? "退出" : "登录")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(presentation.color(.accent))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(presentation.color(.listRow), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(.horizontal, 16)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("discover.account")
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Section("视图") {
+                Button {
+                    recommend = true
+                } label: {
+                    Label("推荐（混排）", systemImage: recommend ? "checkmark" : "sparkles")
+                }
+                .accessibilityIdentifier("discover.mode.recommend")
+            }
+            Section("类型") {
+                ForEach(availableKinds) { k in
+                    Button {
+                        kind = k
+                        recommend = false
+                    } label: {
+                        Label(label(for: k), systemImage: kind == k ? "checkmark" : icon(for: k))
+                    }
+                    .accessibilityIdentifier("discover.kind.\(k.rawValue)")
+                }
+            }
+            if !liveSources.isEmpty {
+                Section("来源") {
+                    Button {
+                        sourceFilter = nil
+                    } label: {
+                        Label("全部来源", systemImage: sourceFilter == nil ? "checkmark" : "square.grid.2x2")
+                    }
+                    .accessibilityIdentifier("discover.source.all")
+                    ForEach(liveSources.prefix(12)) { source in
+                        Button {
+                            sourceFilter = sourceFilter == source.id ? nil : source.id
+                        } label: {
+                            Label("\(source.name) · \(count(of: source.id, among: feed.items)) 条",
+                                  systemImage: sourceFilter == source.id ? "checkmark" : "dot.radiowaves.left.and.right")
+                        }
+                        .accessibilityIdentifier("discover.filter.source.\(source.id)")
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "line.3.horizontal.decrease")
+        }
+        .accessibilityIdentifier("discover.filter")
+    }
+
+    // MARK: - 媒体（自动铺满，不再用分段控件占满一行）
+
+    private var mediaSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("媒体")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(presentation.color(.subtitle))
+                Spacer()
+                Text(canvasLabel)
+                    .font(.system(size: 12))
+                    .foregroundStyle(presentation.color(.subtitle))
+                    .accessibilityIdentifier("discover.kind.label")
+            }
+            .padding(.horizontal, 16)
+
+            if items.isEmpty {
+                Text(query.isEmpty ? "这个类型下暂时没有条目。" : "没有匹配「\(query)」的内容。")
+                    .font(.system(size: 14))
+                    .foregroundStyle(presentation.color(.subtitle))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 24)
+                    .accessibilityIdentifier("discover.empty")
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 10)],
+                          alignment: .leading, spacing: 12) {
+                    ForEach(items) { item in
+                        card(item)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .accessibilityIdentifier("discover.media")
+            }
+        }
+    }
+
+    private func card(_ item: DYMediaItem) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ZStack(alignment: .bottomTrailing) {
+                Button {
+                    onOpenFeed()
+                } label: {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(presentation.color(.accent).opacity(0.12))
+                        // 有封面就显示真图（缩略图下采样，滚动不抖）；没有才退回图标
+                        if let cover = item.cover.flatMap(URL.init(string:)) {
+                            CachedAsyncImage(url: cover, thumbnailMaxPixel: 320) { image in
+                                image.resizable().aspectRatio(contentMode: .fill)
+                            } placeholder: {
+                                Image(systemName: icon(for: item.kind))
+                                    .font(.system(size: 24, weight: .light))
+                                    .foregroundStyle(presentation.color(.subtitle))
+                            }
+                        } else {
+                            Image(systemName: icon(for: item.kind))
+                                .font(.system(size: 24, weight: .light))
+                                .foregroundStyle(presentation.color(.accent))
+                        }
+                    }
+                    .frame(height: 108)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("discover.card.\(item.id)")
+
+                // 三个点：点赞 / 评论 / 看来源 都在这，无底色
+                Menu {
+                    Button {
+                        toggleLike(item)
+                    } label: {
+                        Label(liked.contains(item.id) ? "取消点赞" : "点赞",
+                              systemImage: liked.contains(item.id) ? "heart.fill" : "heart")
+                    }
+                    Button {
+                        onOpenFeed()
+                    } label: {
+                        Label("评论", systemImage: "bubble.right")
+                    }
+                    .accessibilityIdentifier("discover.comment.\(item.id)")
+                    Button {
+                        sourceFilter = item.sourceID
+                    } label: {
+                        Label("只看「\(sourceName(item.sourceID))」", systemImage: "line.3.horizontal.decrease")
+                    }
+                    Divider()
                     Button {
                         onOpenFeed()
                     } label: {
                         Label("全屏刷", systemImage: "play.rectangle.fill")
                     }
-                    .accessibilityIdentifier("discover.openFeed")
+                    .accessibilityIdentifier("discover.card.fullscreen.\(item.id)")
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 13, weight: .semibold))
+                        // 压在封面上的黑遮罩不跟随主题，所以这里白字两种模式都可见
+                        .foregroundStyle(.white)  // scrim: 固定黑遮罩上的字
+                        .padding(5)
+                        .background(.black.opacity(0.32), in: Circle())
                 }
+                .padding(6)
+                .accessibilityIdentifier("discover.more.\(item.id)")
             }
-            .accessibilityIdentifier("discover.screen")
+
+            Text(item.title)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(presentation.color(.title))
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(sourceName(item.sourceID))
+                .font(.system(size: 11))
+                .foregroundStyle(presentation.color(.subtitle))
+                .lineLimit(1)
         }
-        .dyIMPresentation(scheme)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: - 媒体（小模块）
+    // MARK: - 来源（只列有内容的；为什么有的没有，写在脚注里）
 
-    private var mediaModule: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("媒体")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(presentation.color(.title))
-                Spacer()
-                Picker("类型", selection: $kind) {
-                    ForEach(availableKinds) { kind in
-                        Text(label(for: kind)).tag(kind)
+    private var sourceSection: some View {
+        let silent = feed.sources.count - liveSources.count
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("来源")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(presentation.color(.subtitle))
+                .padding(.horizontal, 16)
+                .padding(.bottom, 6)
+
+            VStack(spacing: 0) {
+                ForEach(Array(liveSources.enumerated()), id: \.element.id) { index, source in
+                    sourceRow(source)
+                    if index < liveSources.count - 1 {
+                        Rectangle()
+                            .fill(presentation.color(.separator))
+                            .frame(height: 0.5)
+                            .padding(.leading, 16)
                     }
                 }
-                .pickerStyle(.segmented)
-                .frame(width: CGFloat(availableKinds.count) * 62 + 8)
-                .accessibilityIdentifier("discover.kind")
             }
+            .background(presentation.color(.listRow))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .padding(.horizontal, 16)
 
-            if items.isEmpty {
-                Text("这个类型下暂时没有条目。")
-                    .font(.system(size: 14))
+            if silent > 0 {
+                // 不装作它们不存在：13 个来源里有多少个这次没抓到内容，直接说
+                Text("另有 \(silent) 个来源这次没有抓到内容（抓取失败或暂时为空），修好后会自动出现。")
+                    .font(.system(size: 12))
                     .foregroundStyle(presentation.color(.subtitle))
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 20)
-                    .accessibilityIdentifier("discover.empty")
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(items) { item in
-                            card(item)
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                }
-                .frame(height: 176)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("discover.sources.silent")
             }
         }
-        .accessibilityIdentifier("discover.media")
+        .accessibilityIdentifier("discover.sources")
     }
 
-    private func card(_ item: DYMediaItem) -> some View {
+    private func sourceRow(_ source: DYMediaSource) -> some View {
         Button {
-            onOpenFeed()
+            sourceFilter = sourceFilter == source.id ? nil : source.id
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(presentation.color(.accent).opacity(0.14))
-                    // 有封面就显示真图（缩略图下采样，滚动不抖）；没有才退回图标
-                    if let cover = item.cover.flatMap(URL.init(string:)) {
-                        CachedAsyncImage(url: cover, thumbnailMaxPixel: 320) { image in
-                            image.resizable().aspectRatio(contentMode: .fill)
-                        } placeholder: {
-                            Image(systemName: icon(for: item.kind))
-                                .font(.system(size: 22, weight: .light))
-                                .foregroundStyle(presentation.color(.accent))
-                        }
-                        .frame(width: 132, height: 104)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    } else {
-                        Image(systemName: icon(for: item.kind))
-                            .font(.system(size: 26, weight: .light))
-                            .foregroundStyle(presentation.color(.accent))
-                    }
-                }
-                .frame(width: 132, height: 104)
-                Text(item.title)
-                    .font(.system(size: 13, weight: .medium))
+            HStack(spacing: 10) {
+                Text(source.name)
+                    .font(.system(size: 16))
                     .foregroundStyle(presentation.color(.title))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Text(sourceName(item.sourceID))
-                    .font(.system(size: 11))
+                Spacer()
+                Text("\(count(of: source.id, among: feed.items)) 条")
+                    .font(.system(size: 13))
                     .foregroundStyle(presentation.color(.subtitle))
-                    .lineLimit(1)
+                if sourceFilter == source.id {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(presentation.color(.accent))
+                }
             }
-            .frame(width: 132, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("discover.card.\(item.id)")
+        .accessibilityIdentifier("discover.source.\(source.id)")
+    }
+
+    // MARK: - 辅助
+
+    private func rankKind(_ kind: DYMediaKind) -> DYDiscoverCandidate.Kind {
+        switch kind {
+        case .video: return .video
+        case .image: return .image
+        case .text: return .text
+        case .audio: return .audio
+        }
+    }
+
+    private func countBySource(_ list: [DYMediaItem]) -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for item in list { counts[item.sourceID, default: 0] += 1 }
+        return counts
+    }
+
+    /// 发布日期只在能解析时才算数（解析不了就当没有，不猜）
+    private func parseDate(_ text: String?) -> TimeInterval? {
+        guard let text, !text.isEmpty else { return nil }
+        let formats = ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ssZ", "yyyy-MM-dd", "yyyy/MM/dd"]
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        for format in formats {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: text) { return date.timeIntervalSince1970 }
+        }
+        return nil
+    }
+
+    private func toggleLike(_ item: DYMediaItem) {
+        if liked.contains(item.id) { liked.remove(item.id) } else { liked.insert(item.id) }
     }
 
     private func sourceName(_ id: String) -> String {
         feed.sources.first { $0.id == id }?.name ?? id
     }
 
-    private func count(of sourceID: String) -> Int {
-        feed.items.filter { $0.sourceID == sourceID }.count
+    private func count(of sourceID: String, among list: [DYMediaItem]) -> Int {
+        list.filter { $0.sourceID == sourceID }.count
     }
 
     private func label(for kind: DYMediaKind) -> String {
@@ -174,45 +483,5 @@ struct DYDiscoverScreen: View {
         case .text: "text.alignleft"
         case .audio: "waveform"
         }
-    }
-
-    // MARK: - 来源（让用户知道内容从哪来）
-
-    private var sourceModule: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("来源")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(presentation.color(.title))
-            ForEach(Array(feed.sources.prefix(8))) { source in
-                Button {
-                    sourceFilter = sourceFilter == source.id ? nil : source.id
-                } label: {
-                    HStack(spacing: 10) {
-                        Circle()
-                            .fill(presentation.color(.accent).opacity(sourceFilter == source.id ? 1 : 0.45))
-                            .frame(width: 8, height: 8)
-                        Text(source.name)
-                            .font(.system(size: 15, weight: sourceFilter == source.id ? .semibold : .regular))
-                            .foregroundStyle(presentation.color(.title))
-                        Spacer()
-                        Text("\(count(of: source.id)) 条")
-                            .font(.system(size: 13))
-                            .foregroundStyle(presentation.color(.subtitle))
-                        if sourceFilter == source.id {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(presentation.color(.accent))
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("discover.source.\(source.id)")
-            }
-        }
-        .padding(16)
-        .background(presentation.color(.listRow), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .padding(.horizontal, 16)
-        .accessibilityIdentifier("discover.sources")
     }
 }

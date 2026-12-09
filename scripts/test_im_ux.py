@@ -70,7 +70,10 @@ for name, text in (("DYIMChatScreen.swift", chat),
                    ("DYIMChatListScreen.swift", chat_list),
                    ("DYDiscoverScreen.swift", discover)):
     code = "\n".join(line for line in text.splitlines()
-                     if not line.strip().startswith(("//", "///")))
+                     if not line.strip().startswith(("//", "///"))
+                     # 例外：压在固定黑遮罩上的字（遮罩不跟随主题，白字永远可见），
+                     # 必须显式写 `// scrim:` 说明自己在干什么，不能默默写死。
+                     and "scrim:" not in line)
     for pattern, label in ((r"\.foregroundStyle\(\.white\)", "白字"),
                            (r"\.foregroundStyle\(\.black\)", "黑字"),
                            (r"Color\.white\b", "写死白"),
