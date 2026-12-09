@@ -270,8 +270,6 @@ struct DYListPlayer: View {
             insets: insets, resume: playback.resume[item.id],
             liked: playback.liked.contains(item.id), collected: playback.collected.contains(item.id),
             onLike: { toggleLike(item.id, force: nil) }, onCollect: { toggleCollect(item.id) },
-            // 不感兴趣：作者主页/收藏里也要有（以前这里没接，按钮在面板里就整块不见了）
-            onDislike: offlineLibrary ? nil : { dislikeFromList(item.id) },
             onDoubleTap: { toggleLike(item.id, force: true) },
             onComments: { if requireConnection() { showComments.toggle() } },
             onSearch: { if requireConnection() {
@@ -286,6 +284,8 @@ struct DYListPlayer: View {
                 if offlineLibrary { playback.saveOfflineCheckpoint(item.id, seconds: $0) }
             },
             preloader: preloader, bridge: allowsOnlineActions ? bridge : nil, onToast: { show($0) },
+            // 不感兴趣：作者主页/收藏里也要有（参数顺序按 DYVideoPage 的声明来：onToast 之后）
+            onDislike: offlineLibrary ? nil : { dislikeFromList(item.id) },
             moreExtras: offlineLibrary ? AnyView(EmptyView()) : AnyView(Section { DYSettingsButton() }),
             onEnded: { playNext(after: item.id) }
         )

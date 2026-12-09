@@ -143,6 +143,8 @@ struct DYUpstreamVideoPage: View {
     @AppStorage("douyin_bg_play_v1") private var bgPlay = false
     @State private var heart = false
     @State private var shareCoversOfflineVideo = false
+    /// 右侧栏的分享键：转发面板（原来在「⋯」里，现在 ⋯ 只留评论/发弹幕）
+    @State private var showShare = false
     @State private var saving = false
     @FocusState private var danmakuFocused: Bool
     @StateObject private var dm = DYDanmakuModel()
@@ -279,6 +281,10 @@ struct DYUpstreamVideoPage: View {
             }
         }
         .ddSensoryFeedback(.impact(weight: .light), trigger: liked) { old, new in !old && new }
+        .sheet(isPresented: $showShare) {
+            DYForwardScreen(item: item, fromOfflineLibrary: usesOfflineFile,
+                            onlineActionsAllowed: offlinePlayback?.onlineActionsAllowed != false)
+        }
         .preference(key: DYFeedInputActivePreference.self, value: isCurrent && dm.showInput)
         .preference(key: DYFeedComposerPreference.self, value: composerEntry)
         .preference(key: DYFeedRailPreference.self, value: railEntry(fg))

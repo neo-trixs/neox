@@ -36,22 +36,22 @@ def main() -> int:
         if "hasAlpha: yes" in info:
             problems.append(f"{name} 带 alpha 通道（iOS 会自行合成，圆角处可能发黑）")
 
-    problems += check_tricolor(ICONSET / (images[0].get("filename") if images else "icon-1024.png"))
+    problems += check_edge_cover(ICONSET / (images[0].get("filename") if images else "icon-1024.png"))
 
     if problems:
         print(f"图标判据：{len(problems)} 个问题")
         for p in problems:
             print("  ✗ " + p)
         return 1
-    print("图标判据：0 个问题（1024x1024 / 无 alpha / Contents.json 一致 / 三色齐在）")
+    print("图标判据：0 个问题（1024x1024 / 无 alpha / Contents.json 一致 / 边上橙色铺满）")
     return 0
 
 
-# ---- 三色（橙 / 绿 / 红）"产品口径"：符号必须是这三色，且底色不能再是一块浅色板。
+# ---- 图标「铺满」口径（用户原话：橙色底要完整覆盖，不留白色空白的边）。
+# 直接在四条边和四角上量像素：边上必须是暖色（橙），不能出现浅色/白色底。
 # 用 sips 转 BMP 再自己解 —— 判据不装第三方包（CI 的 python 里没有 Pillow）。
-HUE_ANCHORS = (("橙", 36), ("绿", 137), ("红", 5))
-MIN_SHARE = 0.03          # 每一色至少占全图 3%
-MAX_BACKGROUND_LUM = 0.35  # 玻璃底：平均明度必须偏暗（以前的浅色/橙色板会过 0.6）
+MIN_WARM_EDGE = 0.95      # 边上暖色像素占比下限
+MAX_LIGHT_EDGE = 0.02     # 边上浅色（白/灰）像素占比上限
 
 
 def read_bmp_pixels(path: Path) -> tuple[int, int, list[tuple[int, int, int]]]:
@@ -83,7 +83,8 @@ def read_bmp_pixels(path: Path) -> tuple[int, int, list[tuple[int, int, int]]]:
     return width, abs(height), pixels
 
 
-def check_tricolor(path: Path) -> list[str]:
+def check_edge_cover(path: Path) -> list[str]:
+    """四条边上不许有浅色/白色底，必须是这块橙色铺满。"""
     import colorsys
 
     if not path.exists():
@@ -91,34 +92,38 @@ def check_tricolor(path: Path) -> list[str]:
     try:
         width, height, pixels = read_bmp_pixels(path)
     except Exception as error:                      # 解不出来就明说，不要静默通过
-        return [f"读像素失败（{error}）：三色没法核"]
+        return [f"读像素失败（{error}）：边有没有铺满没法核"]
 
-    total = len(pixels)
-    shares = {name: 0 for name, _ in HUE_ANCHORS}
-    luminance = 0.0
-    for r, g, b in pixels:
-        luminance += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+    def at(x: int, y: int) -> tuple[int, int, int]:
+        return pixels[y * width + x]
+
+    edge: list[tuple[int, int, int]] = []
+    for x in range(width):
+        edge.append(at(x, 0))
+        edge.append(at(x, height - 1))
+    for y in range(height):
+        edge.append(at(0, y))
+        edge.append(at(width - 1, y))
+
+    warm = light = 0
+    for r, g, b in edge:
         hue, saturation, value = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-        if saturation < 0.35 or value < 0.15:      # 玻璃底和过渡灰不算某一种颜色
-            continue
         degree = hue * 360
-        for name, anchor in HUE_ANCHORS:
-            delta = min(abs(degree - anchor), 360 - abs(degree - anchor))
-            if delta <= 25:
-                shares[name] += 1
-                break
+        if saturation < 0.12 and value > 0.85:
+            light += 1
+        if 5 <= degree <= 60 and saturation >= 0.30 and value >= 0.30:
+            warm += 1
 
+    total = len(edge)
     problems = []
-    for name, _ in HUE_ANCHORS:
-        share = shares[name] / total
-        if share < MIN_SHARE:
-            problems.append(f"图标里{name}色只占 {share:.1%}（要求 ≥ {MIN_SHARE:.0%}）：三色得看得见")
-    mean = luminance / total
-    if mean > MAX_BACKGROUND_LUM:
-        problems.append(f"图标平均明度 {mean:.2f} 太亮（> {MAX_BACKGROUND_LUM}）："
-                        "底色应该是一块玻璃，不是浅色/橙色板")
-    _ = (width, height)
+    if warm / total < MIN_WARM_EDGE:
+        problems.append(f"图标边上只有 {warm / total:.1%} 是暖色（要求 ≥ {MIN_WARM_EDGE:.0%}）："
+                        "橙色底没有铺满")
+    if light / total > MAX_LIGHT_EDGE:
+        problems.append(f"图标边上有 {light / total:.1%} 是浅色/白色（上限 {MAX_LIGHT_EDGE:.0%}）："
+                        "还留着空白的边 —— 用户要的是橙色完整覆盖")
     return problems
+
 
 
 if __name__ == "__main__":

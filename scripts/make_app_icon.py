@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""把源图做成 App 图标：保留符号形状，符号上三色（橙 / 绿 / 红），去掉原来那块橙色底，走玻璃质感。
+"""把源图做成 App 图标。
+
+两种模式：
+  · cover（默认，用户最新口径）—— 用源图自己的橙色底**铺满整个图标**，不留浅色/白色空边。
+    做法：量出符号（= 与边框底色不同的那块）的包围盒，按包围盒算一个放大倍数、居中放大，
+    让这块橙色覆盖到四条边；符号保持原样、原始配色。
+  · tricolor —— 保留符号形状，符号上橙/绿/红三色、深色玻璃底（上一版的设计）。
+
 
 为什么是一个脚本而不是一次性的修图：图标会被反复改（换色、换符号、换圆角）。
 手改一次是没有记录的，下一次没人知道那 1024×1024 是怎么来的。
@@ -8,6 +15,7 @@
 做法（三步，全部可复核）：
   1. **符号 = 与底色不同的那些像素**。底色取图片四边一圈的中位数颜色，
      所以「橙色底」是哪一种橙不影响结果 —— 认的是"和边框不一样"。
+     这块「符号」在 cover 模式下同时就是要铺满全图的那块底色。
   2. **三色沿对角线铺**，并且乘上原图的明度（保留符号内部的层次，不是一块死色）。
   3. **底 = 玻璃**：深色竖向渐变 + 左上柔光，铺满整幅。不写 alpha 通道 ——
      iOS 会把带 alpha 的图标自己合成，圆角处可能发黑（这是装完之后第一眼的东西）。
@@ -120,6 +128,68 @@ def tricolor_symbol(image: Image.Image, mask: Image.Image) -> Image.Image:
     return out
 
 
+def blob_color(image: Image.Image, plate: tuple[int, int, int]) -> tuple[int, int, int]:
+    """符号那块的主色（中位数）：用来把边上的底色替换掉，避免模糊后被灰色污染。"""
+    samples: list[tuple[int, int, int]] = []
+    pixels = image.load()
+    width, height = image.size
+    for y in range(0, height, 4):
+        for x in range(0, width, 4):
+            r, g, b = pixels[x, y][:3]
+            if abs(r - plate[0]) + abs(g - plate[1]) + abs(b - plate[2]) > 90:
+                samples.append((r, g, b))
+    if not samples:
+        return (0xE1, 0x66, 0x56)
+    return tuple(sorted(s[i] for s in samples)[len(samples) // 2] for i in range(3))  # type: ignore[return-value]
+
+
+def build_cover(source_path: Path) -> Image.Image:
+    """橙色底铺满整幅，不留浅色/白色空边；符号保持原位、原色。
+
+    做法是「向外延展」而不是「放大裁切」：
+      1. 量出符号（与边框底色不同的那块）的中位色，把它当成底色；
+      2. 把**边框底色**那些像素先换成这个中位色，再重度模糊 —— 得到一张颜色衔接的暖色底；
+      3. 把原图按「非底色」掩膜贴回去，符号本身一个像素没动。
+    为什么不放大裁切：包围盒是圆角方块，要让圆角铺满四角就得放大 1.6 倍以上，
+    符号会被裁掉一圈。延展法两头都对：边上全是橙色，符号也不变。
+    """
+    source = Image.open(source_path).convert("RGB")
+    if source.size != (SIZE, SIZE):
+        source = source.resize((SIZE, SIZE), Image.LANCZOS)
+    plate = border_color(source)
+    ink = blob_color(source, plate)
+
+    width, height = source.size
+    pixels = source.load()
+    filled = source.copy()
+    target = filled.load()
+    kept = 0
+    for y in range(height):
+        for x in range(width):
+            r, g, b = pixels[x, y][:3]
+            if abs(r - plate[0]) + abs(g - plate[1]) + abs(b - plate[2]) <= 40:
+                target[x, y] = ink
+            else:
+                kept += 1
+    background = filled.filter(ImageFilter.GaussianBlur(56))
+
+    mask = Image.new("L", (width, height), 0)
+    mask_pixels = mask.load()
+    for y in range(height):
+        for x in range(width):
+            r, g, b = pixels[x, y][:3]
+            distance = abs(r - plate[0]) + abs(g - plate[1]) + abs(b - plate[2])
+            if distance > 40:
+                mask_pixels[x, y] = 255 if distance > 90 else int(255 * (distance - 40) / 50)
+    mask = mask.filter(ImageFilter.GaussianBlur(1.5))
+
+    icon = background.copy()
+    icon.paste(source, (0, 0), mask)
+    print(f"底色 #{plate[0]:02X}{plate[1]:02X}{plate[2]:02X} → 暖色底 #{ink[0]:02X}{ink[1]:02X}{ink[2]:02X}"
+          f" · 保留符号像素 {kept / (width * height):.1%}")
+    return icon
+
+
 def build(source_path: Path) -> Image.Image:
     source = Image.open(source_path).convert("RGB")
     if source.size != (SIZE, SIZE):
@@ -144,9 +214,11 @@ def main() -> int:
     parser.add_argument("--source", default=str(Path.home() / "Downloads/neox.png"))
     parser.add_argument("--out", default=str(ICONSET / "icon-1024.png"))
     parser.add_argument("--preview", type=int, default=0, help="顺带输出该边长的预览图")
+    parser.add_argument("--mode", choices=("cover", "tricolor"), default="cover",
+                        help="cover=橙色底铺满（默认）；tricolor=三色符号 + 玻璃底")
     args = parser.parse_args()
 
-    icon = build(Path(args.source))
+    icon = build_cover(Path(args.source)) if args.mode == "cover" else build(Path(args.source))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     icon.save(out, "PNG")

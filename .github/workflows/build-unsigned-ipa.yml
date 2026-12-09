@@ -208,6 +208,11 @@ jobs:
         # 这里只核对证据文件，不联网 —— CI 不该因为外网抖动而红。
         run: python3 scripts/test_source_liveness.py
 
+      - name: 调用标签顺序（SwiftUI 视图 init 按标签匹配，顺序错只有真编译才报）
+        # 本轮 CI 红了两次都是这一类：`onDislike` 写在 `onToast` 前面。
+        # swiftc -parse 看不出来，本机又没有 iOS SDK —— 干脆在提交前静态查。
+        run: python3 scripts/test_view_call_labels.py
+
       - name: 仓库卫生（生成物不许被跟踪：编译缓存 / dist / node_modules / dSYM）
         # 两次真实事故：404 个 swiftc 缓存被提交（xcodebuild 报 used twice 整条红）、
         # 旧 dist/media_feed.json 与真源同名不同内容。都是"重新生成就有"的东西。
