@@ -454,29 +454,6 @@ struct DYMineScreen: View {
         .sheet(isPresented: $showBilibiliLogin) {
             DYBilibiliLoginScreen(onDone: { showBilibiliLogin = false; onLogin() })
         }
-        .sheet(isPresented: $showBilibiliInfo) {
-            NavigationStack {
-                List {
-                    Section {
-                        Text("B 站的视频走官方公开接口（推荐流 + 播放地址），**不登录也能看**。")
-                        Text("账号登录还没接：抖音那套网页登录桥只抓抖音的 cookie；B 站要单独接一套，"
-                             + "所以这里不做假的登录入口。")
-                    } header: { Text("Bilibili") }
-                    Section {
-                        Text("登录后会多出的能力：关注/收藏/历史、关注流推荐。")
-                            .foregroundStyle(DYDesign.Palette.textSecondary)
-                    }
-                }
-                .navigationTitle("关于 B 站账号")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) {
-                    Button("知道了") { showBilibiliInfo = false }
-                        .accessibilityIdentifier("mine.bilibili.info.close")
-                } }
-                .accessibilityIdentifier("mine.bilibili.info")
-            }
-            .presentationDetents([.medium])
-        }
         .sheet(isPresented: $showLogin, onDismiss: {
             // 网页登录组件把登录态写进共享 cookie：签名页重载后再读一次资料
             bridge.reload()

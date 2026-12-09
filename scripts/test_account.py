@@ -131,8 +131,8 @@ def check_bilibili_entry_is_honest() -> list[str]:
     segment = mine[start:mine.index(marker)]
     if "showLogin = true" in segment:
         problems.append("点 B 站还是弹抖音登录页（登完也不是 B 站账号，等于登录不了）")
-    if "showBilibiliInfo" not in mine:
-        problems.append("B 站账号没有如实说明（内容不需登录 / 账号态未接入）")
+    if "DYBilibiliLoginScreen(" not in mine:
+        problems.append("B 站行没有接到真正的账号密码登录页")
     return problems
 
 
