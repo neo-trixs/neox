@@ -154,7 +154,7 @@ final class DYInteractionSweepTests: XCTestCase {
     // MARK: - 各屏幕（每个一个用例，红在哪一目了然）
 
     func testSweepFeed() {
-        sweep("feed", env: [:], anchor: "douyin.tab.recommend")
+        sweep("feed", env: [:], anchor: "douyin.tab.discover")
     }
 
     func testSweepSearch() {

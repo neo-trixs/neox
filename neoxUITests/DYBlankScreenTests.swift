@@ -34,7 +34,7 @@ final class DYBlankScreenTests: XCTestCase {
     func testLaunchRendersRootViewInsteadOfBlankScreen() throws {
         continueAfterFailure = false
         let app = launch()
-        XCTAssertTrue(app.buttons["douyin.tab.recommend"].waitForExistence(timeout: 30),
+        XCTAssertTrue(app.buttons["douyin.tab.discover"].waitForExistence(timeout: 30),
                       "启动 30 秒后底部标签栏还是空的 —— 根视图没渲染（白屏）\n" + app.debugDescription)
         // INS 风格三标签必须在：推荐 / 信息 / 我
         XCTAssertTrue(app.buttons["douyin.tab.messages"].exists, app.debugDescription)
@@ -60,7 +60,7 @@ final class DYBlankScreenTests: XCTestCase {
     func testVideoPageRendersActionRail() throws {
         continueAfterFailure = false
         let app = launch()
-        XCTAssertTrue(app.buttons["douyin.tab.recommend"].waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.buttons["douyin.tab.discover"].waitForExistence(timeout: 30), app.debugDescription)
         // 右侧栏 / 底栏的锚点：容器（otherElements）或被当成按钮的容器都算
         let appeared = waitUntil(timeout: 25) {
             app.otherElements["douyin.video.actions"].exists

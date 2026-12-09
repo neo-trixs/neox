@@ -1,0 +1,59 @@
+# a11y-id-baseline.txt
+# 这些标识被测试/脚本引用，但 App 源码里没有对应的 accessibilityIdentifier。
+# 为什么留着而不是删：多数是历史上「标识在运行时才拼出来」或「UI 已改但测试还没跟上」，
+# 全部一次性对齐需要逐个确认行为，风险高于收益。所以定一条棘轮：
+#   - 只能减少，不能增加（新增不一致会让 test_a11y_id_refs.py 红）
+#   - 每修掉一条就删一行，不许留「已经修好但还在基线里」的条目
+# 格式：<相对路径>	<标识>
+neoxUITests/DYInteractionSweepTests.swift	douyin.debug.open
+neoxUITests/DYInteractionSweepTests.swift	douyin.list.back
+neoxUITests/DYInteractionSweepTests.swift	douyin.module.item.mango
+neoxUITests/DYSignGateTests.swift	douyin.comments
+neoxUITests/DYSignGateTests.swift	douyin.module.messages
+neoxUITests/DYVerifyFlowTests.swift	douyin.comments
+neoxUITests/DYVerifyFlowTests.swift	douyin.verify.cancel
+neoxUITests/NeoxUITests.swift	douyin.collect
+neoxUITests/NeoxUITests.swift	douyin.comment.focused
+neoxUITests/NeoxUITests.swift	douyin.comments
+neoxUITests/NeoxUITests.swift	douyin.danmaku.deduplicate
+neoxUITests/NeoxUITests.swift	douyin.danmaku.density
+neoxUITests/NeoxUITests.swift	douyin.danmaku.enabled
+neoxUITests/NeoxUITests.swift	douyin.favorite
+neoxUITests/NeoxUITests.swift	douyin.fit
+neoxUITests/NeoxUITests.swift	douyin.follow
+neoxUITests/NeoxUITests.swift	douyin.forward.success.close
+neoxUITests/NeoxUITests.swift	douyin.grid.playCount
+neoxUITests/NeoxUITests.swift	douyin.like
+neoxUITests/NeoxUITests.swift	douyin.list.back
+neoxUITests/NeoxUITests.swift	douyin.list.currentID
+neoxUITests/NeoxUITests.swift	douyin.list.player
+neoxUITests/NeoxUITests.swift	douyin.login.qr.save
+neoxUITests/NeoxUITests.swift	douyin.module.entry.badge
+neoxUITests/NeoxUITests.swift	douyin.module.item.recommend
+neoxUITests/NeoxUITests.swift	douyin.module.mine
+neoxUITests/NeoxUITests.swift	douyin.module.search
+neoxUITests/NeoxUITests.swift	douyin.notice.comment
+neoxUITests/NeoxUITests.swift	douyin.notice.video
+neoxUITests/NeoxUITests.swift	douyin.offline.banner
+neoxUITests/NeoxUITests.swift	douyin.options.bgplay
+neoxUITests/NeoxUITests.swift	douyin.options.fit
+neoxUITests/NeoxUITests.swift	douyin.options.muted
+neoxUITests/NeoxUITests.swift	douyin.peek.info
+neoxUITests/NeoxUITests.swift	douyin.web.close
+neoxUITests/NeoxUITests.swift	live.categories
+neoxUITests/NeoxUITests.swift	live.follow.empty
+neoxUITests/NeoxUITests.swift	live.follow.login
+neoxUITests/NeoxUITests.swift	live.follow.login.button
+neoxUITests/NeoxUITests.swift	live.follow.pill
+neoxUITests/NeoxUITests.swift	live.rate
+neoxUITests/NeoxUITests.swift	live.room.close
+neoxUITests/NeoxUITests.swift	settings.refresh
+scripts/test_account.py	account.isSignedIn
+scripts/test_feature_catalog.py	douyin.danmaku.density
+scripts/test_feature_catalog.py	douyin.module.features
+scripts/test_feature_catalog.py	douyin.options.features
+scripts/test_feature_catalog.py	settings.quality.cellular
+scripts/test_feature_catalog.py	settings.quality.wifi
+scripts/test_live_adaptive_layout.py	live.room.close
+scripts/test_live_categories.py	live.categories
+scripts/test_live_close_placement.py	live.room.close
