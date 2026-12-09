@@ -21,6 +21,15 @@ struct DYDiscoverScreen: View {
     /// 点某个来源就只看它（再点一次取消）——「发现」里找内容最快的方式
     @State private var sourceFilter: String?
 
+    /// 只列真有数据的类型：0 条的分类点进去只是一句「暂时没有」，那是死标签
+    private var availableKinds: [DYMediaKind] {
+        let kinds = DYMediaKind.allCases.filter {
+            !feed.items(kind: $0, source: sourceFilter, query: query).isEmpty
+        }
+        // 全空时保留当前选中项，免得 Picker 无选项（SwiftUI 会崩）
+        return kinds.isEmpty ? [kind] : kinds
+    }
+
     private var items: [DYMediaItem] {
         Array(feed.items(kind: kind, source: sourceFilter, query: query).prefix(24))
     }
@@ -67,12 +76,12 @@ struct DYDiscoverScreen: View {
                     .foregroundStyle(presentation.color(.title))
                 Spacer()
                 Picker("类型", selection: $kind) {
-                    ForEach(DYMediaKind.allCases) { kind in
+                    ForEach(availableKinds) { kind in
                         Text(label(for: kind)).tag(kind)
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 190)
+                .frame(width: CGFloat(availableKinds.count) * 62 + 8)
                 .accessibilityIdentifier("discover.kind")
             }
             .padding(.horizontal, 16)

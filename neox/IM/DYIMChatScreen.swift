@@ -75,6 +75,21 @@ struct DYIMChatScreen: View {
                     }
                 }
             }
+            // 会话内自成一体的错误条：列表页那条在这里看不见，
+            // 而「没发出去」正是聊天时最需要立刻知道的事。
+            // 气泡已经带失败标记时不重复说（同一个错说两遍等于没说）。
+            .overlay(alignment: .top) {
+                if let error = feed.status.lastError, !error.isEmpty,
+                   !(messages.last?.state == .failed && messages.last?.author == .me) {
+                    Text(error)
+                        .font(.system(size: 12))
+                        .foregroundStyle(presentation.color(.listBackground))
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(presentation.color(.title).opacity(0.88), in: Capsule())
+                        .padding(.top, 6)
+                        .accessibilityIdentifier("im.chat.error")
+                }
+            }
             composer
         }
         .navigationTitle(chat.title)
@@ -98,6 +113,7 @@ struct DYIMChatScreen: View {
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("完成") { showModelConfig = false }
+                                .accessibilityIdentifier("im.chat.modelconfig.done")
                         }
                     }
             }

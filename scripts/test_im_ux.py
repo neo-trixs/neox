@@ -87,10 +87,60 @@ require("DYIMLLMStore.isReady" in chat_list, "引导里的勾不是按真实状�
 require('accessibilityIdentifier("im.chat.needsmodel")' in chat, "AI 会话缺模型时没有提示卡")
 require('accessibilityIdentifier("im.chat.configure")' in chat, "缺模型提示里没有「配置模型」按钮")
 
-if problems:
-    print(f"会话体验判据：{len(problems)} 个问题")
-    for problem in problems:
-        print("  ✗ " + problem)
-    sys.exit(1)
 
-print("会话体验判据：0 个问题（可打断 / 有在场感 / 真封面 / 无写死黑白）")
+
+# ---- 7. 可点元素必须可测：没有标识 = 交互扫描摸不到 = 那个功能没被测过
+import re as _re
+
+_INTERACTIVE = _re.compile(r"\bButton\b\s*[\({]|TextField\(|Toggle\(|\.searchable\(|contextMenu\s*\{")
+
+
+def _block_end(lines, start):
+    """从 start 行开始，按花括号配平找到这个视图表达式的结尾（再往后带 8 行放修饰链）。"""
+    depth = 0
+    seen = False
+    for i in range(start, len(lines)):
+        for ch in lines[i]:
+            if ch == "{":
+                depth += 1
+                seen = True
+            elif ch == "}":
+                depth -= 1
+        if seen and depth <= 0:
+            return min(i + 8, len(lines) - 1)
+    return len(lines) - 1
+
+
+def _untagged(path):
+    lines = path.read_text().splitlines()
+    out = []
+    for i, line in enumerate(lines):
+        if _INTERACTIVE.search(line):
+            body = "\n".join(lines[i:_block_end(lines, i) + 1])
+            if "accessibilityIdentifier" not in body:
+                out.append(f"{path.name}:{i + 1}")
+    return out
+
+
+scanned = sorted(IM.glob("*.swift")) + [ROOT / "neox/DYDiscoverScreen.swift"]
+missing = [m for p in scanned for m in _untagged(p)]
+for m in missing:
+    problems.append(f"可点元素没有 accessibilityIdentifier: {m}")
+
+# ---- 8. 死标签与本地错误可见（这两条都是"界面看着正常但事情没发生"）
+discover = read(ROOT / "neox/DYDiscoverScreen.swift")
+require("ForEach(availableKinds)" in discover,
+        "类型选择器罗列了没有数据的类型（点进去只有一句「暂时没有」= 死标签）")
+require("kinds.isEmpty ? [kind] : kinds" in discover,
+        "全空时 Picker 没有选项（SwiftUI 会崩）")
+require('accessibilityIdentifier("im.chat.error")' in chat,
+        "聊天页看不到发送/LAN 的报错（只有列表页弹，而人正待在聊天页里）")
+require("messages.last?.state == .failed" in chat,
+        "错误条没去重：气泡已经写了失败，顶上再说一遍")
+
+if problems:
+    print("会话体验判据：%d 个问题" % len(problems))
+    for pr in problems:
+        print("  ✗", pr)
+    raise SystemExit(1)
+print("会话体验判据：0 个问题（可打断 / 有在场感 / 真封面 / 无写死黑白 / 可点即可测 / 无死标签）")

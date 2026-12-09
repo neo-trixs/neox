@@ -59,18 +59,21 @@ struct DYIMChatListScreen: View {
                             Label(chat.isPinned ? "取消置顶" : "置顶",
                                   systemImage: chat.isPinned ? "pin.slash" : "pin")
                         }
+                        .accessibilityIdentifier("im.pin")
                         Button {
                             store.setMuted(!chat.isMuted, conversationID: chat.id)
                         } label: {
                             Label(chat.isMuted ? "开启通知" : "静音",
                                   systemImage: chat.isMuted ? "bell" : "bell.slash")
                         }
+                        .accessibilityIdentifier("im.mute")
                         Divider()
                         Button(role: .destructive) {
                             store.remove(conversationID: chat.id)
                         } label: {
                             Label("删除会话", systemImage: "trash")
                         }
+                        .accessibilityIdentifier("im.delete")
                     }
                 }
             }
@@ -79,6 +82,7 @@ struct DYIMChatListScreen: View {
         .scrollContentBackground(.hidden)
         .background(presentation.color(.listBackground))
         .searchable(text: $query, prompt: Text(presentation.strings.search))
+        .accessibilityIdentifier("im.search")
         .navigationTitle(presentation.strings.chatsTitle)
         .navigationBarTitleDisplayMode(.large)
         .refreshable { await feed.refresh() }
@@ -93,6 +97,7 @@ struct DYIMChatListScreen: View {
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(presentation.strings.back) { openChat = nil }
+                                .accessibilityIdentifier("im.back")
                         }
                     }
             }
@@ -115,6 +120,7 @@ struct DYIMChatListScreen: View {
                     Button {
                         showModelSettings = true
                     } label: { Label("模型与网络", systemImage: "brain") }
+                    .accessibilityIdentifier("im.menu.connect")
                     if let onOpenLegacy {
                         Divider()
                         Button {
