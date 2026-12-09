@@ -295,7 +295,6 @@ struct DYUpstreamVideoPage: View {
                                   onDislike: onDislike.map { action in { action(); showActions = false } })
                 .presentationDetents([.height(260)])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(.ultraThinMaterial)
         }
         .sheet(isPresented: $showShare) {
             DYForwardScreen(item: item, fromOfflineLibrary: usesOfflineFile,
