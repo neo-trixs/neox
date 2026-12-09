@@ -118,15 +118,18 @@ struct DYMediaFeed: Codable {
 ///
 /// 判据见 scripts/test_source_center.py（DYSourcePolicy.live 必须含抖音，且其余源不参与下发）。
 enum DYSourcePolicy {
-    /// 小写 sourceID。`douyin` 是 App 自己的原生链路，不依赖 media_feed.json。
-    static let live: Set<String> = ["douyin"]
+    /// 小写 sourceID。准入条件只有一个：**实测过能取到真数据**。
+    ///  · douyin  —— App 自己的原生链路，不依赖 media_feed.json（真机日志验证）
+    ///  · hackernews —— 官方 Firebase JSON 接口，scripts/probe_sources.py 实测取到条目
+    /// 证据在 config/source-probes.json，判据 scripts/test_source_liveness.py 会拒绝没有证据的源。
+    static let live: Set<String> = ["douyin", "hackernews"]
 
     static func isLive(_ sourceID: String) -> Bool {
         live.contains(sourceID.lowercased())
     }
 
     /// 下架原因（界面上要说清楚，而不是留一片空白）
-    static let parkedReason = "其余数据源暂时下架（数据加载失败），修好后会逐个放回"
+    static let parkedReason = "其余数据源暂时下架（数据加载失败/未实测），实测通过后再逐个放回"
 }
 
 /// 读取媒体源数据（Documents 覆盖包内）。

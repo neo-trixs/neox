@@ -1,0 +1,26 @@
+{
+ "_doc": "每个「上架」的源，必须有实测证据：这个文件就是证据。scripts/probe_sources.py --online 会真的发请求并把结果写回来；scripts/test_source_liveness.py 会拒绝没有 ok 证据、或者证据过期（>30 天）的源上架。没验证过的源不许进 DYSourcePolicy.live —— 这是用户口径：能加载/能播才算收录。",
+ "sources": {
+  "douyin": {
+   "kind": "native",
+   "evidence": "App 原生链路（bridge 走系统 WebView 的登录态）。Mac 上无法代测：没有 iOS SDK 也没有设备。真机日志 DDMINE/DDFEED 里能拿到列表与播放地址，build 151 实测可播。",
+   "verifiedAt": "2026-12-09T06:24:38Z",
+   "ok": true,
+   "failure": null
+  },
+  "hackernews": {
+   "kind": "json-list",
+   "endpoint": "https://hacker-news.firebaseio.com/v0/topstories.json",
+   "itemEndpoint": "https://hacker-news.firebaseio.com/v0/item/{id}.json",
+   "requireFields": [
+    "title"
+   ],
+   "minItems": 5,
+   "ok": true,
+   "verifiedAt": "2026-12-09T06:24:40Z",
+   "sample": "https://hacker-news.firebaseio.com/v0/item/50818064.json",
+   "failure": null
+  }
+ },
+ "probedAt": "2026-12-09T06:24:40Z"
+}

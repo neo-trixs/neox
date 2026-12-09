@@ -249,33 +249,24 @@ struct DYListPlayer: View {
 
     @ViewBuilder private func pager(_ insets: EdgeInsets) -> some View {
         @ObservedObject var playback = playback
-        if offlineLibrary {
-            DYFeedPager(items: playback.items, currentID: $playback.currentID, scrollID: $scrollPos,
-                        userScrolling: $userScrolling, scrollEndTask: $scrollEndTask) { item, _ in
-                page(item, insets: insets)
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("offline.library.player")
-        } else {
-            ScrollView(.vertical) {
-                DYPagerStack(items: playback.items, currentID: playback.currentID, page: { item in
-                    page(item, insets: insets)
-                })
-                .ddScrollTargetLayout()
-                .background(DYPagingSpeedBridge(ids: playback.items.map(\.id), currentID: $playback.currentID))
-            }
-            .ddScrollTargetBehaviorPaging()
-            .ddScrollPosition(id: $scrollPos, anchor: .center)
-            .onAppear { scrollPos = playback.currentID }
-            .ddOnChange(of: playback.currentID) { _, new in if scrollPos != new { scrollPos = new } }
-            .scrollIndicators(.hidden)
-            .ignoresSafeArea()
+        // 一套分页器：推荐 / 关注 / 作者主页 / 收藏 / 离线库全部走 DYFeedPager。
+        //
+        // 以前这里另有一套（ScrollView + DYPagerStack + ddScrollPosition）：滚动收尾时机、
+        // 「谁算当前条」、起播时机都是各算各的。症状是从作者主页点开作品只有封面在，
+        // 播放器不起播 —— 因为那套里 currentID 要等收尾动画才切，而在全屏 cover 里
+        // 收尾事件根本不来。统一到 DYFeedPager 之后，"当前条"由分页器自己判，
+        // 和推荐界面完全同一条路径（判据 scripts/test_playback_consistency.py）。
+        DYFeedPager(items: playback.items, currentID: $playback.currentID, scrollID: $scrollPos,
+                    userScrolling: $userScrolling, scrollEndTask: $scrollEndTask) { item, isCurrentItem in
+            page(item, insets: insets, isCurrentItem: isCurrentItem)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(offlineLibrary ? "offline.library.player" : "list.player")
     }
 
-    @ViewBuilder private func page(_ item: DYAweme, insets: EdgeInsets) -> some View {
+    @ViewBuilder private func page(_ item: DYAweme, insets: EdgeInsets, isCurrentItem: Bool) -> some View {
         let video = DYVideoPage(
-            item: item, isCurrent: item.id == playback.currentID && (!offlineLibrary || (authorSheet == nil && web == nil)),
+            item: item, isCurrent: isCurrentItem && authorSheet == nil && web == nil,
             insets: insets, resume: playback.resume[item.id],
             liked: playback.liked.contains(item.id), collected: playback.collected.contains(item.id),
             onLike: { toggleLike(item.id, force: nil) }, onCollect: { toggleCollect(item.id) },

@@ -203,6 +203,11 @@ jobs:
         # 它静默产坏包的话，前面所有判据都白绿。
         run: python3 scripts/test_fetch_ipa.py
 
+      - name: 数据源准入（上架必须有实测能取到数据的证据，且 30 天内）
+        # 用户口径：「真的检测过可以加载播放数据才能加入」。探针本身联网（probe_sources.py --online），
+        # 这里只核对证据文件，不联网 —— CI 不该因为外网抖动而红。
+        run: python3 scripts/test_source_liveness.py
+
       - name: 仓库卫生（生成物不许被跟踪：编译缓存 / dist / node_modules / dSYM）
         # 两次真实事故：404 个 swiftc 缓存被提交（xcodebuild 报 used twice 整条红）、
         # 旧 dist/media_feed.json 与真源同名不同内容。都是"重新生成就有"的东西。

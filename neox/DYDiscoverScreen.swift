@@ -30,6 +30,9 @@ struct DYDiscoverScreen: View {
     @State private var recommend = true
     @State private var account = DYIdentityStore.load()
     @State private var showLogin = false
+    /// 实时源（Hacker News 走官方 JSON 接口）：静态 media_feed.json 里放不了会变的新闻，
+    /// 所以这一类源在页面出现时现取。取不到就是空，不编占位条目。
+    @State private var liveItems: [DYMediaItem] = []
 
     /// 只列真有数据的类型：0 条的分类点进去只是一句「暂时没有」，那是死标签
     private var availableKinds: [DYMediaKind] {
@@ -39,17 +42,27 @@ struct DYDiscoverScreen: View {
         return kinds.isEmpty ? [kind] : kinds
     }
 
+    /// 静态源（media_feed.json）+ 实时源（HN）：界面上一视同仁
+    private var allItems: [DYMediaItem] { feed.items + liveItems }
+
     private var items: [DYMediaItem] {
         if recommend, query.isEmpty {
             return Array(rankedAll.prefix(60))
         }
-        return Array(feed.items(kind: kind, source: sourceFilter, query: query).prefix(60))
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return Array(allItems.filter { item in
+            guard item.kind == kind else { return false }
+            if let sourceFilter, item.sourceID != sourceFilter { return false }
+            guard !q.isEmpty else { return true }
+            let hay = ([item.title, item.summary ?? "", item.sourceName] + item.tags).joined(separator: " ").lowercased()
+            return hay.contains(q)
+        }.prefix(60))
     }
 
     /// 全量候选（按来源筛选后）→ 去重 → 统一排序。
     /// 登录态与匿名态的内容在这里就合成了一条流。
     private var rankedAll: [DYMediaItem] {
-        let raw = feed.items.filter { item in
+        let raw = allItems.filter { item in
             (sourceFilter == nil || item.sourceID == sourceFilter) && !item.title.isEmpty
         }
         // 多个源常收录同一部片子：先去重，否则第一屏就有四张一样的封面
@@ -89,7 +102,16 @@ struct DYDiscoverScreen: View {
     /// 有内容的来源才出现。13 个来源里只有 3 个真出内容时，
     /// 把另外 10 个也列出来 = 十个点进去空空的死行。
     private var liveSources: [DYMediaSource] {
-        feed.sources.filter { count(of: $0.id, among: feed.items) > 0 }
+        var sources = feed.sources.filter { count(of: $0.id, among: allItems) > 0 }
+        // 实时源可能还没登记进 registry：有内容就补在列表里，不能因为"没登记"就当它不存在
+        if !liveItems.isEmpty, !sources.contains(where: { $0.id == DYHackerNews.sourceID }) {
+            sources.append(DYMediaSource(id: DYHackerNews.sourceID, name: DYHackerNews.sourceName,
+                                         baseURL: DYHackerNews.siteURL, adult: false,
+                                         capabilities: [DYMediaKind.text.rawValue],
+                                         license: "platform-terms", doc: DYHackerNews.siteURL,
+                                         category: "live-json", requiresKey: false, priority: 50))
+        }
+        return sources
     }
 
     var body: some View {
@@ -103,6 +125,7 @@ struct DYDiscoverScreen: View {
                 .padding(.vertical, 8)
             }
             .background(presentation.color(.listBackground))
+            .task { await refreshLiveSources() }
             .navigationTitle("发现")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -270,7 +293,7 @@ struct DYDiscoverScreen: View {
                 // 空并不等于坏：现在只有抖音这条链路是验证过的，其余源已下架。
                 // 所以空状态要给出路（去推荐看抖音 / 看源状态），而不是一句“没有条目”。
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(query.isEmpty ? "这里暂时只上架了抖音" : "没有匹配「\(query）」的内容")
+                    Text(query.isEmpty ? "这里暂时只上架了抖音" : "没有匹配「\(query)」的内容")
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(presentation.color(.title))
                     Text(query.isEmpty ? DYSourcePolicy.parkedReason : "换个关键词，或清掉筛选。")
@@ -493,8 +516,18 @@ struct DYDiscoverScreen: View {
         if liked.contains(item.id) { liked.remove(item.id) } else { liked.insert(item.id) }
     }
 
+    /// 实时源：页面出现时取一次。取不到就保持空 —— 空 = 「这个源现在没有数据」，
+    /// 编占位条目才是骗人（判据 test_source_liveness 要求源必须真的能取到东西才能上架）。
+    private func refreshLiveSources() async {
+        guard DYSourcePolicy.isLive(DYHackerNews.sourceID) else { return }
+        let fetched = await DYHackerNews.fetchTop()
+        if !fetched.isEmpty { liveItems = fetched }
+    }
+
     private func sourceName(_ id: String) -> String {
-        feed.sources.first { $0.id == id }?.name ?? id
+        if let name = feed.sources.first(where: { $0.id == id })?.name { return name }
+        if id == DYHackerNews.sourceID { return DYHackerNews.sourceName }
+        return id
     }
 
     private func count(of sourceID: String, among list: [DYMediaItem]) -> Int {

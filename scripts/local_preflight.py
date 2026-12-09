@@ -14,6 +14,10 @@
   4. 判据路径存在性（判据自己指着不存在的文件 = 假判据）
   5. 受影响判据全跑（--changed-only）
 
+另外一条是这轮新增的（真踩过）：**改过的 Swift 文件先过 `swiftc -parse`**。
+本机没有 iOS SDK，但语法解析不需要 SDK —— `\(query）` 这种全角括号写进字符串插值，
+只有真编译才报 `unterminated string literal`，一轮 CI 就为了三个字符白跑十分钟。
+
 用法：
     scripts/local_preflight.py            # 全量预检
     scripts/local_preflight.py --fast     # 跳过第 5 步（只做静态结构检查，秒级）
@@ -37,6 +41,31 @@ STEPS = [
     ("判据路径", ["test_gate_paths.py"], True),
     ("判据清单", ["test_gate_manifest.py"], True),
 ]
+
+
+def changed_swift_files() -> list[str]:
+    """和 origin/main 比改过的 .swift（拿不到 origin 就看工作区状态）。"""
+    for args in (["git", "diff", "--name-only", "origin/main", "--", "*.swift"],
+                 ["git", "status", "--porcelain", "--", "*.swift"]):
+        out = subprocess.run(args, capture_output=True, text=True, cwd=str(ROOT))
+        if out.returncode == 0:
+            files = [line.split()[-1] for line in out.stdout.splitlines() if line.strip()]
+            if files:
+                return [f for f in files if (ROOT / f).exists()]
+    return []
+
+
+def swift_parse(files: list[str]) -> tuple[bool, str]:
+    """swiftc -parse 只建语法树，不连 iOS SDK —— 语法错（未闭合字符串/括号）本地就能抓。"""
+    if not files:
+        return True, "没有改过的 Swift 文件"
+    started = time.time()
+    out = subprocess.run(["swiftc", "-parse", *files], capture_output=True, text=True, cwd=str(ROOT))
+    elapsed = time.time() - started
+    if out.returncode != 0:
+        first = next((line for line in out.stderr.splitlines() if "error:" in line), out.stderr.splitlines()[0])
+        return False, f"{len(files)} 个文件里有语法错 → {first.strip()[:120]} · {elapsed:.1f}s"
+    return True, f"{len(files)} 个文件语法通过 · {elapsed:.1f}s"
 
 
 def run(script: str, args: list[str] | None = None) -> tuple[bool, str]:
@@ -66,6 +95,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {'✅' if ok else '❌'} {label}: {note}")
             if not ok and required:
                 failures.append(label)
+
+    ok, note = swift_parse(changed_swift_files())
+    print(f"  {'✅' if ok else '❌'} Swift 语法: {note}")
+    if not ok:
+        failures.append("Swift 语法")
 
     if not args.fast:
         print("== 受影响判据 ==")

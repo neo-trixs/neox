@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-07 16:50",
+ "generatedAt": "2026-12-09 14:24",
  "sources": [
   {
    "id": "guipian",
@@ -189,6 +189,20 @@
    "category": "neo-registry",
    "requiresKey": false,
    "priority": 66
+  },
+  {
+   "id": "hackernews",
+   "name": "Hacker News",
+   "capabilities": [
+    "text"
+   ],
+   "adult": false,
+   "baseURL": "https://news.ycombinator.com",
+   "license": "platform-terms",
+   "doc": "https://news.ycombinator.com/news",
+   "category": "neo-registry",
+   "requiresKey": false,
+   "priority": 60
   }
  ],
  "items": [
