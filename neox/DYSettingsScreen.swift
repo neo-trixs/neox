@@ -47,6 +47,24 @@ struct DYSettingsScreen: View {
                         }
                     }
                     .accessibilityIdentifier("settings.feature.center")
+                    NavigationLink {
+                        DYSourceCenterScreen()
+                    } label: {
+                        DDSettingRow(icon: "antenna.radiowaves.left.and.right", tint: DDSettingTint.green,
+                                     title: "数据源", subtitle: "连通性 / 身份 / 启用") {
+                            EmptyView()
+                        }
+                    }
+                    .accessibilityIdentifier("settings.sources")
+                    NavigationLink {
+                        DYProxySettingsScreen()
+                    } label: {
+                        DDSettingRow(icon: "network", tint: DDSettingTint.gray,
+                                     title: "网络与代理", subtitle: "连通性测试 / 直连优先") {
+                            EmptyView()
+                        }
+                    }
+                    .accessibilityIdentifier("settings.proxy")
                 }
                 Section {
                     DDSettingRow(icon: "circle.lefthalf.filled", tint: DDSettingTint.gray, title: "外观") {

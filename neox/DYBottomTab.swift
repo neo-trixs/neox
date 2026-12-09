@@ -1,30 +1,31 @@
 import SwiftUI
 
 /// 根部三个标签（INS 风格：图标 + 小字，选中填色加粗）。
-/// 三个标签：会话 / 发现 / 我。
-/// 会话是第一入口（Telegram 的心智：打开就是对话），媒体下沉为「发现」里的一个小模块。
+/// 三个标签：发现 / 信息 / 我。
+/// 发现是第一入口（AI + 信息检索是这个 App 的主张），信息（对话）在第二格，
+/// 我 只放身份与数据源配置 —— 三个页面共用一套骨架：大标题 + 右上角动作 + 列表/画布。
 /// 顺序就是声明顺序（allCases），改动顺序会改变用户的肌肉记忆，判据会查这个顺序。
 enum DYRootTab: String, CaseIterable, Identifiable {
-    case messages, recommend, mine
+    case discover, messages, mine
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .messages: "会话"
-        case .recommend: "发现"
+        case .discover: "发现"
+        case .messages: "信息"
         case .mine: "我"
         }
     }
     var symbol: String {
         switch self {
+        case .discover: "sparkles"
         case .messages: "bubble.left.and.bubble.right"
-        case .recommend: "sparkles"
         case .mine: "person.crop.circle"
         }
     }
     var filledSymbol: String {
         switch self {
+        case .discover: "sparkles"
         case .messages: "bubble.left.and.bubble.right.fill"
-        case .recommend: "sparkles"
         case .mine: "person.crop.circle.fill"
         }
     }

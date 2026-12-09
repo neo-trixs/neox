@@ -33,6 +33,10 @@ struct DYIMChat: Identifiable, Codable, Equatable {
     var isMuted: Bool
     /// 未读里是否有人 @ 我 / 是 agent 的提问：Telegram 用不同颜色标出来
     var hasAttention: Bool
+    /// 对方从哪来：平台名（抖音 / 局域网 / 模型）——「这个人是谁」的第一层信息
+    var peerPlatform: String? = nil
+    /// 对方的来源地址（局域网对端 IP、中继域名）。聊天里显示，用来判断「他是不是我隔壁那台设备」
+    var peerHost: String? = nil
 }
 
 // MARK: - 消息

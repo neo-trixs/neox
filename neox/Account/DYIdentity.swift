@@ -1,5 +1,5 @@
 //
-//  DYAccount.swift
+//  DYIdentity.swift
 //  登录不是开关，是两套并存的取数身份：匿名身份 + 登录账号。
 //
 //  吸收的登录原理（cilicili / PiliPlus 那一类第三方客户端都在做同一件事）：
@@ -17,7 +17,7 @@
 
 import Foundation
 
-enum DYAccountMode: String, Codable {
+enum DYIdentityMode: String, Codable {
     case anonymous
     case signedIn
 
@@ -30,8 +30,8 @@ enum DYAccountMode: String, Codable {
 }
 
 /// 一套取数身份：匿名也有一套（只是没有 uid / cookie）
-struct DYAccountSession: Equatable {
-    var mode: DYAccountMode = .anonymous
+struct DYIdentitySession: Equatable {
+    var mode: DYIdentityMode = .anonymous
     var uid: String = ""
     var nickname: String = ""
     var avatarURL: String = ""
@@ -93,17 +93,17 @@ enum DYAnonymousIdentity {
 }
 
 /// 账号存储：非机密（昵称/uid）进 UserDefaults，凭证进 Keychain
-enum DYAccountStore {
+enum DYIdentityStore {
     private static let modeKey = "neox.account.mode"
     private static let uidKey = "neox.account.uid"
     private static let nicknameKey = "neox.account.nickname"
     private static let avatarKey = "neox.account.avatar"
     private static let cookieAccount = "account-cookies"
 
-    static func load() -> DYAccountSession {
-        var session = DYAccountSession()
+    static func load() -> DYIdentitySession {
+        var session = DYIdentitySession()
         let raw = UserDefaults.standard.string(forKey: modeKey) ?? ""
-        session.mode = DYAccountMode(rawValue: raw) ?? .anonymous
+        session.mode = DYIdentityMode(rawValue: raw) ?? .anonymous
         session.uid = UserDefaults.standard.string(forKey: uidKey) ?? ""
         session.nickname = UserDefaults.standard.string(forKey: nicknameKey) ?? ""
         session.avatarURL = UserDefaults.standard.string(forKey: avatarKey) ?? ""
@@ -115,7 +115,7 @@ enum DYAccountStore {
         return session
     }
 
-    static func save(_ session: DYAccountSession) {
+    static func save(_ session: DYIdentitySession) {
         UserDefaults.standard.set(session.mode.rawValue, forKey: modeKey)
         UserDefaults.standard.set(session.uid, forKey: uidKey)
         UserDefaults.standard.set(session.nickname, forKey: nicknameKey)
@@ -124,7 +124,7 @@ enum DYAccountStore {
     }
 
     static func signOut() {
-        UserDefaults.standard.set(DYAccountMode.anonymous.rawValue, forKey: modeKey)
+        UserDefaults.standard.set(DYIdentityMode.anonymous.rawValue, forKey: modeKey)
         for key in [uidKey, nicknameKey, avatarKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }

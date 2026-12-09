@@ -176,6 +176,16 @@ struct DYIMChatListScreen: View {
                      detail: "AI 助手或局域网里的人") {
                     openChat = DYIMAgent.shared.createChat()
                 }
+                // 没好友时不清零：把登录账号的会话接过来（有账号就有内容）
+                if DYIdentityStore.load().isSignedIn {
+                    step(done: false,
+                         title: "导入账号会话",
+                         detail: DYIdentityStore.load().nickname.isEmpty
+                            ? "把登录账号的会话接进这个列表"
+                            : "从 \(DYIdentityStore.load().nickname) 导入") {
+                        Task { await feed.refresh() }
+                    }
+                }
             }
             .padding(16)
             .background(presentation.color(.listRow), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -260,10 +270,21 @@ struct DYIMChatRow: View {
                         .foregroundStyle(presentation.color(.subtitle))
                 }
                 HStack(spacing: 6) {
-                    Text(chat.preview)
-                        .font(.system(size: 15))
-                        .foregroundStyle(presentation.color(.subtitle))
-                        .lineLimit(1)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(chat.preview)
+                            .font(.system(size: 15))
+                            .foregroundStyle(presentation.color(.subtitle))
+                            .lineLimit(1)
+                        // 对方是谁、从哪台设备来：平台 + 地址（有才显示）
+                        if let platform = chat.peerPlatform, !platform.isEmpty {
+                            Text([platform, chat.peerHost].compactMap { $0 }
+                                .filter { !$0.isEmpty }.joined(separator: " · "))
+                                .font(.system(size: 11))
+                                .foregroundStyle(presentation.color(.subtitle).opacity(0.85))
+                                .lineLimit(1)
+                                .accessibilityIdentifier("im.peer.\(chat.id)")
+                        }
+                    }
                     Spacer(minLength: 4)
                     if chat.unreadCount > 0 {
                         Text("\(chat.unreadCount)")

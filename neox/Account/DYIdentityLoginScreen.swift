@@ -1,5 +1,5 @@
 //
-//  DYAccountLoginScreen.swift
+//  DYIdentityLoginScreen.swift
 //  扫码登录页：一张二维码 + 一句状态。没有密码输入框 —— 凭证不该经过键盘。
 //
 //  为什么必须允许"不登录就走"：匿名身份本来就能取到大部分内容，
@@ -10,7 +10,7 @@ import CoreImage
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 
-struct DYAccountLoginScreen: View {
+struct DYIdentityLoginScreen: View {
     @Environment(\.dyIMPresentation) private var presentation
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
@@ -89,7 +89,7 @@ struct DYAccountLoginScreen: View {
         failed = false
         status = "正在生成二维码…"
         do {
-            ticket = try await DYAccountService.shared.generateTicket()
+            ticket = try await DYIdentityService.shared.generateTicket()
             status = "用手机扫一下，然后在手机上确认"
         } catch {
             failed = true
@@ -104,7 +104,7 @@ struct DYAccountLoginScreen: View {
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             if Task.isCancelled { return }
             do {
-                switch try await DYAccountService.shared.poll() {
+                switch try await DYIdentityService.shared.poll() {
                 case .waiting:
                     status = "等待扫码…"
                 case .scanned:

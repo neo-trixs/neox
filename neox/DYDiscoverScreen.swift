@@ -28,7 +28,7 @@ struct DYDiscoverScreen: View {
     @State private var liked: Set<String> = []
     /// 推荐（混排）是默认视图：图/文/视频/音乐在一张画布上排，而不是先选类型再看
     @State private var recommend = true
-    @State private var account = DYAccountStore.load()
+    @State private var account = DYIdentityStore.load()
     @State private var showLogin = false
 
     /// 只列真有数据的类型：0 条的分类点进去只是一句「暂时没有」，那是死标签
@@ -46,11 +46,19 @@ struct DYDiscoverScreen: View {
         return Array(feed.items(kind: kind, source: sourceFilter, query: query).prefix(60))
     }
 
-    /// 全量候选（按来源筛选后）→ 统一排序。登录态与匿名态的内容在这里就合成了一条流。
+    /// 全量候选（按来源筛选后）→ 去重 → 统一排序。
+    /// 登录态与匿名态的内容在这里就合成了一条流。
     private var rankedAll: [DYMediaItem] {
-        let pool = feed.items.filter { item in
+        let raw = feed.items.filter { item in
             (sourceFilter == nil || item.sourceID == sourceFilter) && !item.title.isEmpty
         }
+        // 多个源常收录同一部片子：先去重，否则第一屏就有四张一样的封面
+        let pool = DYDiscoverDedupe.collapse(
+            raw,
+            id: { $0.id }, title: { $0.title }, kind: { $0.kind.rawValue },
+            url: { $0.mediaURL }, playable: { !($0.mediaURL ?? "").isEmpty },
+            cover: { !($0.cover ?? "").isEmpty }, summary: { !($0.summary ?? "").isEmpty }
+        ).items
         let counts = countBySource(pool)
         let candidates = pool.map { item in
             DYDiscoverCandidate(
@@ -123,7 +131,7 @@ struct DYDiscoverScreen: View {
                 if showSearch { searchField }
             }
             .sheet(isPresented: $showLogin) {
-                DYAccountLoginScreen { account = DYAccountStore.load() }
+                DYIdentityLoginScreen { account = DYIdentityStore.load() }
             }
             .dyIMPresentation(scheme)
         }
@@ -163,8 +171,8 @@ struct DYDiscoverScreen: View {
     private var accountRow: some View {
         Button {
             if account.isSignedIn {
-                DYAccountService.shared.signOut()
-                account = DYAccountStore.load()
+                DYIdentityService.shared.signOut()
+                account = DYIdentityStore.load()
             } else {
                 showLogin = true
             }

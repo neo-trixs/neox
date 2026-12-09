@@ -76,8 +76,8 @@ print("登录判据：0 个问题（Set-Cookie 解析 / 空值 / 多头 / 假成
 
 def static_checks() -> list[str]:
     problems: list[str] = []
-    account = (ACCOUNT / "DYAccount.swift").read_text()
-    service = (ACCOUNT / "DYAccountService.swift").read_text()
+    account = (ACCOUNT / "DYIdentity.swift").read_text()
+    service = (ACCOUNT / "DYIdentityService.swift").read_text()
 
     # 凭证只准进 Keychain
     if re.search(r"UserDefaults\.standard\.set\([^)]*cookie", account, re.I):
@@ -102,7 +102,7 @@ def static_checks() -> list[str]:
         problems.append("缺 DYAccountConfig.host 单一入口")
 
     # 轮询不能无限
-    if "for _ in 0..<60" not in (ACCOUNT / "DYAccountLoginScreen.swift").read_text():
+    if "for _ in 0..<60" not in (ACCOUNT / "DYIdentityLoginScreen.swift").read_text():
         problems.append("轮询没有次数上限（无限轮询是被风控的主要特征）")
 
     # 不登录必须能用：发现页不能因为未登录就挡住

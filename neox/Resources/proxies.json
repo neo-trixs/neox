@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "note": "内置候选代理。默认不启用：代理能看到你的目标地址，只有你按下「启用代理」才会走。直连永远保留在列表里当回退。",
+  "endpoints": [
+    {"id": "direct", "kind": "direct", "host": "", "port": 0, "label": "直连", "bundled": null},
+    {"id": "local-clash", "kind": "http", "host": "127.0.0.1", "port": 7897, "label": "本机 Clash/Mihomo", "bundled": "default"},
+    {"id": "local-surge", "kind": "http", "host": "127.0.0.1", "port": 6152, "label": "本机 Surge", "bundled": "default"},
+    {"id": "local-tor", "kind": "socks5", "host": "127.0.0.1", "port": 9050, "label": "本机 Tor", "bundled": "default"},
+    {"id": "lan-gateway", "kind": "http", "host": "192.168.1.1", "port": 7890, "label": "路由器上的代理", "bundled": "default"}
+  ]
+}

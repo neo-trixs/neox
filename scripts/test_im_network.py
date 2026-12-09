@@ -90,9 +90,9 @@ for text in (llm, transport):
 
 # ---- 6. 标签顺序与发现模块
 tabs = read(ROOT / "neox/DYBottomTab.swift")
-require("case messages, recommend, mine" in tabs, "标签顺序必须是 会话 / 发现 / 我")
-require('case .messages: "会话"' in tabs, "第一个标签应叫「会话」")
-require('case .recommend: "发现"' in tabs, "第二个标签应叫「发现」")
+require("case discover, messages, mine" in tabs, "标签顺序必须是 发现 / 信息 / 我")
+require('case .discover: "发现"' in tabs, "第一个标签应叫「发现」")
+require('case .messages: "信息"' in tabs, "第二个标签应叫「信息」")
 discover = read(ROOT / "neox/DYDiscoverScreen.swift")
 require(bool(discover), "缺 neox/DYDiscoverScreen.swift（媒体应作为「发现」里的一个模块）")
 require('accessibilityIdentifier("discover.media")' in discover, "发现页缺媒体模块标识")
