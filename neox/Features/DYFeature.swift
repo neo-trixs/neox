@@ -94,11 +94,12 @@ enum DYFeatureCatalog {
         DYFeature(id: "quality.wifi", group: .playback, title: "Wi-Fi 清晰度",
                   key: DYVideoQuality.wifiKey, default: false,
                   choices: DYVideoQuality.allCases.map { DYFeature.Choice(value: $0.rawValue, title: $0.title) },
-                  defaultChoice: DYVideoQuality.auto.rawValue),
+                  // 默认就是**最高画质**（用户口径）：自动会在网络抖时降码率，看起来糊一下
+                  defaultChoice: DYVideoQuality.p1080.rawValue),
         DYFeature(id: "quality.cellular", group: .playback, title: "蜂窝数据清晰度",
                   key: DYVideoQuality.cellularKey, default: false,
                   choices: DYVideoQuality.allCases.map { DYFeature.Choice(value: $0.rawValue, title: $0.title) },
-                  defaultChoice: DYVideoQuality.auto.rawValue),
+                  defaultChoice: DYVideoQuality.p1080.rawValue),
         DYFeature(id: "danmaku.density", group: .playback, title: "弹幕密度",
                   key: DYDanmakuPolicy.densityKey, default: false,
                   choices: DYDanmakuPolicy.Density.allCases.map {
@@ -124,8 +125,10 @@ enum DYFeatureCatalog {
         // 内容源
         DYFeature(id: "feedlive", group: .sources, title: "推荐里插入直播间",
                   key: "douyin_feed_live_v1"),
+        // 默认关 = 默认去广告（用户口径）。这里只有一个开关，不另开「去广告」造成两个入口。
         DYFeature(id: "feedads", group: .sources, title: "推荐里显示广告",
-                  key: "douyin_feed_ads_v1"),
+                  subtitle: "默认关：推广条目不进推荐流",
+                  key: "douyin_feed_ads_v1", default: false),
         DYFeature(id: "feedproduct", group: .sources, title: "显示商品（小黄车）",
                   key: "douyin_feed_product_v1"),
 

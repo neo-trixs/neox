@@ -101,7 +101,7 @@ final class DYFeedModel: ObservableObject {
     func withoutDisabledLive(_ items: [DYAweme]) -> [DYAweme] {
         // 键名写死成字面量：标签过滤脚本测试单独编译这段，拿不到 DYFeedExtras
         let live = defaults.object(forKey: "douyin_feed_live_v1") as? Bool ?? true
-        let ads = defaults.object(forKey: "douyin_feed_ads_v1") as? Bool ?? true
+        let ads = defaults.object(forKey: "douyin_feed_ads_v1") as? Bool ?? false   // 默认去广告
         return items.filter { (live || $0.live == nil) && (ads || $0.isAd != true) }
     }
 

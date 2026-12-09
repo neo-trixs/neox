@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""判据：推荐页的手势三条底线。
+
+真机上暴露过的问题，全部来自"手势之间互相抢"：
+  1. **上下滑必须能翻视频**：页内任何附加手势都不许独占手势区。
+     一个 `.onLongPressGesture`（独占）就能把外层纵向翻页吃掉 ——
+     表现是"上下划不动"，而代码看起来一切正常。
+  2. 单击「推荐」标签（已经在推荐页上）= 刷新，不是什么都不做。
+  3. 底栏是 推荐 / 信息 / 我：信息必须能收私信并直接回复（入口与「我 → 信息」双通道都通）。
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = (ROOT / "neox/DYVideoPages.swift").read_text(encoding="utf-8")
+FEED = (ROOT / "neox/DYUpstreamFeedScreen.swift").read_text(encoding="utf-8")
+TAB = (ROOT / "neox/DYBottomTab.swift").read_text(encoding="utf-8")
+MINE = (ROOT / "neox/DYMineScreen.swift").read_text(encoding="utf-8")
+ACCOUNTS = (ROOT / "neox/DYAccounts.swift").read_text(encoding="utf-8")
+
+problems: list[str] = []
+
+# 1. 页内不许有独占式长按/拖拽（会吃掉翻页）
+code = "\n".join(line for line in PAGES.splitlines() if not line.strip().startswith("//"))
+if ".onLongPressGesture(" in code:
+    problems.append("DYVideoPage 用了独占的 onLongPressGesture：会把上下翻页的拖拽吃掉（改成 simultaneousGesture）")
+if "simultaneousGesture(" not in code:
+    problems.append("长按没有用 simultaneousGesture：与翻页手势必有一个失灵")
+
+# 2. 点「推荐」= 刷新
+if "refreshRecommend()" not in FEED:
+    problems.append("点已经在的「推荐」标签没有刷新动作")
+if "feed.items = []" not in FEED:
+    problems.append("刷新没有清掉当前列表（会变成「又插一批」而不是刷新）")
+
+# 3. 底栏 = 推荐 / 我，信息入口移到「我」
+if "case recommend, messages, mine" not in TAB:
+    problems.append("底栏不是 推荐/信息/我（信息要能收私信、直接回复）")
+if "dyOpenMessages" not in ACCOUNTS:
+    problems.append("没有 dyOpenMessages 通知：信息标签移除后就没入口了")
+if "dyOpenMessages" not in MINE:
+    problems.append("「我」里没有信息入口")
+if "publisher(for: .dyOpenMessages)" not in FEED:
+    problems.append("宿主页没有监听 dyOpenMessages：点了打不开信息页")
+
+if problems:
+    print(f"推荐页手势判据：{len(problems)} 个问题")
+    for p in problems:
+        print("  ✗ " + p)
+    sys.exit(1)
+print("推荐页手势判据：上下滑翻页不被长按抢占 · 单击推荐即刷新 · 底栏 推荐/信息/我 且信息双通道入口")

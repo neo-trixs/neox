@@ -218,6 +218,14 @@ struct DYMineScreen: View {
             }
 
             Section("应用") {
+                // 底栏的「信息」已移除：私信入口收在这里（点一下回到宿主页打开信息）
+                Button {
+                    NotificationCenter.default.post(name: .dyOpenMessages, object: nil)
+                } label: {
+                    Label("信息", systemImage: "bubble.left.and.bubble.right")
+                }
+                .accessibilityIdentifier("mine.messages")
+
                 // 这两页自己带 NavigationStack（它们本来是 sheet），所以不 push，用 sheet 免得两条导航条叠着
                 Button {
                     showSources = true

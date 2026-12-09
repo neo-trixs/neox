@@ -283,11 +283,16 @@ struct DYUpstreamVideoPage: View {
             }
         }
         .ddSensoryFeedback(.impact(weight: .light), trigger: liked) { old, new in !old && new }
-        .onLongPressGesture(minimumDuration: 0.35) {
-            guard isCurrent, onBack == nil else { return }
-            DYHaptics.play(.impact)      // 长按成立要有"落定"的手感，否则用户不知道自己按够了没有
-            showActions = true
-        }
+        // 长按必须是**并行**手势：`.onLongPressGesture` 会独占手势区，
+        // 把外层的纵向翻页拖拽一起吃掉 —— 表现就是"上下划不动，只能靠点下一集"。
+        // 换成 simultaneousGesture 后：长按弹面板、拖动照常翻页，两者不互斥。
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.35).onEnded { _ in
+                guard isCurrent, onBack == nil else { return }
+                DYHaptics.play(.impact)
+                showActions = true
+            }
+        )
         .sheet(isPresented: $showActions) {
             DYVideoLongPressPanel(item: item, collected: collected, saving: saving,
                                   onCollect: { onCollect(); showActions = false },

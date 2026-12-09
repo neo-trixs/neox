@@ -119,7 +119,13 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
         let railMode = chromeMode.usesRail
         return ZStack(alignment: .top) {
             layoutRoot
-                .ignoresSafeArea(edges: [.top, .horizontal])
+                // 底栏的信息标签已移除：「我 → 信息」发通知，这里打开信息页
+        .onReceive(NotificationCenter.default.publisher(for: .dyOpenMessages)) { _ in
+            messagesStartOnMine = false
+            showMine = false
+            showMessages = true
+        }
+        .ignoresSafeArea(edges: [.top, .horizontal])
                 .environment(\.dyRootRailTab, (railMode && tab != .live) ? tab : nil)
             if !railMode, !(tab == .live && (live.clean || live.entered)), !commentsOpen, !immersiveOn {
                 VStack(spacing: 6) {
@@ -556,6 +562,18 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
 
     /// 点页签只切页，不再顺手刷新（点顶部会误触成「刷新视频」）。
     /// 要换一批推荐走「更多 → 刷新推荐」。
+    /// 点「推荐」标签（已在推荐页上）= 刷新：重新拉一批推荐并回到顶部那条。
+    /// 不是"重建页面"——播放器实例不丢，用户看到的是一次内容替换。
+    private func refreshRecommend() async {
+        DYHaptics.play(.selection)
+        DYLiveModel.log("DDTAB refresh by tap")
+        feed.items = []
+        await feed.loadMore(bridge)
+        feed.mergeUnifiedMedia()
+        await feed.mergeRemoteSources()
+        if let first = feed.items.first { currentID = first.id; scrollID = first.id; focusCurrent() }
+    }
+
     private func selectTab(_ target: DYTab) {
         DYLiveModel.log("DDTAB select target=\(target) from=\(tab) screen=upstream")
         guard tab != target else { return }
@@ -619,12 +637,19 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                 DYBottomTabBar(selected: .recommend, unread: DYBadges.count(noticeUnread)) { root in
                     switch root {
                     case .recommend:
-                        // 「推荐」就是这一页本身：关掉所有盖层、回到视频流，不重建页面
-                        showMessages = false
-                        showMine = false
-                        if tab != .recommend { selectTab(.recommend) }
+                        // 已经在「推荐」上再点一次 = **刷新**（用户口径：单击推荐标签刷新）
+                        if tab == .recommend, !showMine, !showMessages {
+                            Task { await refreshRecommend() }
+                        } else {
+                            // 从别处回来：关掉盖层、回到视频流，不重建页面
+                            showMessages = false
+                            showMine = false
+                            if tab != .recommend { selectTab(.recommend) }
+                        }
                     case .messages:
+                        // 信息要能收私信 / 直接回复（用户口径）：回到会话列表
                         messagesStartOnMine = false
+                        showMine = false
                         showMessages = true
                     case .mine:
                         showMine = true
