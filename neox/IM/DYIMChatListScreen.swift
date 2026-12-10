@@ -15,6 +15,8 @@ struct DYIMChatListScreen: View {
     @Environment(\.dyIMPresentation) private var presentation
     @Environment(\.colorScheme) private var scheme
     @State private var revision: UInt64 = 0
+    /// 系统通知权限开着吗（关着就在顶部提示"收不到提醒"——参考图第一行就是这件事）
+    @State private var noticesOn = true
     /// 系统通知权限开着吗（关着就在顶部提示"收不到提醒" —— 参考图第一行就是这件事）
     @State private var noticesOn = true
     @State private var query = ""
@@ -44,6 +46,73 @@ struct DYIMChatListScreen: View {
         }
     }
 
+    private func refreshNoticePermission() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        noticesOn = settings.authorizationStatus == .authorized
+            || settings.authorizationStatus == .provisional
+    }
+
+    private var noticesRows: some View {
+        if !noticesOn {
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "bell.slash")
+                        .font(.system(size: 13))
+                    Text("当前无法接收朋友的消息提醒")
+                        .font(DYDesign.Font.preview)
+                    Spacer(minLength: 6)
+                    Text("打开提醒")
+                        .font(DYDesign.Font.preview)
+                    Image(systemName: "chevron.right").font(.system(size: 11))
+                }
+                .foregroundStyle(presentation.color(.subtitle))
+                .padding(.vertical, 6)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(presentation.color(.listBackground))
+            .accessibilityIdentifier("im.notice.off")
+        }
+
+        Button {
+            NotificationCenter.default.post(name: .dyOpenInteractions, object: nil)
+        } label: {
+            HStack(spacing: DYTelegram.ListWeChat.avatarTitleSpacing) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: DYTelegram.ListWeChat.avatarRadius, style: .continuous)
+                        .fill(DYDesign.Palette.danger.opacity(0.85))
+                        .frame(width: DYTelegram.ListWeChat.avatarSize,
+                               height: DYTelegram.ListWeChat.avatarSize)
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 20))
+                        .foregroundStyle(presentation.color(.unreadBadgeText))
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("互动消息").font(DYTelegram.ListWeChat.titleFont)
+                    Text(interactionSummary)
+                        .font(DYTelegram.ListWeChat.previewFont)
+                        .foregroundStyle(presentation.color(.subtitle))
+                        .lineLimit(1)
+                }
+            }
+            .padding(.vertical, DYTelegram.ListWeChat.rowVerticalPadding)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("im.interactions")
+    }
+
+    /// 互动消息的副标题：有数据说数据，没数据就说清楚"这里是干什么的"
+    private var interactionSummary: String {
+        let likes = DYBadges.count(noticeUnread)
+        return likes > 0 ? "\(likes) 条新的赞和评论" : "别人赞过你、评论过你都会出现在这里"
+    }
+
+    /// 微信的未读角标：红底白字、最小 18pt 的圆角方块，压在头像右上角；>99 收成 99+
+    @ViewBuilder
     var body: some View {
         List {
             // 参考图（抖音消息页）最上面两行：提醒开关提示条 + 「互动消息」入口。
@@ -306,74 +375,7 @@ struct DYIMChatRow: View {
         .contentShape(Rectangle())
     }
 
-    private func refreshNoticePermission() async {
-        let settings = await UNUserNotificationCenter.current().notificationSettings()
-        noticesOn = settings.authorizationStatus == .authorized
-            || settings.authorizationStatus == .provisional
-    }
-
     /// 顶部两条：提醒提示条 + 互动消息（参考图口径）
-    @ViewBuilder
-    private var noticesRows: some View {
-        if !noticesOn {
-            Button {
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url)
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "bell.slash")
-                        .font(.system(size: 13))
-                    Text("当前无法接收朋友的消息提醒")
-                        .font(DYDesign.Font.preview)
-                    Spacer(minLength: 6)
-                    Text("打开提醒")
-                        .font(DYDesign.Font.preview)
-                    Image(systemName: "chevron.right").font(.system(size: 11))
-                }
-                .foregroundStyle(presentation.color(.subtitle))
-                .padding(.vertical, 6)
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(presentation.color(.listBackground))
-            .accessibilityIdentifier("im.notice.off")
-        }
-
-        Button {
-            NotificationCenter.default.post(name: .dyOpenInteractions, object: nil)
-        } label: {
-            HStack(spacing: DYTelegram.ListWeChat.avatarTitleSpacing) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: DYTelegram.ListWeChat.avatarRadius, style: .continuous)
-                        .fill(DYDesign.Palette.danger.opacity(0.85))
-                        .frame(width: DYTelegram.ListWeChat.avatarSize,
-                               height: DYTelegram.ListWeChat.avatarSize)
-                    Image(systemName: "heart.fill")
-                        .font(.system(size: 20))
-                        .foregroundStyle(presentation.color(.unreadBadgeText))
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("互动消息").font(DYTelegram.ListWeChat.titleFont)
-                    Text(interactionSummary)
-                        .font(DYTelegram.ListWeChat.previewFont)
-                        .foregroundStyle(presentation.color(.subtitle))
-                        .lineLimit(1)
-                }
-            }
-            .padding(.vertical, DYTelegram.ListWeChat.rowVerticalPadding)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("im.interactions")
-    }
-
-    /// 互动消息的副标题：有数据说数据，没数据就说清楚"这里是干什么的"
-    private var interactionSummary: String {
-        let likes = DYBadges.count(noticeUnread)
-        return likes > 0 ? "\(likes) 条新的赞和评论" : "别人赞过你、评论过你都会出现在这里"
-    }
-
-    /// 微信的未读角标：红底白字、最小 18pt 的圆角方块，压在头像右上角；>99 收成 99+
     @ViewBuilder
     private var unreadBadge: some View {
         if chat.unreadCount > 0 {
