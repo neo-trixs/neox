@@ -632,23 +632,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             // 挪到下面后，顶栏只剩内容本身，重叠问题从结构上消失。
             // 消息 / 我 改成**嵌入**（原来用 fullScreenCover，盖层之上画不出底栏）。
             // 位置：视频之上、底栏之下 —— 所以底栏在这两页上依然常驻。
-            if showMessages {
-                NavigationStack {
-                    DYIMChatListScreen(onClose: { showMessages = false },
-                                       onOpenLegacy: { showLegacyMessages = true })
-                }
-                .transition(.move(edge: .trailing))
-                .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
-            }
-            if showMine {
-                DYMineScreen(bridge: bridge,
-                             onLogin: { reloadAfterLogin() },
-                             onAuthor: { a in authorTarget = a.author },
-                             onMessages: { showMine = false; showMessages = true },
-                             embedded: false)
-                    .transition(.move(edge: .trailing))
-                    .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
-            }
+            coverLayers
 
             // 底栏常驻（用户口径：它是标签切换器）。
             // 注意：消息/我是 fullScreenCover，盖层之上画不了底栏 ——
@@ -990,6 +974,29 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                     }
                 }
             }
+        }
+    }
+
+    /// 消息 / 我 的嵌入层（原来用 fullScreenCover，盖层之上画不出底栏）。
+    /// 单独成属性是为了压住 body 的表达式规模 —— 直接内联会让类型检查超时（CI 已报三次）。
+    @ViewBuilder
+    private var coverLayers: some View {
+        if showMessages {
+            NavigationStack {
+                DYIMChatListScreen(onClose: { showMessages = false },
+                                   onOpenLegacy: { showLegacyMessages = true })
+            }
+            .transition(.move(edge: .trailing))
+            .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
+        }
+        if showMine {
+            DYMineScreen(bridge: bridge,
+                         onLogin: { reloadAfterLogin() },
+                         onAuthor: { a in authorTarget = a.author },
+                         onMessages: { showMine = false; showMessages = true },
+                         embedded: false)
+                .transition(.move(edge: .trailing))
+                .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
         }
     }
 
