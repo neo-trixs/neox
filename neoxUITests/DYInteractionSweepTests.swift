@@ -174,7 +174,7 @@ final class DYInteractionSweepTests: XCTestCase {
     }
 
     func testSweepSettings() {
-        sweep("settings", env: ["DOUDUO_SETTINGS_PROBE": "1"], anchor: "settings.autoPip")
+        sweep("settings", env: ["DOUDUO_SETTINGS_PROBE": "1"], anchor: "feature.autopip")
     }
 
     /// 瓜果页：模拟器里顶栏页签点不中（见 DYBlankScreenTests 的注释），

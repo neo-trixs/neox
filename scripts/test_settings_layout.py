@@ -26,7 +26,10 @@ for gone in ("刷新推荐", "不再推荐看过的视频", "Wi-Fi 省流量", "
 for gone in ("10 秒内重复弹幕去重", "用网页评论框发送", "点回复时自动弹出键盘",
              "边看边缓存", "清空看过记录", "高级设置", "private var advanced"):
     check(gone not in s, f"已去掉：{gone}")
-check('"按关键词屏蔽视频"' in s and 'Toggle("离开应用时自动画中画"' in s, "关键词屏蔽、自动画中画留在设置主页")
+# 关键词屏蔽留在设置（功能中心没有）；自动画中画已并入功能中心（去冗余），不再要求留在设置页
+check('"按关键词屏蔽视频"' in s, "关键词屏蔽留在设置主页")
+check('"离开应用自动画中画"' in (R / "Features/DYFeature.swift").read_text(),
+      "自动画中画在功能中心登记")
 check('@AppStorage("douyin_wide_landscape_v1") var landscapeWhenWide = false' in feed_model, "横屏只放横屏可开，默认关")
 check('@AppStorage("douyin_portrait_mix_v1") var portraitMix = false' in feed_model, "70% 竖屏可开，默认关")
 # iOS 16 兼容：项目统一 ddOnChange（双参）；两个 feed 页各一处

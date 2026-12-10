@@ -11,7 +11,7 @@ final class NeoxUITests: XCTestCase {
         addTeardownBlock { app.terminate() }
         let form = app.collectionViews.matching(NSPredicate(format: "identifier != %@", "douyin.gallery")).firstMatch
         func visibleToggle() -> XCUIElement {
-            let toggle = app.switches["settings.autoPip"]
+            let toggle = app.switches["feature.autopip"]
             if !toggle.exists { form.swipeDown() }
             for _ in 0..<12 {
                 if toggle.exists, toggle.isHittable,

@@ -21,7 +21,7 @@ struct DYSettingsScreen: View {
     @AppStorage(DYLaunchMute.key) private var launchMuted = false
     @AppStorage(DYHashtagFilter.storageKey) private var blockedHashtags = ""
     @AppStorage(DYFeedExtras.liveKey) private var feedLive = true
-    @AppStorage(DYFeedExtras.adKey) private var feedAds = true
+    @AppStorage(DYFeedExtras.adKey) private var feedAds = false   // 默认去广告
     @AppStorage(DYFeedExtras.productKey) private var feedProduct = true
     @AppStorage("douyin_danmaku_v1") private var danmakuEnabled = true
     @AppStorage(DYDanmakuPolicy.densityKey) private var density = DYDanmakuPolicy.Density.standard.rawValue
@@ -94,78 +94,8 @@ struct DYSettingsScreen: View {
                     }
                 } header: { Text("界面") }
 
-                Section {
-                    DDSettingRow(icon: "speaker.slash.fill", tint: DDSettingTint.red, title: "静音",
-                                 subtitle: "进来先不出声；和播放页的静音是同一个开关") {
-                        Toggle("静音", isOn: $muted).labelsHidden()
-                            .accessibilityIdentifier("settings.muted")
-                    }
-                    DDSettingRow(icon: "headphones", tint: DDSettingTint.blue, title: "听书模式",
-                                 subtitle: "锁屏 / 后台继续播声音") {
-                        Toggle("听书模式", isOn: $bgPlay).labelsHidden()
-                            .accessibilityIdentifier("settings.bgplay")
-                    }
-                    DDSettingRow(icon: "play.square.stack.fill", tint: DDSettingTint.green, title: "自动连播",
-                                 subtitle: "播完自动滑到下一条（默认开）") {
-                        Toggle("自动连播", isOn: $autoNext).labelsHidden()
-                            .accessibilityIdentifier("settings.autonext")
-                    }
-                    DDSettingRow(icon: "arrow.up.left.and.arrow.down.right", tint: DDSettingTint.gray, title: "铺满画面",
-                                 subtitle: "裁掉黑边铺满屏；关掉就保留完整画面") {
-                        Toggle("铺满画面", isOn: $autoFit).labelsHidden()
-                            .accessibilityIdentifier("settings.autofit")
-                    }
-                } header: { Text("播放") } footer: {
-                    Text("这些是「一次设定、长期生效」的偏好，所以留在设置里；每条视频上的动作（赞/评论/收藏/分享/不感兴趣/发弹幕）在播放页右侧。")
-                }
-
-                Section {
-                    NavigationLink {
-                        DYIMChatListScreen()
-                    } label: {
-                        DDSettingRow(icon: "bubble.left.and.bubble.right.fill", tint: DDSettingTint.green,
-                                     title: "会话（新版）",
-                                     subtitle: "Telegram 观感的私信列表：本地优先取媒体、未读按服务端角标算") {
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
-                        }
-                    }
-                    .accessibilityIdentifier("settings.im.entry")
-                } header: { Text("通信") } footer: {
-                    Text("新版会话页在逐步接管旧的私信列表；两边读的是同一份抖音私信数据。")
-                }
-
-                Section {
-                    NavigationLink {
-                        DYIMConnectSettingsScreen()
-                    } label: {
-                        DDSettingRow(icon: "brain.head.profile", tint: DDSettingTint.blue, title: "模型与网络",
-                                     subtitle: "直连自己的大模型；局域网直连或自建中继，无中心服务器") {
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
-                        }
-                    }
-                    .accessibilityIdentifier("settings.im.connect")
-                } header: { Text("对话背后") }
-
-                Section {
-                    DDSettingRow(icon: "speaker.slash.fill", tint: DDSettingTint.orange, title: "打开时默认静音", subtitle: "不打断正在放的音乐") {
-                        Toggle("打开时默认静音", isOn: $launchMuted).labelsHidden().tint(Color(uiColor: .systemGreen))
-                            .accessibilityIdentifier("settings.launch.muted")
-                    }
-                    DDSettingRow(icon: "pip.enter", tint: DDSettingTint.orange, title: "离开应用时自动画中画") {
-                        Toggle("离开应用时自动画中画", isOn: $autoPiP).labelsHidden().tint(Color(uiColor: .systemGreen))
-                            .accessibilityIdentifier("settings.autoPip")
-                    }
-                    DDSettingRow(icon: "arrow.down.circle", tint: DDSettingTint.orange,
-                                 title: "自动缓存下一个视频",
-                                 subtitle: "滑到下一条时秒开；关掉更省流量和存储") {
-                        Toggle("自动缓存下一个视频", isOn: $precacheNext).labelsHidden()
-                            .tint(Color(uiColor: .systemGreen))
-                            .accessibilityIdentifier("settings.precache.next")
-                    }
-                } header: { Text("播放") } footer: {
-                    Text("环境光 / 弹幕等按默认厂商行为运行；可自由选择的开关都在「功能中心」。")
-                }
-
+                // 播放里只留「功能中心没有的」三项；静音/画中画/预缓存/广告/直播/小黄车
+                // 都已经在功能中心，留两份就是用户说的"重复设置冗余"。
                 Section {
                     NavigationLink {
                         DYHashtagFilterScreen(currentTags: [], embedded: true)
@@ -176,27 +106,22 @@ struct DYSettingsScreen: View {
                         }
                     }
                     .accessibilityIdentifier("douyin.hashtags.manage")
-                    DDSettingRow(icon: "rectangle.landscape.rotate", tint: DDSettingTint.blue, title: "横屏时只放横屏内容", subtitle: "横着拿或展开大屏时") {
-                        Toggle("横屏时只放横屏内容", isOn: $landscapeOnly).labelsHidden().tint(Color(uiColor: .systemGreen))
+                    DDSettingRow(icon: "rectangle.landscape.rotate", tint: DDSettingTint.blue,
+                                 title: "横屏时只放横屏内容", subtitle: "横着拿或展开大屏时") {
+                        Toggle("横屏时只放横屏内容", isOn: $landscapeOnly).labelsHidden()
+                            .tint(Color(uiColor: .systemGreen))
                             .accessibilityIdentifier("douyin.landscape.only")
                     }
-                    DDSettingRow(icon: "rectangle.portrait.fill", tint: DDSettingTint.blue, title: "竖屏时固定 70% 竖屏视频", subtitle: "关掉按抖音推荐原顺序") {
-                        Toggle("竖屏时固定 70% 竖屏视频", isOn: $portraitMix).labelsHidden().tint(Color(uiColor: .systemGreen))
+                    DDSettingRow(icon: "rectangle.portrait.fill", tint: DDSettingTint.blue,
+                                 title: "竖屏时固定 70% 竖屏视频", subtitle: "关掉按推荐原顺序") {
+                        Toggle("竖屏时固定 70% 竖屏视频", isOn: $portraitMix).labelsHidden()
+                            .tint(Color(uiColor: .systemGreen))
                             .accessibilityIdentifier("settings.portrait.mix")
                     }
-                    DDSettingRow(icon: "dot.radiowaves.left.and.right", tint: DDSettingTint.blue, title: "推荐里插入直播间") {
-                        Toggle("推荐里插入直播间", isOn: $feedLive).labelsHidden().tint(Color(uiColor: .systemGreen))
-                            .accessibilityIdentifier("settings.feed.live")
-                    }
-                    DDSettingRow(icon: "megaphone.fill", tint: DDSettingTint.blue, title: "推荐里显示广告") {
-                        Toggle("推荐里显示广告", isOn: $feedAds).labelsHidden().tint(Color(uiColor: .systemGreen))
-                            .accessibilityIdentifier("settings.feed.ads")
-                    }
-                    DDSettingRow(icon: "cart.fill", tint: DDSettingTint.blue, title: "显示视频商品", subtitle: "带货视频上的小黄车") {
-                        Toggle("显示视频商品（小黄车）", isOn: $feedProduct).labelsHidden().tint(Color(uiColor: .systemGreen))
-                            .accessibilityIdentifier("settings.feed.product")
-                    }
-                } header: { Text("推荐") }
+                } header: { Text("播放") } footer: {
+                    Text("其余开关（默认静音 / 画中画 / 缓存 / 广告 / 直播 / 小黄车）都在「功能中心」，同一功能只有一个入口。")
+                }
+
 
                 Section {
                     DDSettingRow(icon: "bell.badge.fill", tint: DDSettingTint.red, title: "应用内私信通知", subtitle: "App 内收到私信时顶部弹横幅") {

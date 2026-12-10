@@ -41,13 +41,10 @@ class UpstreamLiveQualityTests(unittest.TestCase):
     def test_short_video_playback_prefs_live_in_settings(self):
         # 用户口径改了：听书模式 / 静音 / 自动连播 / 铺满 都是「一次设定、长期生效」的偏好，
         # 只住在设置页。以前它们在播放页「更多」里，同一条视频看的时候突然弹一排开关。
-        settings = (ROOT / "neox/DYSettingsScreen.swift").read_text()
-        for key, identifier in (("douyin_bg_play_v1", "settings.bgplay"),
-                                ("douyin_muted_v1", "settings.muted"),
-                                ("douyin_autoplay_v1", "settings.autonext")):
-            self.assertIn(f'@AppStorage("{key}")', settings, f"设置页没有 {key} 的开关")
-            self.assertIn(f'accessibilityIdentifier("{identifier}")', settings,
-                          f"设置页的 {identifier} 没有可测标识")
+        # 这几项已经统一到「功能中心」（单一真源）；设置页不再重复放一份（用户口径：去冗余）。
+        catalog = (ROOT / "neox/Features/DYFeature.swift").read_text()
+        for key in ("douyin_bg_play_v1", "douyin_muted_v1", "douyin_autoplay_v1"):
+            self.assertIn(f'"{key}"', catalog, f"功能中心没有 {key} 的开关")
         # 播放页不再重复画（同一个键两个入口 = 两处各说一套）
         for path in ("neox/DYVideoPages.swift", "neox/DYClassicFeedScreens.swift"):
             text = (ROOT / path).read_text()

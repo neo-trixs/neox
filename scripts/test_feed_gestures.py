@@ -88,6 +88,26 @@ i_bar = FEED.find("DYBottomTabBar(selected:")
 if i_msgs == -1 or i_bar == -1 or i_bar < i_msgs:
     problems.append("底栏没有画在消息/我之后：会被压在下面")
 
+
+# ---- 上下滑切视频：iOS 16 没有分页吸附，必须自己按位移判定翻页
+PAGER = (ROOT / "neox/DYFeedPager.swift").read_text(encoding="utf-8")
+for need, why in (
+    ("func step(by delta: Int)", "没有整页翻页的实现（step）"),
+    ("abs(value.translation.height) > 60", "没有竖向位移阈值判定"),
+    ("jumpToken &+= 1", "翻页没有走既有的 jump 通道（会与小窗/预加载错位）"),
+):
+    if need not in PAGER:
+        problems.append(why)
+
+# ---- 设置里不许有重复分组、不许有「推荐」分组（开关都在功能中心）
+SETTINGS = (ROOT / "neox/DYSettingsScreen.swift").read_text(encoding="utf-8")
+if SETTINGS.count('Text("播放")') > 1:
+    problems.append("设置里有多个「播放」分组（重复设置冗余）")
+if 'Text("推荐")' in SETTINGS:
+    problems.append("设置里还有「推荐」分组（用户要求移除）")
+if "feedAds = true" in SETTINGS:
+    problems.append("广告开关默认还是 true（要求默认去广告）")
+
 if problems:
     print(f"推荐页手势判据：{len(problems)} 个问题")
     for p in problems:

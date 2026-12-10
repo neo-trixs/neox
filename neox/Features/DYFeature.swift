@@ -87,6 +87,14 @@ enum DYFeatureCatalog {
                   subtitle: "滑到下一条秒开；关掉更省流量和存储", key: "douyin_precache_next_v1"),
         DYFeature(id: "autopip", group: .playback, adjustable: true, title: "离开应用自动画中画",
                   key: "douyin_auto_pip_v1", default: false),
+        // 下面三条原来在设置页「播放」分组里各有一份（和功能中心重复）。
+        // 现在只在这里登记：设置页不再放，避免"同一功能两个入口"。
+        DYFeature(id: "bgplay", group: .playback, adjustable: true, title: "后台播放",
+                  subtitle: "切后台继续出声", key: "douyin_bg_play_v1", default: false),
+        DYFeature(id: "mute", group: .playback, adjustable: true, title: "默认静音",
+                  subtitle: "进来先不出声", key: "douyin_muted_v1", default: false),
+        DYFeature(id: "autoplay", group: .playback, adjustable: true, title: "自动连播",
+                  subtitle: "播完自动滑下一条", key: "douyin_autoplay_v1", default: false),
         DYFeature(id: "ambient", group: .playback, title: "环境光",
                   subtitle: "画面外溢到背景", key: "douyin_ambient_dim_v1"),
         DYFeature(id: "danmaku", group: .playback, title: "显示弹幕", key: "douyin_danmaku_v1"),

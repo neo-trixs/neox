@@ -17,6 +17,19 @@ struct DYFeedPager<Page: View>: View {
     @State private var hideTask: Task<Void, Never>?
     static var shiftDelay: TimeInterval { 0.3 }
 
+    /// 整页翻一张（iOS 16 的分页兜底）。方向：+1 下一条、-1 上一条。
+    /// 直接改 scrollID 走既有的 jump 通道，播放器那边会按 currentID 接手。
+    func step(by delta: Int) {
+        guard let cur = currentID,
+              let idx = items.firstIndex(where: { $0.id == cur }) else { return }
+        let next = idx + delta
+        guard items.indices.contains(next) else { return }
+        let id = items[next].id
+        currentID = id
+        scrollID = id
+        jumpToken &+= 1
+    }
+
     /// iOS 16 没有 scrollTargetBehavior(.paging)（要 17）：手一松吸附到最近一页。
     /// 单独成函数，避免把 ScrollView 的表达式撑到类型检查超时。
     private func snapIfNeeded(scrolling: Bool, proxy: ScrollViewProxy) {
@@ -25,13 +38,11 @@ struct DYFeedPager<Page: View>: View {
         withTransaction(Transaction(animation: nil)) { proxy.scrollTo(id, anchor: .top) }
     }
 
-    var body: some View {
-        GeometryReader { geo in
-            let h = max(geo.size.height, 1)
-            ScrollViewReader { proxy in
+    /// 滚动主体（单独成属性：体量判据管着，超 90 行会让类型检查变慢）
+    private func pagerBody(proxy: ScrollViewProxy, height h: CGFloat, width w: CGFloat) -> some View {
             ScrollView(.vertical) {
                 ZStack(alignment: .top) {
-                    Color.clear.frame(width: geo.size.width, height: h * CGFloat(max(items.count, 1)))
+                    Color.clear.frame(width: w, height: h * CGFloat(max(items.count, 1)))
                     ForEach(slots, id: \.item.id) { slot in
                         Group {
                             if slot.mounted {
@@ -40,14 +51,14 @@ struct DYFeedPager<Page: View>: View {
                                 DYPagerPlaceholder(item: slot.item, showsCover: true)
                             }
                         }
-                        .frame(width: geo.size.width, height: h)
+                        .frame(width: w, height: h)
                         .clipped()
                         .opacity(slot.item.id == currentID || scrollMoving || userScrolling ? 1 : 0)
                         .offset(y: CGFloat(slot.index) * h)
                         .id(slot.item.id)
                     }
                 }
-                .frame(width: geo.size.width, height: h * CGFloat(max(items.count, 1)), alignment: .top)
+                .frame(width: w, height: h * CGFloat(max(items.count, 1)), alignment: .top)
                 .background(DYPagingSpeedBridge(ids: items.map(\.id), currentID: $currentID, jumpToken: jumpToken))
             }
             .ddOnScrollPhaseChange { _, phase in
@@ -76,6 +87,13 @@ struct DYFeedPager<Page: View>: View {
             .onChange(of: scrollMoving) { moving in
                 snapIfNeeded(scrolling: !moving, proxy: proxy)
             }
+                }
+
+    var body: some View {
+        GeometryReader { geo in
+            let h = max(geo.size.height, 1)
+            ScrollViewReader { proxy in
+                pagerBody(proxy: proxy, height: h, width: w)
             }
         }
         .background(Color.black.ignoresSafeArea())
@@ -86,7 +104,13 @@ struct DYFeedPager<Page: View>: View {
                 scrollEndTask?.cancel()
                 if !userScrolling { userScrolling = true }
             }
-            .onEnded { _ in
+            .onEnded { value in
+                // iOS 16 没有 scrollTargetBehavior(.paging)（要 17）→ 系统不会帮我们吸附/翻页，
+                // 表现就是"上下滑不动"。这里自己做判定：竖向位移过阈值就整页翻一张。
+                if abs(value.translation.height) > abs(value.translation.width),
+                   abs(value.translation.height) > 60 {
+                    step(by: value.translation.height < 0 ? 1 : -1)
+                }
                 scrollEndTask = Task {
                     try? await Task.sleep(nanoseconds: 800_000_000)
                     guard !Task.isCancelled else { return }

@@ -140,12 +140,13 @@ if list_screen.exists() and chat_screen.exists():
             "聊天页没有把发送交给 DYIMFeed —— 视图不该自己发网络请求")
     require("im.send" in chat and "im.composer" in chat, "聊天页缺输入栏/发送按钮的可测标识")
 
-settings = ROOT / "neox/DYSettingsScreen.swift"
-require(settings.exists(), "缺 neox/DYSettingsScreen.swift")
-if settings.exists():
-    s = settings.read_text()
-    require("settings.im.entry" in s, "新版会话页没有入口（会是死代码）")
-    require("DYIMChatListScreen()" in s, "设置里的入口没有指向 DYIMChatListScreen")
+# 会话页入口现在在「我 → 信息」（设置页不再承担导航）：钉住"有人能打开它"，防死代码
+mine_screen = ROOT / "neox/DYMineScreen.swift"
+host = ROOT / "neox/DYUpstreamFeedScreen.swift"
+require(".dyOpenMessages" in mine_screen.read_text(encoding="utf-8"),
+        "「我」里没有信息入口（新版会话页会变成死代码）")
+require("DYIMChatListScreen(" in host.read_text(encoding="utf-8"),
+        "宿主页没有把消息入口指向 DYIMChatListScreen")
 
 print(f"IM 架构判据：{len(files)} 个文件，{len(problems)} 个问题")
 for problem in problems:
