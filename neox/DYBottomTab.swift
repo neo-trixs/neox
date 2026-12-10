@@ -84,11 +84,22 @@ struct DYBottomTabBar: View {
         }
         .padding(.horizontal, 6)
         .background(alignment: .bottom) {
-            // 只给底部一条渐变，保证白字在亮画面也看得清；不整块加底，避免盖住视频
-            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.5)],
-                           startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
+            // 液态玻璃：材质本身负责"压住画面"，渐变只保证白字在亮画面也读得清。
+            // 不再是纯渐变——纯渐变在纯白画面上会把图标吃掉。
+            ZStack(alignment: .bottom) {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .mask(LinearGradient(colors: [.clear, .black.opacity(0.35), .black],
+                                         startPoint: .top, endPoint: .bottom))
+                LinearGradient(colors: [.black.opacity(0), .black.opacity(0.35)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .overlay(alignment: .top) {
+                // 玻璃上沿一道极细高光（Mac 那套液玻璃的边缘感）
+                Rectangle().fill(Color.white.opacity(0.12)).frame(height: 0.5)
+            }
         }
     }
 }

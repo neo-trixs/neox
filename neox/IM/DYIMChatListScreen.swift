@@ -193,12 +193,24 @@ struct DYIMChatListScreen: View {
         .sheet(isPresented: $showLogin, onDismiss: { Task { await feed.refresh() } }) {
             DYAppLoginScreen()
         }
+        // 左缘右滑关闭：左上角不再放可见返回键（用户口径）。
+        // 手势兜底，避免"没有返回键 + 底栏被盖住"时无处可退。
+        .overlay(alignment: .leading) {
+            if let onClose {
+                Rectangle()
+                    .fill(Color.clear)
+                    .frame(width: 20)
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 12).onEnded { value in
+                        if value.translation.width > 60 { onClose() }
+                    })
+                    .accessibilityHidden(true)
+            }
+        }
         .toolbar {
             if let onClose {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(presentation.strings.back) { onClose() }
-                        .accessibilityIdentifier("im.close")
-                }
+                // 左上角不再放返回键；右上角留搜索/设置，标题居中（参考图口径）
+                ToolbarItem(placement: .principal) { EmptyView() }
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu {

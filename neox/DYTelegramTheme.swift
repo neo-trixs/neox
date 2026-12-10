@@ -75,15 +75,15 @@ enum DYTelegram {
     /// 改它会把别的页面一起带偏 —— 而用户要的是「会话界面和 WeChat 一致」。
     enum ListWeChat {
         static let avatarSize: CGFloat = 48
-        static let avatarRadius: CGFloat = 5
+        static let avatarRadius: CGFloat = 4
         static let rowHorizontalPadding: CGFloat = 16
         static let rowVerticalPadding: CGFloat = 10
         static let avatarTitleSpacing: CGFloat = 12
         static let rowMinHeight: CGFloat = 68
         /// 分隔线左缩进对齐头像右侧（WeChat 的分隔线从标题文字处开始）
         static let separatorInset: CGFloat = avatarSize + rowHorizontalPadding + avatarTitleSpacing
-        static let titleFont: Font = .system(size: 16, weight: .regular)
-        static let previewFont: Font = .system(size: 14)
+        static let titleFont: Font = .system(size: 16, weight: .semibold)
+        static let previewFont: Font = .system(size: 13)
         static let timeFont: Font = .system(size: 12)
         static let badgeMinWidth: CGFloat = 18
         static let badgeFont: Font = .system(size: 12, weight: .semibold)

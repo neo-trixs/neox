@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""判据：会话列表按 WeChat 的度量排，且登录成功会**自动重拉私信**。
+"""判据：会话列表按参考图（抖音消息页）的度量排，且登录成功会**自动重拉私信**。
 
 用户两条原话：
   · 「会话界面 UI 需要和 WeChat 对齐」
@@ -27,14 +27,14 @@ ACCOUNTS = (ROOT / "neox/DYAccounts.swift").read_text(encoding="utf-8")
 
 REQUIRED = {
     "avatarSize": "48",
-    "avatarRadius": "5",
+    "avatarRadius": "4",
     "rowMinHeight": "68",
     "badgeMinWidth": "18",
     "badgeCorner": "9",
 }
 EXPECTED_FONTS = {
     "titleFont": "size: 16",
-    "previewFont": "size: 14",
+    "previewFont": "size: 13",
     "timeFont": "size: 12",
     "badgeFont": "size: 12",
 }
@@ -85,4 +85,4 @@ if problems:
     for p in problems:
         print("  ✗ " + p)
     sys.exit(1)
-print("会话判据：WeChat 度量（48/5/16·14·12/18 红点在头像右上）+ 登录后自动重拉私信")
+print("会话判据：消息页度量（头像 48/圆角 4 · 标题 16 semibold · 摘要 13 · 时间 12 · 红点在头像右上）" + " + 登录后自动重拉私信")
