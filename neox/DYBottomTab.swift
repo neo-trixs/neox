@@ -74,7 +74,7 @@ struct DYBottomTabBar: View {
             ZStack(alignment: .topTrailing) {
                 Image(systemName: tab == selected ? tab.filledSymbol : tab.symbol)
                     .font(.system(size: 21, weight: tab == selected ? .semibold : .regular))
-                unreadBadge(visible: tab == .messages && unread > 0)
+                unreadBadge(visible: tab == .mine && unread > 0)
             }
             .frame(height: 24)
             Text(tab.title)
