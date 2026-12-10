@@ -638,7 +638,9 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             // INS 风格底部标签：推荐 / 信息 / 我。原先这三个入口挤在顶栏那一行，
             // 顶栏又压在系统状态栏上（用户反馈：App 顶栏和系统顶栏重叠）。
             // 挪到下面后，顶栏只剩内容本身，重叠问题从结构上消失。
-            // 底栏常驻（用户口径：它同时是标签切换器，不该跟着画面状态消失）
+            // 底栏常驻（用户口径：它是标签切换器）。
+            // 注意：消息/我是 fullScreenCover，盖层之上画不了底栏 ——
+            // 真正的常驻要等这两个页面改成嵌入（ZStack）之后，见 TODO(bottom-bar-persistent)。
             if web == nil, !overlayOpen {
                 DYBottomTabBar(selected: .recommend, unread: DYBadges.count(noticeUnread)) { root in
                     switch root {
@@ -652,11 +654,6 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
                             showMine = false
                             if tab != .recommend { selectTab(.recommend) }
                         }
-                    case .messages:
-                        // 信息要能收私信 / 直接回复（用户口径）：回到会话列表
-                        messagesStartOnMine = false
-                        showMine = false
-                        showMessages = true
                     case .mine:
                         showMine = true
                     }

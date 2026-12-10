@@ -46,14 +46,14 @@ APP_NAME = "neox"
 STEPS = [
     ("看设备就绪", "iphone_status", {}, None),
     ("拉起 App", "iphone_launch_app", {"app": BUNDLE_ID}, "douyin.tab.recommend"),
-    ("切到「信息」", "iphone_tap_element", {"id": "douyin.tab.messages"}, "douyin.tab.messages"),
+    ("切到「信息」", "iphone_tap_element", {"id": "douyin.tab.mine"}, "douyin.tab.mine"),
     ("切到「我」", "iphone_tap_element", {"id": "douyin.tab.mine"}, "douyin.mine.features"),
     ("进功能中心", "iphone_tap_element", {"id": "douyin.mine.features"}, "feature.center"),
     ("拨一个可自由选择的开关", "iphone_tap_element", {"id": "feature.precache"}, None),
     ("回「推荐」页", "iphone_tap_element", {"id": "douyin.tab.recommend"}, "douyin.tab.recommend"),
 ]
 
-SMOKE_IDS = ["douyin.tab.recommend", "douyin.tab.messages", "douyin.tab.mine",
+SMOKE_IDS = ["douyin.tab.recommend", "douyin.tab.mine", "douyin.tab.mine",
              "douyin.mine.features", "feature.center", "feature.precache"]
 
 

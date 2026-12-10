@@ -20,6 +20,7 @@ struct DYFeedPager<Page: View>: View {
     var body: some View {
         GeometryReader { geo in
             let h = max(geo.size.height, 1)
+            ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 ZStack(alignment: .top) {
                     Color.clear.frame(width: geo.size.width, height: h * CGFloat(max(items.count, 1)))
@@ -57,6 +58,18 @@ struct DYFeedPager<Page: View>: View {
             .scrollIndicators(.hidden)
             .ddScrollBounceBehavior(.always)
             .ignoresSafeArea()
+            // iOS 16 没有 scrollTargetBehavior(.paging)（那 API 要 17）。
+            // 真机是 16.0.2 → 分页一直没生效，表现就是"上下刷不动"。
+            // 兜底：手一松就吸附到最近一页（无动画），iOS 17+ 交给系统分页。
+            .onChange(of: userScrolling) { _, scrolling in
+                guard !scrolling, #unavailable(iOS 17.0), let id = currentID else { return }
+                withTransaction(Transaction(animation: nil)) { proxy.scrollTo(id, anchor: .top) }
+            }
+            .onChange(of: scrollMoving) { _, moving in
+                guard !moving, #unavailable(iOS 17.0), let id = currentID else { return }
+                withTransaction(Transaction(animation: nil)) { proxy.scrollTo(id, anchor: .top) }
+            }
+            }
         }
         .background(Color.black.ignoresSafeArea())
         .ignoresSafeArea()

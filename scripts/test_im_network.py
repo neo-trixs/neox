@@ -90,9 +90,9 @@ for text in (llm, transport):
 
 # ---- 6. 标签顺序与发现模块
 tabs = read(ROOT / "neox/DYBottomTab.swift")
-require("case recommend, messages, mine" in tabs,
+require("case recommend, mine" in tabs,
         "标签顺序必须是 推荐 / 信息 / 我（发现页已移除，第一眼是内容）")
-require('case .messages: "消息"' in tabs, "第二个标签应叫「消息」（与参考图一致）")
+require('.dyOpenMessages' in read(ROOT / "neox/DYMineScreen.swift"), "消息入口不在「我」里（标签已移除，必须有替代入口）")
 # 发现页已移除：媒体内容现在直接并进推荐流（DYFeedModel.mergeRemoteSources）
 require("mergeRemoteSources" in read(ROOT / "neox/DYFeedModel.swift"),
         "外部源没有并进推荐流（发现页移除后就没人读媒体源了）")

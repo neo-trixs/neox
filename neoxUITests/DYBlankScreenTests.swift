@@ -37,7 +37,7 @@ final class DYBlankScreenTests: XCTestCase {
         XCTAssertTrue(app.buttons["douyin.tab.recommend"].waitForExistence(timeout: 30),
                       "启动 30 秒后底部标签栏还是空的 —— 根视图没渲染（白屏）\n" + app.debugDescription)
         // INS 风格三标签必须在：推荐 / 信息 / 我
-        XCTAssertTrue(app.buttons["douyin.tab.messages"].exists, app.debugDescription)
+        XCTAssertTrue(app.buttons["douyin.tab.mine"].exists, app.debugDescription)
         XCTAssertTrue(app.buttons["douyin.tab.mine"].exists, app.debugDescription)
         // 顶栏那一排（关注/推荐/直播 + 信息 + 我）已删：这是「App 顶栏压住系统状态栏」的结构性修复，
         // 它必须**不存在**，否则重叠会原样回来。

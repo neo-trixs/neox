@@ -38,8 +38,8 @@ if "feed.items = []" not in FEED:
     problems.append("刷新没有清掉当前列表（会变成「又插一批」而不是刷新）")
 
 # 3. 底栏 = 推荐 / 我，信息入口移到「我」
-if "case recommend, messages, mine" not in TAB:
-    problems.append("底栏不是 推荐/信息/我（信息要能收私信、直接回复）")
+if "case recommend, mine" not in TAB:
+    problems.append("底栏应为 首页/我（消息标签已移除）")
 if "dyOpenMessages" not in ACCOUNTS:
     problems.append("没有 dyOpenMessages 通知：信息标签移除后就没入口了")
 if "dyOpenMessages" not in MINE:

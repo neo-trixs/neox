@@ -48,7 +48,7 @@ class DeviceDriveTests(unittest.TestCase):
         code, out, calls = run_driver("happy")
         self.assertEqual(code, 0, out)
         taps = [c["arguments"].get("id") for c in calls if c["tool"] == "iphone_tap_element"]
-        self.assertEqual(taps, ["douyin.tab.messages", "douyin.tab.mine",
+        self.assertEqual(taps, ["douyin.tab.mine", "douyin.tab.mine",
                                 "douyin.mine.features", "feature.precache",
                                 "douyin.tab.recommend"])
         # 每一步都先等后动：wait_for 次数不少于带期望的步骤数
@@ -64,7 +64,7 @@ class DeviceDriveTests(unittest.TestCase):
         self.assertIn("等不到", out)
         # 等不到就别再往下点了：点过「信息」「我」两步，进功能中心那步必须没发生
         taps = [c["arguments"].get("id") for c in calls if c["tool"] == "iphone_tap_element"]
-        self.assertEqual(taps, ["douyin.tab.messages", "douyin.tab.mine"])
+        self.assertEqual(taps, ["douyin.tab.mine", "douyin.tab.mine"])
 
     def test_delivery_unknown_never_retries(self) -> None:
         """delivery=unknown 表示「可能已经生效」——重试就是点两下。只许截图后停。"""
@@ -91,7 +91,7 @@ class DeviceDriveTests(unittest.TestCase):
                                   capture_output=True, text=True, timeout=180)
         self.assertEqual(finished.returncode, 0, finished.stderr)
         ids = set(finished.stdout.split())
-        for ident in ("douyin.tab.recommend", "douyin.tab.messages", "douyin.tab.mine",
+        for ident in ("douyin.tab.recommend", "douyin.tab.mine", "douyin.tab.mine",
                       "douyin.mine.features", "feature.center", "feature.precache"):
             self.assertIn(ident, ids)
         self.assertTrue(any(i.startswith("feature.") and i != "feature.center" for i in ids),

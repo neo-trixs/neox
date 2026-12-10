@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 根部三个标签（iOS 原生观感：图标 + 小字，选中填色加粗）。
-/// 顺序：首页 / 消息 / 我（与参考图一致）。
+/// 顺序：首页 / 我（消息标签已移除，入口收进「我 → 信息」）。
 ///
 /// 为什么「推荐」在最左且是默认落点：它承载的是**内容本身**（抖音以及 bilibili 等
 /// 视频·图文·音乐的融合流）。打开 App 第一眼应该是内容，不是导航。
@@ -12,26 +12,23 @@ import SwiftUI
 ///
 /// 顺序就是声明顺序（allCases），改动顺序会改变用户的肌肉记忆，判据会查这个顺序。
 enum DYRootTab: String, CaseIterable, Identifiable {
-    case recommend, messages, mine
+    case recommend, mine
     var id: String { rawValue }
     var title: String {
         switch self {
         case .recommend: "首页"
-        case .messages: "消息"
         case .mine: "我"
         }
     }
     var symbol: String {
         switch self {
         case .recommend: "play.rectangle.on.rectangle"
-        case .messages: "bubble.left.and.bubble.right"
         case .mine: "person.crop.circle"
         }
     }
     var filledSymbol: String {
         switch self {
         case .recommend: "play.rectangle.on.rectangle.fill"
-        case .messages: "bubble.left.and.bubble.right.fill"
         case .mine: "person.crop.circle.fill"
         }
     }
