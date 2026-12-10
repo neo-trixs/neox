@@ -434,15 +434,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
         }
         .sheet(isPresented: $showAppLogin, onDismiss: { reloadAfterLogin() }) { DYAppLoginScreen() }
         .sheet(isPresented: $showFeatures) { NavigationStack { DYFeatureCenterScreen() } }
-        .fullScreenCover(isPresented: $showMessages, onDismiss: { DDPlayback.shared.releaseCover(); messagesStartOnMine = false }) {
-            // 会话是第一入口：新版 IM（Telegram 观感，AI 与真人会话在同一个列表里）
-            NavigationStack {
-                DYIMChatListScreen(onClose: { showMessages = false },
-                                   onOpenLegacy: { showLegacyMessages = true })
-            }
-            // 信息页盖着时外层视频必须停，切后台再回来也不许自己恢复
-            .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
-        }
+
         // 旧的抖音私信页保留在会话页的菜单里：新版逐步接管，但没验过之前不拆掉能力
         .sheet(isPresented: $showLegacyMessages) {
             DYMessagesScreen(bridge: bridge, onClose: { showLegacyMessages = false },
@@ -638,6 +630,26 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             // INS 风格底部标签：推荐 / 信息 / 我。原先这三个入口挤在顶栏那一行，
             // 顶栏又压在系统状态栏上（用户反馈：App 顶栏和系统顶栏重叠）。
             // 挪到下面后，顶栏只剩内容本身，重叠问题从结构上消失。
+            // 消息 / 我 改成**嵌入**（原来用 fullScreenCover，盖层之上画不出底栏）。
+            // 位置：视频之上、底栏之下 —— 所以底栏在这两页上依然常驻。
+            if showMessages {
+                NavigationStack {
+                    DYIMChatListScreen(onClose: { showMessages = false },
+                                       onOpenLegacy: { showLegacyMessages = true })
+                }
+                .transition(.move(edge: .trailing))
+                .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
+            }
+            if showMine {
+                DYMineScreen(bridge: bridge,
+                             onLogin: { reloadAfterLogin() },
+                             onAuthor: { a in authorTarget = a.author },
+                             onMessages: { showMine = false; showMessages = true },
+                             embedded: false)
+                    .transition(.move(edge: .trailing))
+                    .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
+            }
+
             // 底栏常驻（用户口径：它是标签切换器）。
             // 注意：消息/我是 fullScreenCover，盖层之上画不了底栏 ——
             // 真正的常驻要等这两个页面改成嵌入（ZStack）之后，见 TODO(bottom-bar-persistent)。
@@ -686,12 +698,7 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
         // 沉浸模式同时藏时间 / 信号（根视图按 DDStatusBarPolicy 藏）
         .ddOnChange(of: immersiveOn, initial: true) { _, on in DDStatusBarPolicy.shared.immersive = on }
         .onDisappear { DDStatusBarPolicy.shared.immersive = false }
-        .fullScreenCover(isPresented: $showMine, onDismiss: { DDPlayback.shared.releaseCover() }) {
-            DYMineScreen(bridge: bridge,
-                         onLogin: { reloadAfterLogin() },
-                         onAuthor: { a in authorTarget = a.author })
-                .onAppear { DDPlayback.shared.pauseAll(reason: .cover) }
-        }
+
         .sheet(item: $authorTarget) { a in
             NavigationStack {
                 DYAuthorScreen(bridge: bridge, author: a, onWeb: { u in web = DYWebTarget(url: u) })

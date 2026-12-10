@@ -72,6 +72,21 @@ for gone in ("douyin.like", "douyin.comments", "douyin.collect", "douyin.share")
     if f'accessibilityIdentifier("{gone}")' in panel:
         problems.append(f"长按面板不该再有 {gone}（它属于右栏，高频动作塞面板反而更难找）")
 
+
+# ---- 底栏常驻：消息 / 我 必须是**嵌入**，不能是 fullScreenCover（盖层之上画不出底栏）
+for cover in ("fullScreenCover(isPresented: $showMine", "fullScreenCover(isPresented: $showMessages"):
+    if cover in FEED:
+        problems.append(f"「{cover.split('$')[-1]}」还是全屏盖层：底栏会被它盖住（用户口径：底栏常驻）")
+for need, why in (("if showMessages {", "消息页没有嵌入到内容层"),
+                  ("if showMine {", "「我」没有嵌入到内容层")):
+    if need not in FEED:
+        problems.append(why)
+# 底栏要画在这两页之后（顺序错了就被压住）
+i_msgs = FEED.find("if showMessages {")
+i_bar = FEED.find("DYBottomTabBar(selected:")
+if i_msgs == -1 or i_bar == -1 or i_bar < i_msgs:
+    problems.append("底栏没有画在消息/我之后：会被压在下面")
+
 if problems:
     print(f"推荐页手势判据：{len(problems)} 个问题")
     for p in problems:
