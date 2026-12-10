@@ -112,8 +112,8 @@ struct DYIMChatListScreen: View {
     }
 
     /// 微信的未读角标：红底白字、最小 18pt 的圆角方块，压在头像右上角；>99 收成 99+
-    @ViewBuilder
-    var body: some View {
+    /// 列表本体单独成属性：整块塞进 body 会让 Swift 类型检查超时（CI 报过两次）。
+    private var chatList: some View {
         List {
             // 参考图（抖音消息页）最上面两行：提醒开关提示条 + 「互动消息」入口。
             // 这两行不是装饰：一个是"我收不到提醒也不知道"，一个是"谁来找过我"的汇总。
@@ -211,10 +211,6 @@ struct DYIMChatListScreen: View {
             }
         }
         .toolbar {
-            if let onClose {
-                // 左上角不再放返回键；右上角留搜索/设置，标题居中（参考图口径）
-                ToolbarItem(placement: .principal) { EmptyView() }
-            }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button {
@@ -246,7 +242,10 @@ struct DYIMChatListScreen: View {
         .accessibilityIdentifier("im.list")
         .overlay(alignment: .bottom) { statusBar }
         .dyIMPresentation(scheme)
-    }
+        }
+
+    var body: some View { chatList }
+
 
     @ViewBuilder
     private var emptyState: some View {
