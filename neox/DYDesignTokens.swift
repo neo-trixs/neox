@@ -69,6 +69,40 @@ enum DYDesign {
         static let brandDouyin = Color.pink
     }
 
+    // MARK: - 液玻璃（Mac 语言）
+
+    /// 页面底：材质 + 微弱明暗渐变。用材质而不是纯色，是为了让底下的内容"透过一点点"，
+    /// 这是液态玻璃的**唯一**来源；纯色再怎么调也调不出这层感觉。
+    struct GlassBackdrop: View {
+        var body: some View {
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                LinearGradient(colors: [Color.white.opacity(0.10), Color.clear,
+                                        Color.black.opacity(0.06)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+            .ignoresSafeArea()
+        }
+    }
+
+    /// 行/卡片底：玻璃材质 + 细描边。列表里用它替换 secondarySystemGroupedBackground。
+    struct GlassRow: View {
+        var radius: CGFloat = Radius.card
+        var body: some View {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(Palette.glassStroke, lineWidth: 0.5))
+        }
+    }
+
+    /// 导航栏统一玻璃（iOS 16 起可用）
+    struct GlassBar: ViewModifier {
+        func body(content: Content) -> some View {
+            content.toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+        }
+    }
+
     // MARK: - 常用组合（少写字就少走样）
     /// 卡片底 + 圆角 + 细描边，一行写完
     static func card(_ radius: CGFloat = Radius.card) -> some ViewModifier {

@@ -88,6 +88,9 @@ struct DYSourceCenterScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background { DYDesign.GlassBackdrop() }
+        .modifier(DYDesign.GlassBar())
         .navigationTitle("数据源")
         .navigationBarTitleDisplayMode(.inline)
         .dyIMPresentation(scheme)

@@ -258,6 +258,9 @@ struct DYSettingsScreen: View {
                 } header: { Text("关于") }
             }
             .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background { DYDesign.GlassBackdrop() }
+        .modifier(DYDesign.GlassBar())
             .scrollContentBackground(.hidden)
             .background(Color(uiColor: .systemGroupedBackground))
             // 苹果设置同款：菜单当前值灰色，开关绿色

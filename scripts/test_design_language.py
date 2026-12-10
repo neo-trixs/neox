@@ -86,6 +86,26 @@ else:
         if section not in ledger:
             problems.append(f"台账缺「{section}」这一节")
 
+
+
+# ---- 液玻璃（Mac 语言）必须有出处，且真的被列表页用上
+tokens_text = TOKENS.read_text(encoding="utf-8") if TOKENS.exists() else ""
+for need, why in (
+    ("struct GlassBackdrop", "没有页面级玻璃底（GlassBackdrop）"),
+    ("struct GlassRow", "没有行级玻璃卡（GlassRow）"),
+    ("struct GlassBar", "没有导航栏玻璃（GlassBar）"),
+    (".fill(.ultraThinMaterial)", "玻璃不是材质做的（纯色调不出液玻璃）"),
+):
+    if need not in tokens_text:
+        problems.append(why)
+
+GLASS_SURFACES = ["neox/DYSettingsScreen.swift", "neox/Features/DYFeature.swift",
+                  "neox/DYSourceCenterScreen.swift", "neox/IM/DYIMChatListScreen.swift"]
+for relative in GLASS_SURFACES:
+    body = (ROOT / relative).read_text(encoding="utf-8") if (ROOT / relative).exists() else ""
+    if "DYDesign.GlassBackdrop()" not in body:
+        problems.append(f"{relative} 还没有换成玻璃底（列表还是系统分组灰）")
+
 if problems:
     print(f"设计语言判据：{len(problems)} 个问题")
     for problem in problems[:20]:

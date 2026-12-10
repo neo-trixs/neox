@@ -298,6 +298,9 @@ struct DYFeatureCenterScreen: View {
         .animation(.easeOut(duration: 0.15), value: flash)
         .navigationTitle("功能中心")
         .navigationBarTitleDisplayMode(.inline)
+        .scrollContentBackground(.hidden)
+        .background { DYDesign.GlassBackdrop() }
+        .modifier(DYDesign.GlassBar())
         .accessibilityIdentifier("feature.center")
     }
 }

@@ -161,6 +161,9 @@ struct DYIMChatListScreen: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .background { DYDesign.GlassBackdrop() }
+        .modifier(DYDesign.GlassBar())
+        .scrollContentBackground(.hidden)
         .background(presentation.color(.listBackground))
         .searchable(text: $query, prompt: Text(presentation.strings.search))
         .accessibilityIdentifier("im.search")
