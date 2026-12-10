@@ -667,6 +667,14 @@ if usesClassicVideoLayout {
 }
     }
 
+    /// 拖动进度时的指示层（单独成属性：体量判据 test_body_size_budget 管着）
+    @ViewBuilder
+    private var seekIndicator: some View {
+if seeking && !cleanScreen {
+    seekHUD
+}
+    }
+
     var body: some View {
         let offlinePosition = isActive && firstFrame && playingLocalFile ? offlineContext?.position : nil
         ZStack {
@@ -710,9 +718,8 @@ if usesClassicVideoLayout {
                     .accessibilityIdentifier("douyin.video.pipState").allowsHitTesting(false)
             }
             #endif
-            if seeking && !cleanScreen {
-                seekHUD
-            }
+            seekIndicator
+
             if !usesClassicVideoLayout && !cleanScreen && isActive && !isPlaying && (player != nil || vlc != nil) && !seeking {
                 Image(systemName: "play.fill").font(.system(size: 52 * ui)).foregroundStyle(.white.opacity(0.9))
                     .themeShadow(.mediaLabel)
