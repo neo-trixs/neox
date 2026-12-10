@@ -18,7 +18,6 @@ struct DYIMChatListScreen: View {
     /// 系统通知权限开着吗（关着就在顶部提示"收不到提醒"——参考图第一行就是这件事）
     @State private var noticesOn = true
     /// 系统通知权限开着吗（关着就在顶部提示"收不到提醒" —— 参考图第一行就是这件事）
-    @State private var noticesOn = true
     @State private var query = ""
     @State private var openChat: DYIMChat?
     @State private var showModelSettings = false
@@ -63,10 +62,10 @@ struct DYIMChatListScreen: View {
                     Image(systemName: "bell.slash")
                         .font(.system(size: 13))
                     Text("当前无法接收朋友的消息提醒")
-                        .font(DYDesign.Font.preview)
+                        .font(DYTelegram.ListWeChat.previewFont)
                     Spacer(minLength: 6)
                     Text("打开提醒")
-                        .font(DYDesign.Font.preview)
+                        .font(DYTelegram.ListWeChat.previewFont)
                     Image(systemName: "chevron.right").font(.system(size: 11))
                 }
                 .foregroundStyle(presentation.color(.subtitle))
@@ -107,8 +106,8 @@ struct DYIMChatListScreen: View {
 
     /// 互动消息的副标题：有数据说数据，没数据就说清楚"这里是干什么的"
     private var interactionSummary: String {
-        let likes = DYBadges.count(noticeUnread)
-        return likes > 0 ? "\(likes) 条新的赞和评论" : "别人赞过你、评论过你都会出现在这里"
+        // 本页拿不到通知未读数（那在宿主页）；这里只描述用途，不编数字
+        "别人赞过你、评论过你都会出现在这里"
     }
 
     /// 微信的未读角标：红底白字、最小 18pt 的圆角方块，压在头像右上角；>99 收成 99+
