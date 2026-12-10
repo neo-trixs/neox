@@ -11,11 +11,8 @@ import SwiftUI
 
 struct DYVideoLongPressPanel: View {
     let item: DYAweme
-    let liked: Bool
     let collected: Bool
     let saving: Bool
-    var onLike: () -> Void
-    var onComments: () -> Void
     var onCollect: () -> Void
     var onSave: () -> Void
     var onShare: () -> Void
@@ -33,22 +30,11 @@ struct DYVideoLongPressPanel: View {
                     .foregroundStyle(DYDesign.Palette.textSecondary)
             }
 
+            // 只留两件事：下载（拿走内容）+ 不感兴趣（让它别再出现）。
+            // 点赞/评论/收藏/分享是高频动作，留在右栏一眼可点；塞进长按面板反而更难找。
             HStack(spacing: DYDesign.Space.m) {
-                action(liked ? "取消赞" : "点赞", icon: liked ? "heart.fill" : "heart",
-                       tint: liked ? DYDesign.Palette.danger : DYDesign.Palette.textPrimary,
-                       id: "douyin.like", run: onLike)
-                    .accessibilityIdentifier("douyin.like")
-                action("评论", icon: "ellipsis.bubble", tint: DYDesign.Palette.textPrimary,
-                       id: "douyin.comments", run: onComments)
-                    .accessibilityIdentifier("douyin.comments")
-                action("收藏", icon: collected ? "star.fill" : "star", tint: collected ? .yellow : DYDesign.Palette.textPrimary,
-                       id: "douyin.collect", run: onCollect)
-                    .accessibilityIdentifier("douyin.collect")
                 action("下载", icon: "arrow.down.to.line", tint: DYDesign.Palette.textPrimary, id: "douyin.save", run: onSave)
                     .accessibilityIdentifier("douyin.save")
-                action("分享", icon: "arrowshape.turn.up.right", tint: DYDesign.Palette.textPrimary,
-                       id: "douyin.share", run: onShare)
-                    .accessibilityIdentifier("douyin.share")
                 if let onDislike {
                     action("不感兴趣", icon: "hand.thumbsdown", tint: DYDesign.Palette.danger,
                            id: "douyin.dislike", run: onDislike)

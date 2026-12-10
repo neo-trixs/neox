@@ -59,14 +59,18 @@ if not rail:
     problems.append("找不到 railSlots：右栏动作没法核")
 else:
     slots = re.findall(r'DYRailSlot\(id: "([^"]+)"', rail.group(1))
-    if slots:
-        problems.append(f"右栏还有 {len(slots)} 个动作（{slots}）：用户口径是全部收进长按面板，右栏应为空")
+    want = ["douyin.like", "douyin.comments", "douyin.collect", "douyin.share"]
+    if slots != want:
+        problems.append(f"右栏应为 {want}（高频四件），实际 {slots}")
 
 panel = (ROOT / "neox/DYVideoLongPressPanel.swift").read_text(encoding="utf-8")
-for need in ("douyin.like", "douyin.comments", "douyin.collect", "douyin.save",
-             "douyin.share", "douyin.dislike"):
+# 长按面板只留两件事：下载 + 不感兴趣（用户口径）
+for need in ("douyin.save", "douyin.dislike"):
     if f'accessibilityIdentifier("{need}")' not in panel:
-        problems.append(f"长按面板缺 {need}（次要动作必须在面板里，不能凭空消失）")
+        problems.append(f"长按面板缺 {need}")
+for gone in ("douyin.like", "douyin.comments", "douyin.collect", "douyin.share"):
+    if f'accessibilityIdentifier("{gone}")' in panel:
+        problems.append(f"长按面板不该再有 {gone}（它属于右栏，高频动作塞面板反而更难找）")
 
 if problems:
     print(f"推荐页手势判据：{len(problems)} 个问题")

@@ -23,9 +23,12 @@
 
 ## 落地
 
-- 右栏（`DYVideoPage.railSlots`）**恰好两个**：`douyin.like` / `douyin.comments`。
-- 长按画面（`simultaneousGesture`，不抢翻页手势）→ 液态玻璃面板 `DYVideoLongPressPanel`，
-  里面是：`douyin.collect` / `douyin.save` / `douyin.share` / `douyin.dislike`。
+**修订（2026-12-10，用户口径变更）**：
+- 右栏 = 高频四件：`douyin.like` / `douyin.comments` / `douyin.collect` / `douyin.share`
+  （参考图也是这四个）；
+- 长按面板**只留两件事**：`douyin.save`（下载）/ `douyin.dislike`（不感兴趣）。
+  理由是这两件是"拿走内容 / 让它别再出现"型动作：频率低、误触代价高，
+  放在长按里既不容易误点，也不占画面。
 - 「⋯」按钮取消：它和长按是同一个功能的两个入口，留两个只会让人猜哪个更全。
 
 ## 判据
