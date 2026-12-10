@@ -675,6 +675,16 @@ if seeking && !cleanScreen {
 }
     }
 
+    /// 弹幕层 + 手势层（单独成属性：体量判据在管，超 90 行会红）
+    @ViewBuilder
+    private var overlayLayers: some View {
+if !cleanScreen && isActive && !touchpadEngaged && (!danmaku.isEmpty || dmStress) {
+    DYDanmakuLayer(items: danmaku, clock: dmClock, topInset: topInset)
+}
+// 手势层铺满整页（含视频上下黑边）：横滑快进 / 单击 / 双击 / 长按，竖滑漏给分页
+if player != nil || vlc != nil { gestures }
+    }
+
     var body: some View {
         let offlinePosition = isActive && firstFrame && playingLocalFile ? offlineContext?.position : nil
         ZStack {
@@ -692,11 +702,8 @@ if seeking && !cleanScreen {
             }
             videoLayers
 
-            if !cleanScreen && isActive && !touchpadEngaged && (!danmaku.isEmpty || dmStress) {
-                DYDanmakuLayer(items: danmaku, clock: dmClock, topInset: topInset)
-            }
-            // 手势层铺满整页（含视频上下黑边）：横滑快进 / 单击 / 双击 / 长按，竖滑漏给分页
-            if player != nil || vlc != nil { gestures }
+            overlayLayers
+
             #if DEBUG
             Text(String(format: "%.2f", videoScale)).font(.caption2).opacity(0.01)
                 .accessibilityIdentifier("douyin.video.zoom")
