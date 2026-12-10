@@ -73,7 +73,7 @@ struct DYBottomTabBar: View {
                     .padding(.bottom, 2)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(DYDesign.Swell())
                 .accessibilityIdentifier("douyin.tab.\(tab.rawValue)")
                 .accessibilityLabel(tab.title)
                 .accessibilityValue(tab == selected ? "已选择" : "")

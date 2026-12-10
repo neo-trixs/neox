@@ -17,6 +17,14 @@ struct DYFeedPager<Page: View>: View {
     @State private var hideTask: Task<Void, Never>?
     static var shiftDelay: TimeInterval { 0.3 }
 
+    /// iOS 16 没有 scrollTargetBehavior(.paging)（要 17）：手一松吸附到最近一页。
+    /// 单独成函数，避免把 ScrollView 的表达式撑到类型检查超时。
+    private func snapIfNeeded(scrolling: Bool, proxy: ScrollViewProxy) {
+        if #available(iOS 17.0, *) { return }
+        guard !scrolling, let id = currentID else { return }
+        withTransaction(Transaction(animation: nil)) { proxy.scrollTo(id, anchor: .top) }
+    }
+
     var body: some View {
         GeometryReader { geo in
             let h = max(geo.size.height, 1)
@@ -61,13 +69,12 @@ struct DYFeedPager<Page: View>: View {
             // iOS 16 没有 scrollTargetBehavior(.paging)（那 API 要 17）。
             // 真机是 16.0.2 → 分页一直没生效，表现就是"上下刷不动"。
             // 兜底：手一松就吸附到最近一页（无动画），iOS 17+ 交给系统分页。
-            .onChange(of: userScrolling) { _, scrolling in
-                guard !scrolling, #unavailable(iOS 17.0), let id = currentID else { return }
-                withTransaction(Transaction(animation: nil)) { proxy.scrollTo(id, anchor: .top) }
+            // 注意：两参数版 onChange 要 iOS 17；这里用单参数版（iOS 14+）—— 目标机是 16.0.2。
+            .onChange(of: userScrolling) { scrolling in
+                snapIfNeeded(scrolling: scrolling, proxy: proxy)
             }
-            .onChange(of: scrollMoving) { _, moving in
-                guard !moving, #unavailable(iOS 17.0), let id = currentID else { return }
-                withTransaction(Transaction(animation: nil)) { proxy.scrollTo(id, anchor: .top) }
+            .onChange(of: scrollMoving) { moving in
+                snapIfNeeded(scrolling: !moving, proxy: proxy)
             }
             }
         }

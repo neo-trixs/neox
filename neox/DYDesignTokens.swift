@@ -86,6 +86,38 @@ enum DYDesign {
         static let brandDouyin = Color.pink
     }
 
+    // MARK: - 玻璃的"两种料" + 手感（参考 Liquid Glass 的 play material / spring ζ 0.42）
+
+    /// 材质只有两种：clear（透）与 frosted（磨砂）。不要第三种模糊半径 ——
+    /// 参考实现就是这么定的：料是枚举，不是连续参数（连续参数迟早调出六种玻璃）。
+    enum GlassMaterial {
+        case clear
+        case frosted
+
+        var value: Material {
+            switch self {
+            case .clear: return .ultraThinMaterial
+            case .frosted: return .thinMaterial
+            }
+        }
+    }
+
+    /// 手感：按下微缩、抬起用 spring 回弹。ζ 取 0.42（参考实现的 hover 阻尼），
+    /// 偏脆、不像橡皮，符合玻璃被手指压下去的物理直觉。
+    enum Feel {
+        static let spring = Animation.spring(response: 0.42, dampingFraction: 0.42)
+        static let pressScale: CGFloat = 0.97
+    }
+
+    /// 按压反馈：所有"可按的东西"统一走它（玻璃按下去要有一点点形变）。
+    struct Swell: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .scaleEffect(configuration.isPressed ? Feel.pressScale : 1.0)
+                .animation(Feel.spring, value: configuration.isPressed)
+        }
+    }
+
     // MARK: - 液玻璃（Mac 语言）
 
     /// 页面底：材质 + 微弱明暗渐变。用材质而不是纯色，是为了让底下的内容"透过一点点"，

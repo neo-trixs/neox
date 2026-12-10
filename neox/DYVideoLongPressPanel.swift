@@ -60,7 +60,7 @@ struct DYVideoLongPressPanel: View {
             .background(.ultraThinMaterial,
                         in: RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DYDesign.Swell())
         .disabled(saving && id == "douyin.save")
         .accessibilityIdentifier(id)
     }

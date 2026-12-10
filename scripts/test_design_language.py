@@ -121,6 +121,25 @@ for relative in ("neox/DYLibraryScreens.swift", "neox/DYMediaPlayerViews.swift",
     if "regularMaterial" in body:
         problems.append(f"{relative} 还在用 regularMaterial（弹层统一到 ultraThinMaterial + GlassSheet）")
 
+
+# ---- 玻璃"两种料" + 手感（参考 Liquid Glass 的 play material / spring ζ 0.42）
+for need, why in (
+    ("enum GlassMaterial", "没有把玻璃料做成枚举（会调出六种玻璃）"),
+    ("case clear", "缺 clear（透）料"),
+    ("case frosted", "缺 frosted（磨砂）料"),
+    ("static let spring = Animation.spring(response: 0.42, dampingFraction: 0.42)",
+     "没有统一的弹簧手感（ζ 0.42）"),
+    ("struct Swell", "没有按压鼓包（swell）"),
+):
+    if need not in tokens_text:
+        problems.append(why)
+
+# 至少两个地方真的用上了 swell（否则手感只是定义）
+swell_users = [p for p in (ROOT / "neox").rglob("*.swift")
+               if "DYDesign.Swell()" in p.read_text(encoding="utf-8", errors="replace")]
+if len(swell_users) < 2:
+    problems.append(f"只有 {len(swell_users)} 处用 Swell：手感要落在真实控件上")
+
 if problems:
     print(f"设计语言判据：{len(problems)} 个问题")
     for problem in problems[:20]:
