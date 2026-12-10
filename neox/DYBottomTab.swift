@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 根部三个标签（iOS 原生观感：图标 + 小字，选中填色加粗）。
-/// 顺序：推荐 / 信息 / 我。
+/// 顺序：首页 / 消息 / 我（与参考图一致）。
 ///
 /// 为什么「推荐」在最左且是默认落点：它承载的是**内容本身**（抖音以及 bilibili 等
 /// 视频·图文·音乐的融合流）。打开 App 第一眼应该是内容，不是导航。
@@ -16,8 +16,8 @@ enum DYRootTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .recommend: "推荐"
-        case .messages: "信息"
+        case .recommend: "首页"
+        case .messages: "消息"
         case .mine: "我"
         }
     }

@@ -58,4 +58,4 @@ if problems:
     for problem in problems:
         print("FAIL " + problem)
     sys.exit(1)
-print("PASS 菜单/入口策略：底部三页签、顶栏不承载频道切换、弹幕开关单一真源、设置页保留功能中心入口")
+print("PASS 菜单/入口策略：底部三页签（首页/消息/我）、顶栏不承载频道切换、弹幕开关单一真源、设置页保留功能中心入口")

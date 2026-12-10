@@ -30,8 +30,8 @@ def require(condition: bool, message: str) -> None:
 tabs = read(ROOT / "neox/DYBottomTab.swift")
 require("case recommend, messages, mine" in tabs,
         "底栏顺序不是 推荐 / 信息 / 我（顺序即主张：第一眼是内容；发现页已移除）")
-for title in ('case .recommend: "推荐"',
-              'case .messages: "信息"', 'case .mine: "我"'):
+for title in ('case .recommend: "首页"',
+              'case .messages: "消息"', 'case .mine: "我"'):
     require(title in tabs, f"底栏标题没对上：{title}")
 
 feed_screen = read(ROOT / "neox/DYUpstreamFeedScreen.swift")
@@ -73,7 +73,7 @@ require("DYFeedPager" in feed or "DYUpstreamFeed" in feed,
 # 列表页（信息 / 我）共用一套骨架；推荐页是全屏播放器，**故意**没有导航栏，
 # 所以它不在这张表里 —— 但它必须真的是全屏内容（黑色底 + 不透明），否则就是"漏做了"。
 tabs_spec = {
-    "信息": ("neox/IM/DYIMChatListScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
+    "消息": ("neox/IM/DYIMChatListScreen.swift", 'navigationBarTitleDisplayMode(.inline)'),
     "我": ("neox/DYMineScreen.swift", 'navigationBarTitleDisplayMode(.large)'),
 }
 # ---- 「我」是两级：一级是登录的多平台账号列表，点进去才是某个平台的主页（用户口径）

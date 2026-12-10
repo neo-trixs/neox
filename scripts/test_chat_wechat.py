@@ -72,6 +72,14 @@ if ".dyAccountChanged" not in MINE:
 if "publisher(for: .dyAccountChanged)" not in LIST:
     problems.append("会话列表没有监听 dyAccountChanged：登录后要退出重进才看到私信")
 
+# 参考图（抖音消息页）的结构：顶部提醒条 + 「互动消息」行，两个都要在，且互动消息要真能进去
+if 'accessibilityIdentifier("im.notice.off")' not in LIST:
+    problems.append("消息页缺「收不到提醒」提示条（参考图第一行）")
+if 'accessibilityIdentifier("im.interactions")' not in LIST:
+    problems.append("消息页缺「互动消息」行（参考图第二行）")
+if ".dyOpenInteractions" not in LIST:
+    problems.append("互动消息点了没去处（要能打开赞/评论列表）")
+
 if problems:
     print(f"会话判据：{len(problems)} 个问题")
     for p in problems:

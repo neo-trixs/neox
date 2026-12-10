@@ -318,6 +318,8 @@ final class DYAccountStore: ObservableObject {
 extension Notification.Name {
     /// 信息页右侧栏「账号」→ 让嵌在里面的「我的」弹账号页
     static let dyOpenAccounts = Notification.Name("douduo.openAccounts")
+    /// 打开「互动消息」（赞与评论）：会话列表顶部那一行点进去就是它
+    static let dyOpenInteractions = Notification.Name("douduo.openInteractions")
     /// 打开私信/信息页（底栏的信息标签已移除，入口收进「我」）
     static let dyOpenMessages = Notification.Name("douduo.openMessages")
     /// 登录态变了（登录成功 / 掉登录 / 切账号）。

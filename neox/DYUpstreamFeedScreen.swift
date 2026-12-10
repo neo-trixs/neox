@@ -120,6 +120,11 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
         return ZStack(alignment: .top) {
             layoutRoot
                 // 底栏的信息标签已移除：「我 → 信息」发通知，这里打开信息页
+        .onReceive(NotificationCenter.default.publisher(for: .dyOpenInteractions)) { _ in
+            // 互动消息详情沿用已有的消息页（那里有完整的赞/评论分组），不新造空壳页
+            showMessages = false
+            showLegacyMessages = true
+        }
         .onReceive(NotificationCenter.default.publisher(for: .dyOpenMessages)) { _ in
             messagesStartOnMine = false
             showMine = false
