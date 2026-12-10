@@ -638,7 +638,8 @@ struct DYUpstreamFeedScreen: DYRecommendFeedHost {
             // INS 风格底部标签：推荐 / 信息 / 我。原先这三个入口挤在顶栏那一行，
             // 顶栏又压在系统状态栏上（用户反馈：App 顶栏和系统顶栏重叠）。
             // 挪到下面后，顶栏只剩内容本身，重叠问题从结构上消失。
-            if tab != .live, !commentsOpen, !immersiveOn, web == nil, !overlayOpen {
+            // 底栏常驻（用户口径：它同时是标签切换器，不该跟着画面状态消失）
+            if web == nil, !overlayOpen {
                 DYBottomTabBar(selected: .recommend, unread: DYBadges.count(noticeUnread)) { root in
                     switch root {
                     case .recommend:

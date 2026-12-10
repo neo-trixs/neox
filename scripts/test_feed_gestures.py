@@ -44,6 +44,10 @@ if "dyOpenMessages" not in ACCOUNTS:
     problems.append("没有 dyOpenMessages 通知：信息标签移除后就没入口了")
 if "dyOpenMessages" not in MINE:
     problems.append("「我」里没有信息入口")
+# 底栏常驻：不许因为评论/沉浸/盖层而消失
+if "if tab != .live, !commentsOpen, !immersiveOn" in FEED:
+    problems.append("底栏还会因为评论/沉浸而消失（用户口径：底栏常驻）")
+
 if "publisher(for: .dyOpenMessages)" not in FEED:
     problems.append("宿主页没有监听 dyOpenMessages：点了打不开信息页")
 
@@ -55,14 +59,12 @@ if not rail:
     problems.append("找不到 railSlots：右栏动作没法核")
 else:
     slots = re.findall(r'DYRailSlot\(id: "([^"]+)"', rail.group(1))
-    if len(slots) != 2:
-        problems.append(f"右栏有 {len(slots)} 个动作（{slots}）：裁决是恰好 2 个（赞 + 评论），其余进长按面板")
-    for need in ("douyin.like", "douyin.comments"):
-        if need not in slots:
-            problems.append(f"右栏缺 {need}")
+    if slots:
+        problems.append(f"右栏还有 {len(slots)} 个动作（{slots}）：用户口径是全部收进长按面板，右栏应为空")
 
 panel = (ROOT / "neox/DYVideoLongPressPanel.swift").read_text(encoding="utf-8")
-for need in ("douyin.collect", "douyin.save", "douyin.share", "douyin.dislike"):
+for need in ("douyin.like", "douyin.comments", "douyin.collect", "douyin.save",
+             "douyin.share", "douyin.dislike"):
     if f'accessibilityIdentifier("{need}")' not in panel:
         problems.append(f"长按面板缺 {need}（次要动作必须在面板里，不能凭空消失）")
 

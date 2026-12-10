@@ -11,8 +11,11 @@ import SwiftUI
 
 struct DYVideoLongPressPanel: View {
     let item: DYAweme
+    let liked: Bool
     let collected: Bool
     let saving: Bool
+    var onLike: () -> Void
+    var onComments: () -> Void
     var onCollect: () -> Void
     var onSave: () -> Void
     var onShare: () -> Void
@@ -31,6 +34,13 @@ struct DYVideoLongPressPanel: View {
             }
 
             HStack(spacing: DYDesign.Space.m) {
+                action(liked ? "取消赞" : "点赞", icon: liked ? "heart.fill" : "heart",
+                       tint: liked ? DYDesign.Palette.danger : DYDesign.Palette.textPrimary,
+                       id: "douyin.like", run: onLike)
+                    .accessibilityIdentifier("douyin.like")
+                action("评论", icon: "ellipsis.bubble", tint: DYDesign.Palette.textPrimary,
+                       id: "douyin.comments", run: onComments)
+                    .accessibilityIdentifier("douyin.comments")
                 action("收藏", icon: collected ? "star.fill" : "star", tint: collected ? .yellow : DYDesign.Palette.textPrimary,
                        id: "douyin.collect", run: onCollect)
                     .accessibilityIdentifier("douyin.collect")

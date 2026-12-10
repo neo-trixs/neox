@@ -294,7 +294,9 @@ struct DYUpstreamVideoPage: View {
             }
         )
         .sheet(isPresented: $showActions) {
-            DYVideoLongPressPanel(item: item, collected: collected, saving: saving,
+            DYVideoLongPressPanel(item: item, liked: liked, collected: collected, saving: saving,
+                                  onLike: { onLike(); showActions = false },
+                                  onComments: { showActions = false; onComments() },
                                   onCollect: { onCollect(); showActions = false },
                                   onSave: { save(); showActions = false },
                                   onShare: { showActions = false; showShare = true },
@@ -474,16 +476,9 @@ struct DYUpstreamVideoPage: View {
     /// 右栏只要两个：点赞、评论（用户口径）。
     /// 其余（收藏/分享/下载/稍后再看/不感兴趣）都收进**长按视频弹出的液态玻璃面板** ——
     /// 那些不是"看着就想点"的动作，摆在画面上只会一直挡着内容。
-    private func railSlots(_ fg: Color) -> [DYRailSlot] {
-        [
-            DYRailSlot(id: "douyin.like", icon: liked ? "heart.fill" : "heart",
-                       text: DYFormat.count(item.stats.digg + (liked ? 1 : 0)),
-                       tint: liked ? theme.status.danger.color(for: scheme) : fg,
-                       action: { DYHaptics.play(.impact); onLike() }),
-            DYRailSlot(id: "douyin.comments", icon: "ellipsis.bubble",
-                       text: DYFormat.count(item.stats.comment), tint: fg, action: onComments),
-        ]
-    }
+    /// 右栏取消（用户口径：**全部动作收到长按面板里**）。
+    /// 画面上不再常驻任何操作图标 —— 画面归内容，操作等"我要对它做点什么"时再出现。
+    private func railSlots(_ fg: Color) -> [DYRailSlot] { [] }
 
     private func rateTitle(_ r: Double) -> String { r == 1 ? "正常速度" : String(format: "%g 倍速", r) }
 

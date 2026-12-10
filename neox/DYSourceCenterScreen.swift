@@ -27,6 +27,7 @@ struct DYSourceCenterScreen: View {
     @ObservedObject private var remoteStore = DYRemoteSourceStore.shared
     /// 「添加外部源」表单
     @State private var addingRemote = false
+    @State private var showLogin = false
     @State private var newName = ""
     @State private var newURL = ""
     @State private var newKind = "text"
@@ -40,13 +41,18 @@ struct DYSourceCenterScreen: View {
                 Text("匿名也能取数；登录只影响需要账号的来源。")
             }
 
+            // 账号：登录合并进数据源（未登录时这里就是"去登录"的入口）
+            Section {
+                accountRow
+            } header: {
+                Text("账号")
+            } footer: {
+                Text("登录后才能取需要身份的内容（关注、收藏、私信）；匿名也能看公开内容。")
+            }
+
             Section {
                 ForEach(feed.sources) { source in
                     sourceRow(source)
-                }
-                // 知道但没接通的源也列在这里，各写一句原因（小红书要签名）
-                ForEach(DYSourcePolicy.unwired.sorted(by: { $0.key < $1.key }), id: \.key) { entry in
-                    unwiredRow(entry.key, reason: entry.value)
                 }
             } header: {
                 HStack {
@@ -86,6 +92,13 @@ struct DYSourceCenterScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .dyIMPresentation(scheme)
         .accessibilityIdentifier("source.center")
+        .sheet(isPresented: $showLogin) {
+            DYBilibiliLoginScreen(onDone: {
+                showLogin = false
+                NotificationCenter.default.post(name: .dyAccountChanged, object: nil)
+                feed = DYMediaStore.load()
+            })
+        }
         .sheet(isPresented: $addingRemote) {
             NavigationStack {
                 List {
@@ -147,6 +160,51 @@ struct DYSourceCenterScreen: View {
     }
 
     /// 未接通的源：列出来 + 说清为什么（不然用户只会看到"这一项点了没用"）
+    /// 账号行：未登录 = 登录入口；已登录 = 显示身份 + 退出
+    @ViewBuilder
+    private var accountRow: some View {
+        let session = DYIdentityStore.load()
+        if session.isSignedIn {
+            HStack(spacing: 10) {
+                Circle().fill(presentation.color(.accent)).frame(width: 28, height: 28)
+                    .overlay(Text(String(session.nickname.prefix(1)))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(session.nickname.isEmpty ? "已登录" : session.nickname)
+                        .font(DYDesign.Font.rowTitle)
+                    Text("Bilibili 账号").font(DYDesign.Font.caption)
+                        .foregroundStyle(presentation.color(.subtitle))
+                }
+                Spacer()
+                Button("退出") {
+                    var out = session
+                    out.mode = .anonymous
+                    out.cookies = [:]
+                    DYIdentityStore.save(out)
+                    NotificationCenter.default.post(name: .dyAccountChanged, object: nil)
+                }
+                .font(DYDesign.Font.caption)
+                .foregroundStyle(DYDesign.Palette.danger)
+                .accessibilityIdentifier("source.account.signout")
+            }
+            .accessibilityIdentifier("source.account.signedin")
+        } else {
+            Button {
+                showLogin = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "person.crop.circle.badge.plus")
+                    Text("登录 Bilibili 账号").font(DYDesign.Font.rowTitle)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 12))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .accessibilityIdentifier("source.account.login")
+        }
+    }
+
     private func unwiredRow(_ id: String, reason: String) -> some View {
         HStack(spacing: 8) {
             Circle().fill(presentation.color(.subtitle)).frame(width: 8, height: 8)
