@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -45,6 +46,25 @@ if "dyOpenMessages" not in MINE:
     problems.append("「我」里没有信息入口")
 if "publisher(for: .dyOpenMessages)" not in FEED:
     problems.append("宿主页没有监听 dyOpenMessages：点了打不开信息页")
+
+
+
+# ---- 右栏只两个 + 面板给全（裁决 001：docs/decisions/001-video-rail.md）
+rail = re.search(r"private func railSlots\(_ fg: Color\) -> \[DYRailSlot\] \{(.*?)\n    \}", PAGES, re.S)
+if not rail:
+    problems.append("找不到 railSlots：右栏动作没法核")
+else:
+    slots = re.findall(r'DYRailSlot\(id: "([^"]+)"', rail.group(1))
+    if len(slots) != 2:
+        problems.append(f"右栏有 {len(slots)} 个动作（{slots}）：裁决是恰好 2 个（赞 + 评论），其余进长按面板")
+    for need in ("douyin.like", "douyin.comments"):
+        if need not in slots:
+            problems.append(f"右栏缺 {need}")
+
+panel = (ROOT / "neox/DYVideoLongPressPanel.swift").read_text(encoding="utf-8")
+for need in ("douyin.collect", "douyin.save", "douyin.share", "douyin.dislike"):
+    if f'accessibilityIdentifier("{need}")' not in panel:
+        problems.append(f"长按面板缺 {need}（次要动作必须在面板里，不能凭空消失）")
 
 if problems:
     print(f"推荐页手势判据：{len(problems)} 个问题")
