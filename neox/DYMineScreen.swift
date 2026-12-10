@@ -45,9 +45,12 @@ struct DYMineScreen: View {
     @State private var confirmClearHistory = false
     @State private var clearingHistory = false
     /// App 内登录页（DYAppLoginScreen）；检测到未登录时进「我的」先弹它
-    @State private var showLogin = false
+
     /// B 站账号密码登录（内容本身不需要登录，登录是为了关注/收藏/历史与关注流）
-    @State private var showBilibiliLogin = false
+    /// 登录目标（同一时刻只可能开一个）。多个 `.sheet` 挂在同一个 View 上时
+    /// iOS 16 会互相顶掉 —— 这是"点 B 站没反应 / 点抖音弹两个登录"的根因。
+    enum DYLoginTarget: String, Identifiable { case douyin, bilibili; var id: String { rawValue } }
+    @State private var loginTarget: DYLoginTarget?
     @State private var showAccounts = false
     /// 发布作品：开抖音创作者中心的上传页（DYUploadScreen），关掉后刷新作品列表
     @State private var showUpload = false
@@ -129,7 +132,7 @@ struct DYMineScreen: View {
         onLogin()   // 外层刷新推荐流
         try? await Task.sleep(for: .seconds(2))
         await loadSelf()
-        if showLoginAfter { try? await Task.sleep(for: .milliseconds(400)); showLogin = true }
+        if showLoginAfter { try? await Task.sleep(for: .milliseconds(400)); loginTarget = .douyin }
     }
 
     private func loadSelf() async {
@@ -208,7 +211,7 @@ struct DYMineScreen: View {
                     .contentShape(Rectangle())
                     // 点 B 站原来弹的是**抖音**登录页（登完也不是 B 站账号 = "登录不了"）。
                     // 现在给真正的 B 站登录：账号 + 密码（原生 RSA 加密，不走网页桥）。
-                    .onTapGesture { showBilibiliLogin = true }
+                    .onTapGesture { loginTarget = .bilibili }
                     .accessibilityIdentifier("mine.account.bilibili")
             } header: {
                 Text("账号")
@@ -438,30 +441,31 @@ struct DYMineScreen: View {
             if !selfFixture, !autoLoginShown, !(await DYLoginState.hasSession()) {
                 autoLoginShown = true
                 DYLiveModel.log("DDAPPLOGIN auto-show (no sessionid)")
-                showLogin = true
+                loginTarget = .douyin
             }
             await loadSelf()
             // cookie 还在但会话已失效（抖音侧退出 / 过期）：资料接口说未登录，也弹
             if user == nil, !autoLoginShown, userErr?.contains("未登录") == true {
                 autoLoginShown = true
                 DYLiveModel.log("DDAPPLOGIN auto-show (profile 未登录)")
-                showLogin = true
+                loginTarget = .douyin
             }
         }
         .sheet(isPresented: $showFeatures) {
             NavigationStack { DYFeatureCenterScreen() }
         }
-        .sheet(isPresented: $showBilibiliLogin) {
-            DYBilibiliLoginScreen(onDone: { showBilibiliLogin = false; onLogin() })
-        }
-        .sheet(isPresented: $showLogin, onDismiss: {
-            // 网页登录组件把登录态写进共享 cookie：签名页重载后再读一次资料
+        .sheet(item: $loginTarget, onDismiss: {
             bridge.reload()
             NotificationCenter.default.post(name: .dyAccountChanged, object: nil)   // 会话列表当场重拉
             Task { try? await Task.sleep(for: .seconds(2)); await loadSelf() }
             onLogin()
-        }) {
-            DYAppLoginScreen()
+        }) { target in
+            switch target {
+            case .bilibili:
+                DYBilibiliLoginScreen(onDone: { loginTarget = nil })
+            case .douyin:
+                DYAppLoginScreen()
+            }
         }
         .onAppear {
             ensure(kind)
@@ -726,7 +730,7 @@ struct DYMineScreen: View {
         } else if let e = userErr {
             VStack(spacing: 10) {
                 Text(e.contains("未登录") ? "还没登录抖音" : e).foregroundStyle(Color.primary.opacity(0.8)).font(.subheadline)
-                Button("去登录") { showLogin = true }.buttonStyle(.borderedProminent).tint(.pink)
+                Button("去登录") { loginTarget = .douyin }.buttonStyle(.borderedProminent).tint(.pink)
                     .accessibilityIdentifier("douyin.mine.login")
             }
             .frame(maxWidth: .infinity).padding(.vertical, 12)

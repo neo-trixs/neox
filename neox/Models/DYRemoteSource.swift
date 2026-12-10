@@ -23,4 +23,17 @@ struct DYRemoteSource: Codable, Equatable, Identifiable {
     var kindHint: String
     /// 内置源（不可删）
     var builtin: Bool = false
+    /// 安装时固定的内容哈希（对应 DYSourceManifest.sha256）：
+    /// 源内容被悄悄换掉时，哈希对不上就能发现 —— 参考 iDuanJu 的"脚本固定 SHA-256"。
+    var contentHash: String?
+
+    /// 这个源对应的清单（参考 iDuanJu：一个源 = 一份声明）
+    var manifest: DYSourceManifest {
+        let host = URL(string: url)?.host ?? ""
+        return DYSourceManifest(id: id, name: name,
+                                kind: DYSourceKind(rawValue: kindHint) ?? .text,
+                                domains: host.isEmpty ? [] : [host],
+                                feedURL: url, playURL: nil,
+                                sha256: contentHash, signature: nil, license: nil)
+    }
 }

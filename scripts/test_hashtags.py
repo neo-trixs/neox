@@ -140,6 +140,7 @@ private extension Double {
                 str(ROOT/'neox/Models/DYRemoteSource.swift'), str(ROOT/'neox/DYRemoteSourceStore.swift'),
                 # 数据源偏好的读写口（非 UI，DYMediaStore.load 靠它过滤"关掉的源"）
                 str(ROOT/'neox/Models/DYSourcePreferenceStore.swift'),
+                str(ROOT/'neox/Models/DYSourceManifest.swift'),
                 str(ROOT/'Packages/NeoxCore/Sources/NeoxCore/DYHashtag.swift'), str(filter_copy),
                 str(test), '-o', str(d/'verify')], check=True)
             subprocess.run([str(d/'verify')], check=True)

@@ -46,6 +46,20 @@ else:
 if not DOC.exists():
     problems.append("缺 docs/decisions/002-source-protocol.md（三仓交集与取舍要留档）")
 
+
+# ---- 接线：装源路径必须真的过清单校验（不能"填个地址就进列表"）
+if not STORE.exists():
+    problems.append("缺 DYRemoteSourceStore.swift")
+else:
+    store = STORE.read_text(encoding="utf-8")
+    for need, why in (
+        ("DYSourceManifest(", "装源没有生成清单"),
+        ("probe.validate()", "装源没有调用 validate：清单只是摆设"),
+        ("contentHash", "源没有记录内容哈希（换内容发现不了）"),
+    ):
+        if need not in store:
+            problems.append(why)
+
 if problems:
     print(f"源协议判据：{len(problems)} 个问题")
     for p in problems:

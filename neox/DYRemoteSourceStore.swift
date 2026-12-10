@@ -51,16 +51,26 @@ final class DYRemoteSourceStore: ObservableObject {
         }
     }
 
-    func add(name: String, url: String, kindHint: String = "text") -> String? {
+    /// 装一个源：**先过清单校验**（不能"填个地址就进列表"）。
+    /// 这条是三个参考实现的交集：源可插拔，但插进来前必须声明边界（域名）并由宿主校验。
+    func add(name: String, url: String, kindHint: String = "text", contentHash: String? = nil) -> String? {
         let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let parsed = URL(string: trimmed), parsed.scheme?.hasPrefix("http") == true else {
             return "地址要以 http(s):// 开头"
         }
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else { return "给它起个名字" }
+        // 清单校验：域名必须声明、入口必须 https、哈希长度要对
+        let probe = DYSourceManifest(id: "custom-\(abs(trimmed.hashValue))", name: cleanName,
+                                     kind: DYSourceKind(rawValue: kindHint) ?? .text,
+                                     domains: parsed.host.map { [$0] } ?? [],
+                                     feedURL: trimmed, playURL: nil,
+                                     sha256: contentHash, signature: nil, license: nil)
+        if let problem = probe.validate().first { return problem }
         guard !sources.contains(where: { $0.url == trimmed }) else { return "这个地址已经有了" }
         sources.append(DYRemoteSource(id: "custom-\(abs(trimmed.hashValue))", name: cleanName,
-                                      url: trimmed, kindHint: kindHint, builtin: false))
+                                      url: trimmed, kindHint: kindHint, builtin: false,
+                                      contentHash: contentHash))
         persist()
         DYLiveModel.log("DDREMOTE 添加源 \(cleanName) \(trimmed)")
         return nil
