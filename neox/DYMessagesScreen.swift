@@ -151,7 +151,7 @@ struct DYMessagesScreen: View {
                     .background {
                         GeometryReader { _ in
                             if sidebarVisible {
-                                Rectangle().fill(.regularMaterial).overlay(theme.messages.sidebarTint)
+                                Rectangle().fill(.ultraThinMaterial).overlay(theme.messages.sidebarTint)
                                     .frame(width: sidebarWidth)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .ignoresSafeArea(.all, edges: [.top, .bottom])

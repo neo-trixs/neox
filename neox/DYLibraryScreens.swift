@@ -648,7 +648,7 @@ struct DYCollectPromptHost: ViewModifier {
                     }
                     .padding(.horizontal, 16).frame(height: 48)
                     .frame(maxWidth: 520)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous))
+                    .modifier(DYDesign.GlassSheet(radius: DYDesign.Radius.card))
                     .padding(.horizontal, 20).padding(.bottom, 90)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .accessibilityIdentifier("douyin.collect.prompt")

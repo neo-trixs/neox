@@ -42,7 +42,7 @@ struct DYMiniPlayerBar: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: DYDesign.Radius.card, style: .continuous))
+            .modifier(DYDesign.GlassSheet(radius: DYDesign.Radius.card))
             .padding(.horizontal, 12)
             .contentShape(Rectangle())
             .onTapGesture { store.expanded = true }

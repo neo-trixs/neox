@@ -139,7 +139,7 @@ extension View {
 }
 
 struct GlassBackground: View {
-    var body: some View { Rectangle().fill(.regularMaterial).ignoresSafeArea() }
+    var body: some View { Rectangle().fill(.ultraThinMaterial).ignoresSafeArea() }
 }
 
 enum WuWeiDesign {

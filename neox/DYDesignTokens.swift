@@ -57,8 +57,25 @@ enum DYDesign {
         /// 卡片/行的底：跟随系统分组背景，深浅模式自动切换
         static let cardFill = Color(.secondarySystemGroupedBackground)
         static let pageFill = Color(.systemGroupedBackground)
-        /// 液态玻璃描边（压在媒体上时的"玻璃感"来自这层极细高光）
-        static let glassStroke = Color.white.opacity(0.12)
+        /// 液态玻璃描边：深浅两套。
+        /// 深色下纯白 0.12 会显得"发灰"（黑底把白边衬成脏灰），所以 dark 提到 0.18；
+        /// 亮色下 0.18 又太抢，回 0.12。这就是"深色玻璃校色"的全部内容。
+        static var glassStroke: Color {
+            Color(UIColor { trait in
+                trait.userInterfaceStyle == .dark
+                    ? UIColor.white.withAlphaComponent(0.18)
+                    : UIColor.white.withAlphaComponent(0.12)
+            })
+        }
+
+        /// 玻璃面本身的染色：深色下压一点黑，避免材质在纯黑背景上反而"提亮"成一团雾
+        static var glassTint: Color {
+            Color(UIColor { trait in
+                trait.userInterfaceStyle == .dark
+                    ? UIColor.black.withAlphaComponent(0.28)
+                    : UIColor.white.withAlphaComponent(0.06)
+            })
+        }
         /// 压在媒体上的字（固定黑遮罩/渐变上，两种模式都白）
         static let onMedia = Color.white
         static let onMediaSecondary = Color.white.opacity(0.78)
@@ -91,6 +108,22 @@ enum DYDesign {
         var body: some View {
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(.ultraThinMaterial)
+                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(Palette.glassStroke, lineWidth: 0.5))
+        }
+    }
+
+    /// 弹层/浮层统一玻璃：材质 + 染色 + 描边，圆角走 token。
+    /// 之所以要染色：`ultraThinMaterial` 在纯黑背景上会偏亮、在纯白上偏灰，
+    /// 两层叠一起才稳（这也是深色校色的另一半）。
+    struct GlassSheet: ViewModifier {
+        var radius: CGFloat = DYDesign.Radius.panel
+        func body(content: Content) -> some View {
+            content
+                .background(.ultraThinMaterial,
+                            in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .background(Palette.glassTint,
+                            in: RoundedRectangle(cornerRadius: radius, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(Palette.glassStroke, lineWidth: 0.5))
         }

@@ -38,7 +38,7 @@ REQUIRED = {
     "Radius": ("small", "card", "panel", "capsule"),
     "Space": ("xs", "s", "m", "l", "xl", "page"),
     "Font": ("pageTitle", "sectionTitle", "rowTitle", "cardTitle", "body", "caption", "tiny"),
-    "Palette": ("textPrimary", "textSecondary", "cardFill", "pageFill", "glassStroke",
+    "Palette": ("textPrimary", "textSecondary", "cardFill", "pageFill", "glassStroke", "glassTint",
                 "onMedia", "onMediaSecondary", "danger", "success"),
 }
 
@@ -54,7 +54,7 @@ else:
             problems.append(f"token 组 {group} 不存在")
             continue
         for name in names:
-            if f"static let {name}" not in block.group(1):
+            if not re.search(rf"static (?:let|var) {name}\b", block.group(1)):
                 problems.append(f"token 组 {group} 缺 {name}")
 
 for relative in SURFACES:
@@ -105,6 +105,21 @@ for relative in GLASS_SURFACES:
     body = (ROOT / relative).read_text(encoding="utf-8") if (ROOT / relative).exists() else ""
     if "DYDesign.GlassBackdrop()" not in body:
         problems.append(f"{relative} 还没有换成玻璃底（列表还是系统分组灰）")
+
+
+# ---- 弹层统一 + 深色玻璃校色
+if "struct GlassSheet" not in tokens_text:
+    problems.append("没有 GlassSheet：弹层材质还在各写各的")
+if "userInterfaceStyle == .dark" not in tokens_text:
+    problems.append("玻璃描边/染色没有按深浅两套走（深色下会发灰）")
+
+# 弹层场景不许再用 regularMaterial（比 ultraThin 更"实"，压住内容）
+for relative in ("neox/DYLibraryScreens.swift", "neox/DYMediaPlayerViews.swift",
+                 "neox/DYOfflinePlaybackIndicator.swift", "neox/DYDMBanner.swift",
+                 "neox/DYMessagesScreen.swift", "neox/Theme.swift"):
+    body = (ROOT / relative).read_text(encoding="utf-8") if (ROOT / relative).exists() else ""
+    if "regularMaterial" in body:
+        problems.append(f"{relative} 还在用 regularMaterial（弹层统一到 ultraThinMaterial + GlassSheet）")
 
 if problems:
     print(f"设计语言判据：{len(problems)} 个问题")
