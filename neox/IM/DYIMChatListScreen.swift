@@ -51,6 +51,7 @@ struct DYIMChatListScreen: View {
             || settings.authorizationStatus == .provisional
     }
 
+    @ViewBuilder
     private var noticesRows: some View {
         if !noticesOn {
             Button {
