@@ -1,0 +1,350 @@
+name: nt-ui iOS (Neox)
+
+# nt-ui 的 iOS 实现（Neo 仓 app/ios/mobile 的镜像 ntui-ios/）的 CI 腿。
+#
+# 为什么在这个仓：只有这里带真 Xcode 的 macOS runner 能出 iOS IPA
+# （本机 CommandLineTools 无法用 iOS SDK 编译 SwiftUI App）。
+#
+# 与 build-unsigned-ipa.yml 的关系：**互不依赖、互不覆盖**。
+#   · 那个流水线构建同仓 `neox/`（另一个 App，bundle id com.neotrixs.neox）
+#   · 本流水线只构建 `ntui-ios/`（bundle id com.neotrixs.neox.ntui）
+#   · 产物名字带 ntui 后缀，artifact 名不同，不会互相吞
+#
+# 三道门（便宜的先跑）：
+#   tokens : 生成物 == 镜像进来的 design-tokens.json
+#   swift  : swift build + swift test（Swift Testing，65 断言）
+#   package: xcodegen + 模拟器构建 + iphoneos 未签名 IPA
+#   shots  : 模拟器真机渲染截图（亮/暗 × 列表/会话/设置）+ 与基线逐像素比对
+#   ui     : XCUITest 交互断言（点行进入会话 / 点气泡出横幅 / 输入发送 / 切设置）
+#
+# 基线的纪律：`ntui-ios/baselines/*.png` 是真源产物（来自 Neo 仓
+# `app/ios/mobile/baselines/`），只在「确认 diff 是想要的变化」后才更新。
+# 更新方式：workflow_dispatch + update_baselines=true 跑一次，把 artifact
+# 里的 shots 拉回 Neo 仓替换 baselines，再镜像回来 —— 基线永远跟着真源走。
+
+on:
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: '用本次截图覆盖基线（人工确认 diff 后再用）'
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches: [ntui-ios]
+    paths:
+      - "ntui-ios/**"
+      - ".github/workflows/ntui-ios.yml"
+
+concurrency:
+  group: ntui-ios-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  ROOT: ntui-ios
+
+jobs:
+  tokens:
+    name: gate-tokens
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: token 对账（生成物 == 真源副本）
+        run: python3 "$ROOT/scripts/gen_tokens.py" --check
+
+  swift:
+    name: gate-swift
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 工具链
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          swift --version
+      - name: swift build
+        working-directory: ${{ env.ROOT }}
+        run: swift build
+      - name: swift test
+        working-directory: ${{ env.ROOT }}
+        run: swift test
+      - name: 像素快照（亮/暗画廊）
+        if: always()
+        working-directory: ${{ env.ROOT }}
+        run: swift test --filter Snapshot || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntui-snapshots
+          path: ${{ env.ROOT }}/NtUI/.build/snapshots
+          if-no-files-found: warn
+          retention-days: 14
+
+  package:
+    name: gate-package (unsigned IPA)
+    runs-on: macos-15
+    timeout-minutes: 40
+    needs: [tokens]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 xcodegen
+        run: brew install xcodegen
+      - name: 生成工程
+        working-directory: ${{ env.ROOT }}
+        run: |
+          xcodegen generate
+          ls -d *.xcodeproj
+      - name: 模拟器构建（验证工程可编）
+        working-directory: ${{ env.ROOT }}
+        run: |
+          xcodebuild -project NeoxNtUI.xcodeproj -scheme Neox \
+            -sdk iphonesimulator -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build-sim build
+      - name: iphoneos 未签名构建
+        working-directory: ${{ env.ROOT }}
+        run: |
+          xcodebuild -project NeoxNtUI.xcodeproj -scheme Neox \
+            -sdk iphoneos -configuration Release \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" \
+            -derivedDataPath build-device build
+      - name: 打包未签名 IPA
+        working-directory: ${{ env.ROOT }}
+        run: |
+          set -euo pipefail
+          APP="$(find build-device/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n1)"
+          test -n "$APP"
+          rm -rf Payload && mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry neox-ntui-unsigned.ipa Payload
+          ls -lh neox-ntui-unsigned.ipa
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neox-ntui-unsigned-ipa
+          path: ${{ env.ROOT }}/neox-ntui-unsigned.ipa
+          retention-days: 14
+
+  shots:
+    name: gate-shots (模拟器截图)
+    runs-on: macos-15
+    timeout-minutes: 30
+    needs: [tokens]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 xcodegen
+        run: brew install xcodegen
+      - name: 生成工程
+        working-directory: ${{ env.ROOT }}
+        run: xcodegen generate
+      - name: 模拟器构建
+        working-directory: ${{ env.ROOT }}
+        run: |
+          xcodebuild -project NeoxNtUI.xcodeproj -scheme Neox \
+            -sdk iphonesimulator -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build-shots build
+      - name: 启动模拟器并截图
+        working-directory: ${{ env.ROOT }}
+        run: |
+          set -euo pipefail
+          # 设备要钉住：截图基线是**设备尺寸相关**的（1206×2622 = iPhone 16 Pro @3x）。
+          # 随机挑到 SE 会让 gate-shots 假红、让 UI 测试断到别的布局。
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          prefer = ["iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro", "iPhone 15"]
+          data = json.load(sys.stdin)["devices"]
+          for runtime, devices in sorted(data.items(), reverse=True):
+              for d in devices:
+                  if d["name"] in prefer:
+                      print(d["udid"]); raise SystemExit
+          for runtime, devices in sorted(data.items(), reverse=True):
+              for d in devices:
+                  if d["name"].startswith("iPhone"):
+                      print(d["udid"]); raise SystemExit
+          raise SystemExit("no iPhone simulator")
+          ')
+          echo "simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          # 冻结状态栏（时钟/电量/Wi-Fi）：否则右上角时钟每分钟变一次，
+          # 截图基线里 0.08–0.2% 的像素永远在抖，阈值被迫放宽成假绿。
+          xcrun simctl status_bar "$UDID" override \
+            --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 \
+            --batteryState charged --batteryLevel 100 >/dev/null
+          # 产物名跟着 target 名（Neox.app）；用 glob 取，避免改名后脚本静默失配
+          APP="$(ls -d build-shots/Build/Products/Debug-iphonesimulator/*.app | head -n1)"
+          test -d "$APP"
+          echo "app: $APP"
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          shoot () { # name, screen, theme, appearance
+            xcrun simctl ui "$UDID" appearance "$4" >/dev/null 2>&1 || true
+            SIMCTL_CHILD_NEOX_SCREEN="$2" SIMCTL_CHILD_NEOX_THEME="$3" \
+              xcrun simctl launch "$UDID" com.neotrixs.neox.ntui >/dev/null
+            sleep 5
+            xcrun simctl io "$UDID" screenshot "shots/$1.png"
+            xcrun simctl terminate "$UDID" com.neotrixs.neox.ntui >/dev/null 2>&1 || true
+            sleep 1
+          }
+          shoot 01-chatlist-light list light light
+          shoot 02-chat-light chat light light
+          shoot 03-chat-dark chat dark dark
+          shoot 04-settings-light settings light light
+          ls -lh shots
+      - name: 安装 Pillow（像素比对用）
+        # runner 的 python 是 externally-managed（PEP 668），直接 pip install 会红。
+        # 用独立 venv，并把它的 bin 放到 PATH 前面，后续 python3 即 venv 里的。
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/shots-venv"
+          "$RUNNER_TEMP/shots-venv/bin/pip" install --quiet --upgrade pip pillow
+          echo "$RUNNER_TEMP/shots-venv/bin" >> "$GITHUB_PATH"
+      - name: 像素回归（截图 vs 基线）
+        working-directory: ${{ env.ROOT }}
+        run: |
+          if [ "${{ inputs.update_baselines }}" = "true" ]; then
+            echo "::warning::update_baselines=true —— 本次只打印差异，不回写基线（基线必须回 Neo 仓真源）"
+            python3 scripts/shots_compare.py --shots shots --baselines baselines --out shots-diff --max-diff-ratio 1.0
+            cp -f shots/*.png shots-diff/candidate-baseline/ 2>/dev/null || {
+              mkdir -p shots-diff/candidate-baseline && cp -f shots/*.png shots-diff/candidate-baseline/
+            }
+          else
+            python3 scripts/shots_compare.py --shots shots --baselines baselines --out shots-diff \
+              --max-diff-ratio 0.0005
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neox-ntui-simulator-shots
+          path: |
+            ${{ env.ROOT }}/shots
+            ${{ env.ROOT }}/shots-diff
+          if-no-files-found: warn
+          retention-days: 14
+
+  ui:
+    name: gate-ui (${{ matrix.label }})
+    runs-on: macos-15
+    timeout-minutes: 40
+    needs: [tokens]
+    # 一机一形态：iPhone 跑全部 9 条；iPad 只跑分栏那条（boot 慢，别浪费）。
+    # 用 matrix 而不是复制两份 job —— 两边必须共用同一套 xctestrun 补丁逻辑，
+    # 复制粘贴迟早两边不同步。
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: iPhone
+            family: iPhone
+            prefer: '["iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro", "iPhone 15"]'
+            only: ''
+          - label: iPad 分栏
+            family: iPad
+            prefer: '["iPad Pro 11-inch (M4)", "iPad Pro 11-inch (4th generation)", "iPad Air 11-inch (M2)", "iPad Pro 11-inch (3rd generation)"]'
+            only: 'NeoxUITests/NeoxFlowTests/test10iPadSplitView'
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 xcodegen
+        run: brew install xcodegen
+      - name: 生成工程
+        working-directory: ${{ env.ROOT }}
+        run: xcodegen generate
+      - name: 跑 UI 测试（${{ matrix.label }}）
+        working-directory: ${{ env.ROOT }}
+        env:
+          DEVICE_FAMILY: ${{ matrix.family }}
+          DEVICE_PREF: ${{ matrix.prefer }}
+          ONLY_TESTING: ${{ matrix.only }}
+        run: |
+          set -euo pipefail
+          # 设备要钉住：截图基线是**设备尺寸相关**的（1206×2622 = iPhone 16 Pro @3x）。
+          # 随机挑到 SE 会让 gate-shots 假红、让 UI 测试断到别的布局。
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, os, sys
+          prefer = json.loads(os.environ["DEVICE_PREF"])
+          family = os.environ.get("DEVICE_FAMILY", "iPhone")
+          data = json.load(sys.stdin)["devices"]
+          for runtime, devices in sorted(data.items(), reverse=True):
+              for d in devices:
+                  if d["name"] in prefer:
+                      print(d["udid"]); raise SystemExit
+          for runtime, devices in sorted(data.items(), reverse=True):
+              for d in devices:
+                  if d["name"].startswith(family):
+                      print(d["udid"]); raise SystemExit
+          raise SystemExit("no " + family + " simulator")
+          ')
+          echo "simulator: $UDID ($DEVICE_FAMILY)"
+          # 两步走（build-for-testing → test-without-building）：
+          # 单步 `xcodebuild test` 会与 app 的构建竞争，偶发
+          # "The bundle identifier for Neox couldn't be read. No such file: …/Neox"
+          xcodebuild build-for-testing \
+            -project NeoxNtUI.xcodeproj -scheme Neox \
+            -destination "id=$UDID" \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build-ui
+          # UI 测试按 bundle id 拉起 app ⇒ 先把模拟器起来、再把 app 装进去。
+          # （不启会报 SimError 405 "Unable to lookup in current state: Shutdown"）
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP="$(ls -d build-ui/Build/Products/Debug-iphonesimulator/*.app | head -n1)"
+          echo "installing: $APP"
+          xcrun simctl install "$UDID" "$APP"
+          # 绕过 scheme 的目标 app 解析：直接给 xctestrun 补 UITargetAppPath。
+          # 起因：Xcode 把 TEST_TARGET_NAME 当路径拼（不补 .app），CI 上必报
+          #   "The bundle identifier for Neox couldn't be read: .../Neox"
+          #   "Cannot test target NeoxUITests: UITargetAppPath should be provided"
+          XCTESTRUN="$(ls build-ui/Build/Products/*.xctestrun | head -n1)"
+          echo "xctestrun: $XCTESTRUN"
+          python3 - "$XCTESTRUN" "$PWD/$APP" <<'PY'
+          import plistlib, sys
+          path, app = sys.argv[1], sys.argv[2]
+          with open(path, "rb") as fh:
+              data = plistlib.load(fh)
+          patched = 0
+          for name, cfg in data.items():
+              if not isinstance(cfg, dict):
+                  continue
+              if cfg.get("IsUITestBundle") or "UITests" in name:
+                  cfg["UITargetAppPath"] = app
+                  cfg["IsUITestBundle"] = True
+                  patched += 1
+          with open(path, "wb") as fh:
+              plistlib.dump(data, fh)
+          print(f"patched UITargetAppPath in {patched} bundle(s) -> {app}")
+          PY
+          ONLY_ARGS=""
+          if [ -n "${ONLY_TESTING:-}" ]; then ONLY_ARGS="-only-testing:$ONLY_TESTING"; fi
+          echo "only: ${ONLY_TESTING:-<all>}"
+          RESULT="build-ui/ui-${DEVICE_FAMILY}.xcresult"
+          echo "RESULT=$RESULT" >> "$GITHUB_ENV"
+          xcodebuild test-without-building \
+            -xctestrun "$XCTESTRUN" \
+            -destination "id=$UDID" \
+            -parallel-testing-enabled NO \
+            $ONLY_ARGS \
+            -resultBundlePath "$RESULT"
+      - name: 失败时打印 xcresult 摘要
+        if: failure()
+        working-directory: ${{ env.ROOT }}
+        run: |
+          set +e
+          RESULT="${RESULT:-build-ui/ui-${{ matrix.family }}.xcresult}"
+          xcrun xcresulttool get test-results summary \
+            --path "$RESULT" --format json 2>&1 | head -80
+          xcrun xcresulttool get test-results tests \
+            --path "$RESULT" --format json 2>&1 | head -120
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neox-ntui-xcresult-${{ matrix.family }}
+          path: ${{ env.ROOT }}/build-ui/ui-${{ matrix.family }}.xcresult
+          if-no-files-found: warn
+          retention-days: 14

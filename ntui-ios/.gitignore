@@ -1,0 +1,22 @@
+# 构建产物（生成物，不入库）
+.build/
+build/
+build-sim/
+build-device/
+Payload/
+*.ipa
+
+# xcodegen 生成物（真源是 project.yml）
+Neox.xcodeproj/
+*.xcworkspace/
+
+# SwiftPM / Xcode 本地状态
+.swiftpm/
+*.xcuserdatad/
+xcuserdata/
+
+# 像素快照（由 swift test --filter Snapshot 生成，只做核对不存档）
+snapshots/
+
+# xcodegen 从 project.yml 的 info.properties 生成
+Neox/Info.plist

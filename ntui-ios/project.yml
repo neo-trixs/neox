@@ -1,0 +1,128 @@
+# Neox iOS —— XcodeGen 工程描述（真机/CI 构建用）。
+#
+# 用法：
+#   cd app/ios/mobile && xcodegen generate          # 产出 Neox.xcodeproj（生成物，不入库）
+#   xcodebuild -project Neox.xcodeproj -scheme Neox -sdk iphoneos -configuration Release \
+#              CODE_SIGNING_ALLOWED=NO build -derivedDataPath build
+#
+# 为什么引本地 SwiftPM 包（`packages.NtUI.path: .`）而不是把 NtUI 源码
+# 直接列进 app target：
+#   · app 源码写的是 `import NtUI`（真实模块边界）；
+#   · 直编源码会让 NtUI 的文件并入 Neox 模块，`no such module 'NtUI'`
+#     —— CI 首跑实测如此（run 48260011294）；
+#   · 本地包与 `swift build` / `swift test` 吃同一份 Package.swift，
+#     不存在「包里的 NtUI」与「App 里的 NtUI」两套。
+
+name: NeoxNtUI
+options:
+  bundleIdPrefix: com.neotrixs
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+  xcodeVersion: "16.4"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    # iPhone + iPad 同为触控形态（见 README「没有 app/ios/desktop」）
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: minimal
+    # 未签名 IPA 流水：签名链留给 CI（见 README 落地前置）
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+
+packages:
+  NtUI:
+    path: .
+
+targets:
+  Neox:
+    type: application
+    platform: iOS
+    sources:
+      - path: Neox
+    dependencies:
+      - package: NtUI
+        product: NtUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.neotrixs.neox.ntui
+        # 不覆盖 PRODUCT_NAME：产物名 = target 名（Neox.app）。
+        # 覆盖成别的名字会让 XCUITest 的 TEST_TARGET_NAME 找不到 app
+        # （实测报 "The bundle identifier for Neox couldn't be read"）。
+        # 区分度靠 CFBundleDisplayName（neox (nt-ui)）+ bundle id + workflow 名。
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+    info:
+      path: Neox/Info.plist
+      properties:
+        CFBundleDisplayName: neox (nt-ui)
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        # 只支持浅色/深色两种外观，由 NtThemeMode 决定；不用系统自动反色
+        UIUserInterfaceStyle: Automatic
+        UIRequiresFullScreen: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # 未使用豁免加密（本地对话，无网络加密导出）
+        ITSAppUsesNonExemptEncryption: false
+        # ProMotion 120Hz：不打开则该值为 60Hz（README 差异项 3）
+        CADisableMinimumFrameDurationOnPhone: true
+        UIBackgroundModes:
+          - audio
+        NSCameraUsageDescription: 拍摄照片或录制语音消息时使用相机
+        NSMicrophoneUsageDescription: 录制语音消息时使用麦克风
+        NSPhotoLibraryUsageDescription: 选择照片作为消息附件
+        NSPhotoLibraryAddUsageDescription: 保存图片到相册
+
+  # UI 测试靶：交互路径的门（点/打字/断言无障碍标识）。
+  # 与单测（Swift Testing，走 Package.swift 的 NtUITests）分工不同：
+  #   单测 = 纯逻辑；UI 测试 = 真点真打字。
+  NeoxUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: NeoxUITests
+    dependencies:
+      - target: Neox
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.neotrixs.neox.ntui.uitests
+        # 标准写法（XcodeGen 也会按依赖自动补同名值）。CI 上 Xcode 仍会报
+        #   "The bundle identifier for Neox couldn't be read. No such file: .../Neox"
+        # —— 这是 Xcode 把 TEST_TARGET_NAME 当路径拼、却不补 .app 的老问题。
+        # 对策不在工程文件里，而在 workflow：用 `-xctestrun` 直接跑，
+        # 并把 `UITargetAppPath` 补成绝对路径（见 ci/ntui-ios.yml）。
+        TEST_TARGET_NAME: Neox
+
+schemes:
+  Neox:
+    build:
+      targets:
+        Neox: all
+        NeoxUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - NeoxUITests
+    archive:
+      config: Release
+
+# 单测腿（CI 用 Xcode 跑；本机跑 Package.swift 的 swift test）
+# 这里只登记 scheme，测试 target 由 SwiftPM 提供，不重复造 XCTest target。
