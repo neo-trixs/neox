@@ -44,59 +44,76 @@ struct DYBottomTabBar: View {
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
             ForEach(DYRootTab.allCases) { tab in
-                Button {
-                    // 换 tab 只给「划过」那一档轻震：这是最频繁的动作，重了会烦
-                    if tab != selected { DYHaptics.play(.selection) }
-                    onSelect(tab)
-                } label: {
-                    VStack(spacing: 4) {
-                        ZStack(alignment: .topTrailing) {
-                            Image(systemName: tab == selected ? tab.filledSymbol : tab.symbol)
-                                .font(.system(size: 21, weight: tab == selected ? .semibold : .regular))
-                            if tab == .messages, unread > 0 {
-                                Text(unread > 99 ? "99+" : "\(unread)")
-                                    .font(.system(size: 9, weight: .bold))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 4)
-                                    .padding(.vertical, 1)
-                                    .background(Capsule().fill(Color(hex: 0x0088CC)))
-                                    .offset(x: 12, y: -6)
-                            }
-                        }
-                        .frame(height: 24)
-                        Text(tab.title)
-                            .font(.system(size: 10, weight: tab == selected ? .semibold : .regular))
-                    }
-                    .foregroundStyle(.white.opacity(tab == selected ? 1 : 0.72))
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 8)
-                    .padding(.bottom, 2)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(DYDesign.Swell())
-                .accessibilityIdentifier("douyin.tab.\(tab.rawValue)")
-                .accessibilityLabel(tab.title)
-                .accessibilityValue(tab == selected ? "已选择" : "")
+                tabButton(tab)
             }
         }
         .padding(.horizontal, 6)
-        .background(alignment: .bottom) {
-            // 液态玻璃：材质本身负责"压住画面"，渐变只保证白字在亮画面也读得清。
-            // 不再是纯渐变——纯渐变在纯白画面上会把图标吃掉。
-            ZStack(alignment: .bottom) {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .mask(LinearGradient(colors: [.clear, .black.opacity(0.35), .black],
-                                         startPoint: .top, endPoint: .bottom))
-                LinearGradient(colors: [.black.opacity(0), .black.opacity(0.35)],
-                               startPoint: .top, endPoint: .bottom)
+        .background(alignment: .bottom) { barBackground }
+    }
+
+    /// 单个标签按钮。单独成函数不是为了好看：整块塞进 body 会让
+    /// 类型检查从 200ms 涨到 **16.5 秒**（CI 用 -warn-long-function-bodies 量到的），
+    /// 然后编译器直接放弃 —— 这就是连续几个 build 编译红的原因。
+    private func tabButton(_ tab: DYRootTab) -> some View {
+        Button {
+            // 换 tab 只给「划过」那一档轻震：这是最频繁的动作，重了会烦
+            if tab != selected { DYHaptics.play(.selection) }
+            onSelect(tab)
+        } label: {
+            tabLabel(tab)
+        }
+        .buttonStyle(DYDesign.Swell())
+        .accessibilityIdentifier("douyin.tab.\(tab.rawValue)")
+        .accessibilityLabel(tab.title)
+        .accessibilityValue(tab == selected ? "已选择" : "")
+    }
+
+    /// 图标 + 小字 + 未读角标
+    private func tabLabel(_ tab: DYRootTab) -> some View {
+        VStack(spacing: 4) {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: tab == selected ? tab.filledSymbol : tab.symbol)
+                    .font(.system(size: 21, weight: tab == selected ? .semibold : .regular))
+                unreadBadge(visible: tab == .messages && unread > 0)
             }
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-            .overlay(alignment: .top) {
-                // 玻璃上沿一道极细高光（Mac 那套液玻璃的边缘感）
-                Rectangle().fill(Color.white.opacity(0.12)).frame(height: 0.5)
-            }
+            .frame(height: 24)
+            Text(tab.title)
+                .font(.system(size: 10, weight: tab == selected ? .semibold : .regular))
+        }
+        .foregroundStyle(.white.opacity(tab == selected ? 1 : 0.72))
+        .frame(maxWidth: .infinity)
+        .padding(.top, 8)
+        .padding(.bottom, 2)
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private func unreadBadge(visible: Bool) -> some View {
+        if visible {
+            Text(unread > 99 ? "99+" : "\(unread)")
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 1)
+                .background(Capsule().fill(Color(hex: 0x0088CC)))
+                .offset(x: 12, y: -6)
+        }
+    }
+
+    /// 液态玻璃底：材质负责压住画面，渐变只保证白字在亮画面也读得清
+    private var barBackground: some View {
+        ZStack(alignment: .bottom) {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .mask(LinearGradient(colors: [.clear, .black.opacity(0.35), .black],
+                                     startPoint: .top, endPoint: .bottom))
+            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.35)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+        .overlay(alignment: .top) {
+            Rectangle().fill(Color.white.opacity(0.12)).frame(height: 0.5)
         }
     }
 }
