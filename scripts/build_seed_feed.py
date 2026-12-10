@@ -27,17 +27,13 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "neox/Resources/media_feed.json"
 
 # 与 DYSourcePolicy.live 必须一致（判据 test_source_liveness.py 会核对）
-LIVE = ["douyin", "hackernews", "gutendex", "radio-browser"]
+LIVE = ["douyin", "bilibili"]   # 用户口径：只保留抖音 + B 站
 
 SOURCES = [
     {"id": "douyin", "name": "抖音", "baseUrl": "https://www.douyin.com", "adult": False,
      "capabilities": ["feed", "search", "login"], "license": "platform-terms"},
-    {"id": "gutendex", "name": "公版书库", "baseUrl": "https://gutendex.com", "adult": False,
-     "capabilities": ["search", "browse"], "license": "public-domain"},
-    {"id": "radio-browser", "name": "电台", "baseUrl": "https://www.radio-browser.info", "adult": False,
-     "capabilities": ["browse"], "license": "public-domain"},
-    {"id": "hackernews", "name": "Hacker News", "baseUrl": "https://news.ycombinator.com", "adult": False,
-     "capabilities": ["browse"], "license": "platform-terms"},
+    {"id": "bilibili", "name": "哔哩哔哩", "baseUrl": "https://www.bilibili.com", "adult": False,
+     "capabilities": ["feed", "search", "login"], "license": "platform-terms"},
 ]
 
 UA = {"User-Agent": "neox-seed-builder/1.0"}
@@ -46,6 +42,43 @@ UA = {"User-Agent": "neox-seed-builder/1.0"}
 def get(url: str, timeout: int = 25):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def bilibili(limit: int) -> list[dict]:
+    """B 站排行榜 + playurl 直链（都是公开接口，只需 UA + Referer）。"""
+    ua = ("Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 "
+          "(KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1")
+    # 排行榜接口现在要签名/被风控（-352），推荐流这条公开接口还通 —— 用它
+    req = urllib.request.Request(
+        f"https://api.bilibili.com/x/web-interface/index/top/feed/rcmd?ps={max(limit, 6)}",
+        headers={"User-Agent": ua, "Referer": "https://www.bilibili.com"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        rows = json.loads(r.read().decode("utf-8", "replace"))["data"]["item"]
+    items = []
+    for row in rows[:limit]:
+        bvid, cid = row.get("bvid"), row.get("cid")
+        if not bvid or not cid:
+            continue
+        play = ""
+        try:
+            p = urllib.request.Request(
+                f"https://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&qn=64&fnval=1&platform=html5&high_quality=1",
+                headers={"User-Agent": ua, "Referer": f"https://www.bilibili.com/video/{bvid}"})
+            with urllib.request.urlopen(p, timeout=25) as r:
+                play = json.loads(r.read().decode("utf-8", "replace"))["data"]["durl"][0]["url"]
+        except Exception:
+            pass
+        items.append({
+            "id": f"bilibili:{bvid}", "kind": "video" if play else "text",
+            "title": row.get("title") or "B 站视频",
+            "summary": (row.get("owner") or {}).get("name"),
+            "cover": (row.get("pic") or "").replace("http://", "https://"),
+            "mediaURL": play or None,
+            "pageURL": f"https://www.bilibili.com/video/{bvid}",
+            "sourceID": "bilibili", "sourceName": "哔哩哔哩",
+            "tags": [row["tname"]] if row.get("tname") else [],
+        })
+    return items
 
 
 def gutendex(limit: int) -> list[dict]:
@@ -153,7 +186,7 @@ def main() -> int:
         return check()
 
     items: list[dict] = []
-    for name, fn in (("Gutendex", gutendex), ("Radio Browser", radio), ("Hacker News", hackernews)):
+    for name, fn in (("哔哩哔哩", bilibili),):
         try:
             got = fn(args.limit)
             print(f"{name}: {len(got)} 条")

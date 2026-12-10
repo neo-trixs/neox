@@ -23,8 +23,8 @@ FEED = (ROOT / "neox/DYFeedModel.swift").read_text(encoding="utf-8")
 problems: list[str] = []
 
 # 1. 名单 = 恰好这三家
-if 'static let allowed: Set<String> = ["douyin", "bilibili", "xiaohongshu"]' not in MEDIA:
-    problems.append("DYRecommendSources.allowed 不是 抖音/B站/小红书 三家（多一家少一家都算跑偏）")
+if 'static let allowed: Set<String> = ["douyin", "bilibili"]' not in MEDIA:
+    problems.append("DYRecommendSources.allowed 不是 抖音/B站 两家（多一家少一家都算跑偏）")
 
 # 2. 可加载判定存在，且按类型分（视频音频要直链、图文要原站）
 for need, why in (
@@ -51,4 +51,4 @@ if problems:
     for p in problems:
         print("  ✗ " + p)
     sys.exit(1)
-print("推荐流判据：只推 抖音/B站/小红书 的可加载条目（取不到的源如实缺席并写明原因）")
+print("推荐流判据：只推 抖音/B站 的可加载条目")

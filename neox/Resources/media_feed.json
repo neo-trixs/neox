@@ -15,377 +15,210 @@
       "license": "platform-terms"
     },
     {
-      "id": "gutendex",
-      "name": "公版书库",
-      "baseUrl": "https://gutendex.com",
+      "id": "bilibili",
+      "name": "哔哩哔哩",
+      "baseUrl": "https://www.bilibili.com",
       "adult": false,
       "capabilities": [
+        "feed",
         "search",
-        "browse"
-      ],
-      "license": "public-domain"
-    },
-    {
-      "id": "radio-browser",
-      "name": "电台",
-      "baseUrl": "https://www.radio-browser.info",
-      "adult": false,
-      "capabilities": [
-        "browse"
-      ],
-      "license": "public-domain"
-    },
-    {
-      "id": "hackernews",
-      "name": "Hacker News",
-      "baseUrl": "https://news.ycombinator.com",
-      "adult": false,
-      "capabilities": [
-        "browse"
+        "login"
       ],
       "license": "platform-terms"
     }
   ],
   "items": [
     {
-      "id": "gutendex:1342",
-      "kind": "text",
-      "title": "Pride and Prejudice",
-      "summary": "Austen, Jane · 公版书（Gutenberg #1342）",
-      "cover": "https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg",
-      "pageURL": "https://www.gutenberg.org/ebooks/1342",
-      "sourceID": "gutendex",
-      "sourceName": "公版书库",
-      "tags": [
-        "Courtship -- Fiction",
-        "Domestic fiction",
-        "England -- Fiction"
-      ]
+      "id": "bilibili:BV146CMzcE4K",
+      "kind": "video",
+      "title": "《斗界》完整版来了",
+      "summary": "佳賢WEAK",
+      "cover": "https://i2.hdslb.com/bfs/archive/8fd1f3ca428ed3b93100cfe5c7346992cd45ecbd.jpg",
+      "mediaURL": "https://cn-hbyc-ct-01-02.bilivideo.com/upgcxcode/01/17/44222841701/44222841701-1-192.mp4?e=ig8euxZM2rNcNbRa7bdVhwdlhWujhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&oi=0x240e033e091faf0009edc6ad8c30cf38&mid=0&uipk=5&trid=0000cf0e09e9e6bc462c9934395ac9de722h&og=ali&deadline=1796893950&gen=playurlv3&os=bcache&nbs=1&platform=html5&upsig=1b28958fc375549d906187616e94ff13&uparams=e,oi,mid,uipk,trid,og,deadline,gen,os,nbs,platform&cdnid=88802&bvc=vod&nettype=0&bw=1411956&lrs=73&V=v3.1.5.3&build=0&dl=0&f=h_0_0&agrr=1&buvid=&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV146CMzcE4K",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "gutendex:84",
-      "kind": "text",
-      "title": "Frankenstein; or, The modern Prometheus",
-      "summary": "Shelley, Mary Wollstonecraft · 公版书（Gutenberg #84）",
-      "cover": "https://www.gutenberg.org/cache/epub/84/pg84.cover.medium.jpg",
-      "pageURL": "https://www.gutenberg.org/ebooks/84",
-      "sourceID": "gutendex",
-      "sourceName": "公版书库",
-      "tags": [
-        "Frankenstein's monster (Fictitious character) -- Fiction",
-        "Frankenstein, Victor (Fictitious character) -- Fiction",
-        "Gothic fiction"
-      ]
+      "id": "bilibili:BV1LNkZz5ET8",
+      "kind": "video",
+      "title": "花别人的钱也太爽啦！把张译笑成表情包的创业喜剧《好男儿之情感护理》",
+      "summary": "虫哥说电影",
+      "cover": "https://i0.hdslb.com/bfs/archive/8aeb5eeac5dbd4aee0b8f2d8adfd1f0ac09a1116.jpg",
+      "mediaURL": "https://cn-jxjj-ct-01-02.bilivideo.com/upgcxcode/78/81/44252138178/44252138178-1-192.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&trid=0000e2ec1c7edfbd4cc4981ea85b019f5ceh&mid=0&nbs=1&gen=playurlv3&os=bcache&og=hw&deadline=1796893950&oi=0x240e033e091faf0009edc6ad8c30cf38&uipk=5&platform=html5&upsig=ed1cff9e81d7d79e92c5523085d7a8ab&uparams=e,trid,mid,nbs,gen,os,og,deadline,oi,uipk,platform&cdnid=4262&bvc=vod&nettype=0&bw=776114&lrs=100&V=v3.1.5.3&build=0&dl=0&f=h_0_0&agrr=1&buvid=&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1LNkZz5ET8",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "gutendex:2701",
-      "kind": "text",
-      "title": "Moby Dick; Or, The Whale",
-      "summary": "Melville, Herman · 公版书（Gutenberg #2701）",
-      "cover": "https://www.gutenberg.org/cache/epub/2701/pg2701.cover.medium.jpg",
-      "pageURL": "https://www.gutenberg.org/ebooks/2701",
-      "sourceID": "gutendex",
-      "sourceName": "公版书库",
-      "tags": [
-        "Adventure stories",
-        "Ahab, Captain (Fictitious character) -- Fiction",
-        "Mentally ill -- Fiction"
-      ]
+      "id": "bilibili:BV14LkYz8E1a",
+      "kind": "video",
+      "title": "大夫，我胃胃疼。",
+      "summary": "小余皮得一",
+      "cover": "https://i1.hdslb.com/bfs/archive/942a4ac396eb1b8e641f176f73bf15aaf9547f0c.jpg",
+      "mediaURL": "https://cn-hbyc-ct-01-01.bilivideo.com/upgcxcode/15/47/44196954715/44196954715_qe1-1-192.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&og=hw&trid=000087a90b5845d148b7922c860b12bbceah&nbs=1&oi=0x240e033e091faf0009edc6ad8c30cf38&gen=playurlv3&uipk=5&platform=html5&mid=0&deadline=1796893950&os=bcache&upsig=75f2fdf8cb39a72f29a7b4cc63cd33cc&uparams=e,og,trid,nbs,oi,gen,uipk,platform,mid,deadline,os&cdnid=88801&bvc=vod&nettype=0&bw=582097&lrs=82&V=v3.1.5.3&f=h_0_0&agrr=1&buvid=&build=0&dl=0&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV14LkYz8E1a",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "gutendex:11",
-      "kind": "text",
-      "title": "Alice's Adventures in Wonderland",
-      "summary": "Carroll, Lewis · 公版书（Gutenberg #11）",
-      "cover": "https://www.gutenberg.org/cache/epub/11/pg11.cover.medium.jpg",
-      "pageURL": "https://www.gutenberg.org/ebooks/11",
-      "sourceID": "gutendex",
-      "sourceName": "公版书库",
-      "tags": [
-        "Alice (Fictitious character from Carroll) -- Juvenile fiction",
-        "Children's stories",
-        "Fantasy fiction"
-      ]
+      "id": "bilibili:BV1XMkZz3EpY",
+      "kind": "video",
+      "title": "杰森为什么总是沉默寡言，沉默的真相，是破碎的过往",
+      "summary": "红格尔_",
+      "cover": "https://i0.hdslb.com/bfs/archive/a1a1f3c1d6f3bada8c870c05b0076504813e424c.jpg",
+      "mediaURL": "https://cn-jsnt-ct-01-02.bilivideo.com/upgcxcode/04/64/44257706404/44257706404_qe1-1-192.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&platform=html5&os=bcache&trid=0000735e1f713a3e4fd8bcb83be8fe9dfefh&gen=playurlv3&og=hw&nbs=1&uipk=5&mid=0&oi=0x240e033e091faf0009edc6ad8c30cf38&deadline=1796893951&upsig=b97d104e1044e15c3a045252efb6e9a1&uparams=e,platform,os,trid,gen,og,nbs,uipk,mid,oi,deadline&cdnid=4274&bvc=vod&nettype=0&bw=715801&lrs=47&V=v3.1.5.3&build=0&dl=0&f=h_0_0&agrr=1&buvid=&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1XMkZz3EpY",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "gutendex:1661",
-      "kind": "text",
-      "title": "The Adventures of Sherlock Holmes",
-      "summary": "Doyle, Arthur Conan · 公版书（Gutenberg #1661）",
-      "cover": "https://www.gutenberg.org/cache/epub/1661/pg1661.cover.medium.jpg",
-      "pageURL": "https://www.gutenberg.org/ebooks/1661",
-      "sourceID": "gutendex",
-      "sourceName": "公版书库",
-      "tags": [
-        "Detective and mystery stories, English",
-        "Holmes, Sherlock (Fictitious character) -- Fiction",
-        "Private investigators -- England -- Fiction"
-      ]
+      "id": "bilibili:BV1mVkyz8Een",
+      "kind": "video",
+      "title": "科技辣肥牛",
+      "summary": "铜雀台-煮酒论枭雄",
+      "cover": "https://i0.hdslb.com/bfs/archive/b294a982ed32f0095b7b0939bb72f9f9e2f434a1.jpg",
+      "mediaURL": "https://cn-sccd-ct-02-04.bilivideo.com/upgcxcode/98/29/44135482998/44135482998_qe1-1-192.mp4?e=ig8euxZM2rNcNbRj7zdVhwdlhWTahwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&oi=0x240e033e091faf0009edc6ad8c30cf38&trid=00003c58698177c14b45bc48ee9eb2baba9h&os=bcache&og=cos&mid=0&deadline=1796893951&nbs=1&uipk=5&platform=html5&gen=playurlv3&upsig=d73e6596982683e2bd41b5abb441f4ab&uparams=e,oi,trid,os,og,mid,deadline,nbs,uipk,platform,gen&cdnid=89704&bvc=vod&nettype=0&bw=1343487&lrs=37&V=v3.1.4.0&dl=0&f=h_0_0&agrr=1&buvid=&build=0&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1mVkyz8Een",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "gutendex:37683",
-      "kind": "text",
-      "title": "Chambers's Twentieth Century Dictionary (part 1 of 4: A-D)",
-      "summary": "佚名 · 公版书（Gutenberg #37683）",
-      "cover": "https://www.gutenberg.org/cache/epub/37683/pg37683.cover.medium.jpg",
-      "pageURL": "https://www.gutenberg.org/ebooks/37683",
-      "sourceID": "gutendex",
-      "sourceName": "公版书库",
-      "tags": [
-        "English language -- Dictionaries"
-      ]
+      "id": "bilibili:BV1RVkXzaE2n",
+      "kind": "video",
+      "title": "39元美式汉堡炸鸡自助！这自行车还要啥价格？",
+      "summary": "小紧张的虫虫",
+      "cover": "https://i2.hdslb.com/bfs/archive/1c0dfd2387b70134711d5aac6b7043123adb3b52.jpg",
+      "mediaURL": "https://cn-hbyc-ct-01-01.bilivideo.com/upgcxcode/52/64/44250566452/44250566452-1-192.mp4?e=ig8euxZM2rNcNbRjhbdVhwdlhWTghwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&mid=0&nbs=1&uipk=5&platform=html5&trid=0000b1bf99fce5e942cdaed4cb547cad99ah&os=bcache&og=cos&deadline=1796893951&oi=0x240e033e091faf0009edc6ad8c30cf38&gen=playurlv3&upsig=9f6562e94d928fa3c4c631bc73273aba&uparams=e,mid,nbs,uipk,platform,trid,os,og,deadline,oi,gen&cdnid=88801&bvc=vod&nettype=0&bw=1301387&lrs=100&V=v3.1.4.0&agrr=1&buvid=&build=0&dl=0&f=h_0_0&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1RVkXzaE2n",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "gutendex:1513",
-      "kind": "text",
-      "title": "Romeo and Juliet",
-      "summary": "Shakespeare, William · 公版书（Gutenberg #1513）",
-      "cover": "https://www.gutenberg.org/cache/epub/1513/pg1513.cover.medium.jpg",
-      "pageURL": "https://www.gutenberg.org/ebooks/1513",
-      "sourceID": "gutendex",
-      "sourceName": "公版书库",
-      "tags": [
-        "Conflict of generations -- Drama",
-        "Juliet (Fictitious character) -- Drama",
-        "Romeo (Fictitious character) -- Drama"
-      ]
+      "id": "bilibili:BV1KeknzfEbE",
+      "kind": "video",
+      "title": "【混 的 王 子】我永远都不会再摇花手了",
+      "summary": "Lucky鱼乐",
+      "cover": "https://i1.hdslb.com/bfs/archive/51d250535359877cc06e601846e259beb9872122.jpg",
+      "mediaURL": "https://cn-hbyc-ct-01-02.bilivideo.com/upgcxcode/07/45/44153374507/44153374507-1-192.mp4?e=ig8euxZM2rNcNbRz7wdVhwdlhWhMhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&nbs=1&trid=0000428fef6b50a1413e8784d6702ecef74h&mid=0&deadline=1796893951&uipk=5&oi=0x240e033e091faf0009edc6ad8c30cf38&gen=playurlv3&og=hw&platform=html5&os=bcache&upsig=4c38056b213ff3278ac0c312499425c2&uparams=e,nbs,trid,mid,deadline,uipk,oi,gen,og,platform,os&cdnid=88802&bvc=vod&nettype=0&bw=1083184&lrs=100&V=v3.1.5.3&f=h_0_0&agrr=1&buvid=&build=0&dl=0&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1KeknzfEbE",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "gutendex:345",
-      "kind": "text",
-      "title": "Dracula",
-      "summary": "Stoker, Bram · 公版书（Gutenberg #345）",
-      "cover": "https://www.gutenberg.org/cache/epub/345/pg345.cover.medium.jpg",
-      "pageURL": "https://www.gutenberg.org/ebooks/345",
-      "sourceID": "gutendex",
-      "sourceName": "公版书库",
-      "tags": [
-        "Dracula, Count (Fictitious character) -- Fiction",
-        "Epistolary fiction",
-        "Gothic fiction"
-      ]
+      "id": "bilibili:BV1EUCiztEE5",
+      "kind": "video",
+      "title": "双十二换旗舰机怎么买更省心？iQOO 16体验+叠加国补攻略整理好了！",
+      "summary": "小麓Player",
+      "cover": "https://i2.hdslb.com/bfs/archive/eea413aa883a1d96d39cc82504d0ba8a9ab0daaa.jpg",
+      "mediaURL": "https://cn-jsnt-ct-01-07.bilivideo.com/upgcxcode/00/85/44303188500/44303188500-1-192.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&uipk=5&deadline=1796893952&nbs=1&oi=0x240e033e091faf0009edc6ad8c30cf38&og=cos&platform=html5&trid=000081de28dabb9745edb2908d163591cedh&mid=0&gen=playurlv3&os=bcache&upsig=21156d448bac432010859c69d8ae4920&uparams=e,uipk,deadline,nbs,oi,og,platform,trid,mid,gen,os&cdnid=4285&bvc=vod&nettype=0&bw=807241&lrs=3&V=v3.1.5.3&build=0&dl=0&f=h_0_0&agrr=1&buvid=&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1EUCiztEE5",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "radio-browser:bceb7e71-3564-4cf6-aec6-3ba8adbe7e8a",
-      "kind": "audio",
-      "title": "REGGAE CHILL CAFE",
-      "summary": "Canada · reggea · MP3",
-      "mediaURL": "https://maggie.torontocast.com:2020/stream/reggaechillcafe",
-      "pageURL": "https://radiosuitenetwork.torontocast.stream/reggae-chill-cafe/",
-      "sourceID": "radio-browser",
-      "sourceName": "电台",
-      "tags": [
-        "reggea"
-      ]
+      "id": "bilibili:BV1gak1zTEPG",
+      "kind": "video",
+      "title": "我吃遍了香港最经典的街头小吃，车仔麵也太香了！",
+      "summary": "丹牛食走起",
+      "cover": "https://i0.hdslb.com/bfs/archive/7e259787f5ea57d6e335311bb92ffff3cb5b38db.jpg",
+      "mediaURL": "https://cn-hbyc-ct-01-02.bilivideo.com/upgcxcode/37/18/44143611837/44143611837-1-192.mp4?e=ig8euxZM2rNcNbRahbdVhwdlhWughwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&os=bcache&trid=0000fdb05e09c6b74e6faa34a4f189f1049h&og=cos&uipk=5&oi=0x240e033e091faf0009edc6ad8c30cf38&platform=html5&mid=0&deadline=1796893952&nbs=1&gen=playurlv3&upsig=dd749689de94407546837e9431108871&uparams=e,os,trid,og,uipk,oi,platform,mid,deadline,nbs,gen&cdnid=88802&bvc=vod&nettype=0&bw=1381211&lrs=100&V=v3.1.4.0&agrr=1&buvid=&build=0&dl=0&f=h_0_0&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1gak1zTEPG",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "radio-browser:d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-      "kind": "audio",
-      "title": "Classic Vinyl HD",
-      "summary": "The United States Of America · 1930 · MP3",
-      "mediaURL": "https://icecast.walmradio.com:8443/classic",
-      "pageURL": "https://walmradio.com/classic",
-      "sourceID": "radio-browser",
-      "sourceName": "电台",
-      "tags": [
-        "1930",
-        "1940",
-        "1950"
-      ]
+      "id": "bilibili:BV12CkszMEid",
+      "kind": "video",
+      "title": "🔥你想要的GTA6深度玩家改车经验,都在这了~",
+      "summary": "恩祈儿",
+      "cover": "https://i2.hdslb.com/bfs/archive/ed7a48b5178748b02d5326ca0f934b4ff07d37d5.jpg",
+      "mediaURL": "https://cn-jsnt-ct-01-01.bilivideo.com/upgcxcode/63/86/44167398663/44167398663-1-192.mp4?e=ig8euxZM2rNcNbRz7zdVhwdlhWhahwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&og=ali&mid=0&uipk=5&oi=0x240e033e091faf0009edc6ad8c30cf38&gen=playurlv3&os=bcache&trid=00000965e4b5f3be41aba324bd25aaf08b4h&deadline=1796893952&platform=html5&nbs=1&upsig=d931df6354780fbc914552acef84601e&uparams=e,og,mid,uipk,oi,gen,os,trid,deadline,platform,nbs&cdnid=4309&bvc=vod&nettype=0&bw=1103966&lrs=65&V=v3.1.4.0&build=0&dl=0&f=h_0_0&agrr=1&buvid=&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV12CkszMEid",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "radio-browser:d28420a4-eccf-47a2-ace1-088c7e7cb7e0",
-      "kind": "audio",
-      "title": "101 SMOOTH JAZZ",
-      "summary": "The United States Of America · easy listening · MP3",
-      "mediaURL": "http://jking.cdnstream1.com/b22139_128mp3",
-      "pageURL": "http://101smoothjazz.com/",
-      "sourceID": "radio-browser",
-      "sourceName": "电台",
-      "tags": [
-        "easy listening",
-        "jazz",
-        "smooth jazz"
-      ]
+      "id": "bilibili:BV1bjCuzvEEU",
+      "kind": "video",
+      "title": "《鸣潮》洛可可｜世界是个舞台，你我都是演员",
+      "summary": "丷涂山红红",
+      "cover": "https://i1.hdslb.com/bfs/archive/e11b365fb2ef8edfb427e9939c25d348f74bb488.jpg",
+      "mediaURL": "https://cn-zjjh-ct-04-05.bilivideo.com/upgcxcode/88/19/44219301988/44219301988_qe1-1-192.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&deadline=1796893952&nbs=1&platform=html5&oi=0x240e033e091faf0009edc6ad8c30cf38&mid=0&uipk=5&gen=playurlv3&os=bcache&trid=0000508ed67039d04ff88a3283d4c100cd4h&og=hw&upsig=c228da2acf929bb0b2dff8fc82f00ce9&uparams=e,deadline,nbs,platform,oi,mid,uipk,gen,os,trid,og&cdnid=6590&bvc=vod&nettype=0&bw=634013&lrs=15&V=v3.1.5.3&build=0&dl=0&f=h_0_0&agrr=1&buvid=&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1bjCuzvEEU",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "radio-browser:595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-      "kind": "audio",
-      "title": "Christmas FM Non-stop!",
-      "summary": "Finland · advent · AAC",
-      "mediaURL": "https://xmas-node1.zip.wf/live.aac",
-      "pageURL": "https://armisa.it/natale",
-      "sourceID": "radio-browser",
-      "sourceName": "电台",
-      "tags": [
-        "advent",
-        "canti natalizi",
-        "canzoni di natale"
-      ]
+      "id": "bilibili:BV1j3CVzsEVR",
+      "kind": "video",
+      "title": "三皇五帝神圣事骗了无涯过客",
+      "summary": "滑天下之稽-",
+      "cover": "https://i2.hdslb.com/bfs/archive/00360a6822a94f4bf5f63e69eec982d1fb7396da.jpg",
+      "mediaURL": "https://cn-jsnt-ct-01-11.bilivideo.com/upgcxcode/70/32/44232543270/44232543270-1-192.mp4?e=ig8euxZM2rNcNbRBnWdVhwdlhWUHhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&mid=0&deadline=1796893952&nbs=1&uipk=5&platform=html5&oi=0x240e033e091faf0009edc6ad8c30cf38&gen=playurlv3&trid=0000b6637796b3084959ac7fb9ea20bfd1ch&os=bcache&og=cos&upsig=da949d0061db3dd764e4ed5cf30633f6&uparams=e,mid,deadline,nbs,uipk,platform,oi,gen,trid,os,og&cdnid=4281&bvc=vod&nettype=0&bw=1299342&lrs=69&V=v3.1.5.3&agrr=1&buvid=&build=0&dl=0&f=h_0_0&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1j3CVzsEVR",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "radio-browser:9617a958-0601-11e8-ae97-52543be04c81",
-      "kind": "audio",
-      "title": "Radio Paradise Main Mix (EU) 320k AAC",
-      "summary": "The United States Of America · california · AAC",
-      "mediaURL": "http://stream-uk1.radioparadise.com/aac-320",
-      "pageURL": "https://radioparadise.com/",
-      "sourceID": "radio-browser",
-      "sourceName": "电台",
-      "tags": [
-        "california",
-        "eclectic",
-        "free"
-      ]
+      "id": "bilibili:BV17wC3zXEgo",
+      "kind": "video",
+      "title": "“元素周期表（锰）我倒是要看看到底有多猛”",
+      "summary": "拉挖稀",
+      "cover": "https://i0.hdslb.com/bfs/archive/ad846a915b81ef4a7c88d587cbfddf8e7ea146d5.jpg",
+      "mediaURL": "https://cn-jsnt-ct-01-07.bilivideo.com/upgcxcode/08/94/44227889408/44227889408-1-192.mp4?e=ig8euxZM2rNcNbRjnwdVhwdlhWT3hwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&deadline=1796893953&oi=0x240e033e091faf0009edc6ad8c30cf38&platform=html5&mid=0&gen=playurlv3&uipk=5&trid=00000fb1a22ebcca4aefbc683446d439cc5h&nbs=1&os=bcache&og=hw&upsig=55484418aa32821da2778246531c6554&uparams=e,deadline,oi,platform,mid,gen,uipk,trid,nbs,os,og&cdnid=4285&bvc=vod&nettype=0&bw=1351228&lrs=12&V=v3.1.5.3&build=0&dl=0&f=h_0_0&agrr=1&buvid=&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV17wC3zXEgo",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "radio-browser:b1201e74-2979-44d8-866e-02f74347a8d0",
-      "kind": "audio",
-      "title": "Radio Armisa",
-      "summary": "Italy · anni 80 · MP3",
-      "mediaURL": "https://onair.armisa.it/listen/armisa/radio.mp3",
-      "pageURL": "https://armisa.it/",
-      "sourceID": "radio-browser",
-      "sourceName": "电台",
-      "tags": [
-        "anni 80",
-        "anni 90",
-        "balera"
-      ]
+      "id": "bilibili:BV1CXCGzqEZm",
+      "kind": "video",
+      "title": "如何制作鸡翅包虾滑？",
+      "summary": "华南有志弹涂鱼",
+      "cover": "https://i2.hdslb.com/bfs/archive/9138d009925eb4889fbaec9c92d8080773f3622d.jpg",
+      "mediaURL": "https://cn-sccd-ct-02-08.bilivideo.com/upgcxcode/69/46/44232084669/44232084669-1-192.mp4?e=ig8euxZM2rNcNbRB7WdVhwdlhWUBhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&nbs=1&gen=playurlv3&oi=0x240e033e091faf0009edc6ad8c30cf38&platform=html5&os=bcache&og=ali&uipk=5&mid=0&deadline=1796893953&trid=00008527432f98e94c8888ee9d73f3647c3h&upsig=7fa68c4076576d88409e3532f4313562&uparams=e,nbs,gen,oi,platform,os,og,uipk,mid,deadline,trid&cdnid=89708&bvc=vod&nettype=0&bw=1247568&lrs=20&V=v3.1.5.3&buvid=&build=0&dl=0&f=h_0_0&agrr=1&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1CXCGzqEZm",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "radio-browser:31074f8a-e6f4-11e9-a96c-52543be04c81",
-      "kind": "audio",
-      "title": "France Info",
-      "summary": "France · aac · AAC",
-      "mediaURL": "http://icecast.radiofrance.fr/franceinfo-hifi.aac",
-      "pageURL": "https://www.franceinfo.fr/",
-      "sourceID": "radio-browser",
-      "sourceName": "电台",
-      "tags": [
-        "aac",
-        "information",
-        "public radio"
-      ]
+      "id": "bilibili:BV15bkSzREq5",
+      "kind": "video",
+      "title": "【蓝牙耳机推荐2026】双12大合集！含音质降噪实测！蓝牙耳机推荐/耳夹式耳机/百元蓝牙耳机/入耳式蓝牙耳机/耳机推荐/手机厂/hifi厂！全价位各大品牌对比",
+      "summary": "电光球球",
+      "cover": "https://i2.hdslb.com/bfs/archive/e36d369c9c9c77a5f74b2288bf73a8b5bad5f443.jpg",
+      "mediaURL": "https://cn-gddg-ct-01-10.bilivideo.com/upgcxcode/25/09/44249580925/44249580925-1-192.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&os=bcache&trid=000072c4a657283c47718081d48d9815df5h&mid=0&uipk=5&deadline=1796893953&oi=0x240e033e091faf0009edc6ad8c30cf38&platform=html5&og=hw&nbs=1&gen=playurlv3&upsig=21afddb30bef98fdc595ebfa137702b9&uparams=e,os,trid,mid,uipk,deadline,oi,platform,og,nbs,gen&cdnid=61310&bvc=vod&nettype=0&bw=484579&lrs=13&V=v3.1.5.3&agrr=1&buvid=&build=0&dl=0&f=h_0_0&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV15bkSzREq5",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     },
     {
-      "id": "radio-browser:64bb1467-2585-4454-a96f-34cfbc864d41",
-      "kind": "audio",
-      "title": "WALM 2 HD",
-      "summary": "The United States Of America · choral · MP3",
-      "mediaURL": "https://icecast.walmradio.com:8443/walm2",
-      "pageURL": "https://walmradio.com/walm2",
-      "sourceID": "radio-browser",
-      "sourceName": "电台",
-      "tags": [
-        "choral",
-        "christian",
-        "christian music"
-      ]
-    },
-    {
-      "id": "hackernews:50818064",
-      "kind": "text",
-      "title": "Anneal – Formal verification for Rust programs in Lean 4",
-      "summary": "Hacker News · 304 分 · 104 条讨论",
-      "pageURL": "https://github.com/google/anneal",
-      "sourceID": "hackernews",
-      "sourceName": "Hacker News",
-      "scoreText": "304 分",
-      "tags": [
-        "HN"
-      ]
-    },
-    {
-      "id": "hackernews:50810966",
-      "kind": "text",
-      "title": "Nano Banana 3",
-      "summary": "Hacker News · 1061 分 · 505 条讨论",
-      "pageURL": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
-      "sourceID": "hackernews",
-      "sourceName": "Hacker News",
-      "scoreText": "1061 分",
-      "tags": [
-        "HN"
-      ]
-    },
-    {
-      "id": "hackernews:50818663",
-      "kind": "text",
-      "title": "Kodak Revives Microfilm for Long-Term Records Preservation",
-      "summary": "Hacker News · 104 分 · 45 条讨论",
-      "pageURL": "https://www.kodak.com/en/company/press-release/kodak-revives-microfilm-for-long-term-records-preservation/",
-      "sourceID": "hackernews",
-      "sourceName": "Hacker News",
-      "scoreText": "104 分",
-      "tags": [
-        "HN"
-      ]
-    },
-    {
-      "id": "hackernews:50819142",
-      "kind": "text",
-      "title": "The Intel 8087 chip: logarithm algorithms",
-      "summary": "Hacker News · 53 分 · 11 条讨论",
-      "pageURL": "http://www.righto.com/2026/12/intel-8087-logarithm-microcode.html",
-      "sourceID": "hackernews",
-      "sourceName": "Hacker News",
-      "scoreText": "53 分",
-      "tags": [
-        "HN"
-      ]
-    },
-    {
-      "id": "hackernews:50813672",
-      "kind": "text",
-      "title": "Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad",
-      "summary": "Hacker News · 344 分 · 137 条讨论",
-      "pageURL": "https://web.eecs.umich.edu/~paulgrub/essay.html",
-      "sourceID": "hackernews",
-      "sourceName": "Hacker News",
-      "scoreText": "344 分",
-      "tags": [
-        "HN"
-      ]
-    },
-    {
-      "id": "hackernews:50809071",
-      "kind": "text",
-      "title": "On Donald Knuth’s lecture “Claude and The Art of Computer Programming”",
-      "summary": "Hacker News · 876 分 · 571 条讨论",
-      "pageURL": "https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end",
-      "sourceID": "hackernews",
-      "sourceName": "Hacker News",
-      "scoreText": "876 分",
-      "tags": [
-        "HN"
-      ]
-    },
-    {
-      "id": "hackernews:50771154",
-      "kind": "text",
-      "title": "Chrome switched config signing from P-256 to hybrid post-quantum MLDSA and P-256",
-      "summary": "Hacker News · 135 分 · 23 条讨论",
-      "pageURL": "https://twitter.com/paulmillr/status/2129049156719427881",
-      "sourceID": "hackernews",
-      "sourceName": "Hacker News",
-      "scoreText": "135 分",
-      "tags": [
-        "HN"
-      ]
-    },
-    {
-      "id": "hackernews:50780575",
-      "kind": "text",
-      "title": "The 10 Levels of Shader Math",
-      "summary": "Hacker News · 41 分 · 6 条讨论",
-      "pageURL": "https://fragcoord.xyz/t/tf1bv2g5",
-      "sourceID": "hackernews",
-      "sourceName": "Hacker News",
-      "scoreText": "41 分",
-      "tags": [
-        "HN"
-      ]
+      "id": "bilibili:BV1QgC8zFEqe",
+      "kind": "video",
+      "title": "国家公祭日前夕，南京大屠杀幸存者李长富在自家门前升起五星红旗。今年99岁的他，坚持升国旗约25年。铭记历史，吾辈自强！",
+      "summary": "人民网",
+      "cover": "https://i2.hdslb.com/bfs/archive/d360d2d5b25981d7851f6d91e4555464b52d3280.jpg",
+      "mediaURL": "https://cn-gddg-ct-01-12.bilivideo.com/upgcxcode/32/87/44287328732/44287328732-1-192.mp4?e=ig8euxZM2rNcNbNgnwdVhwdlhbN3hwdVhoNvNC8BqJIzNbfq9rVEuxTEnE8L5F6VnEsSTx0vkX8fqJeYTj_lta53NCM=&platform=html5&oi=0x240e033e091faf0009edc6ad8c30cf38&uipk=5&gen=playurlv3&os=bcache&og=ali&trid=00003b2bac79e16448d6b8c310e1094b51dh&mid=0&deadline=1796893953&nbs=1&upsig=33182c94d6f7fff48168d4802fa4a0ea&uparams=e,platform,oi,uipk,gen,os,og,trid,mid,deadline,nbs&cdnid=61312&bvc=vod&nettype=0&bw=1867919&lrs=20&V=v3.1.5.3&f=h_0_0&agrr=1&buvid=&build=0&dl=0&orderid=0,1",
+      "pageURL": "https://www.bilibili.com/video/BV1QgC8zFEqe",
+      "sourceID": "bilibili",
+      "sourceName": "哔哩哔哩",
+      "tags": []
     }
   ]
 }

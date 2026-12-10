@@ -124,7 +124,7 @@ enum DYSourcePolicy {
     ///  · gutendex  —— 古登堡计划公开 JSON（公有领域书籍），实测响应体含 results/title
     ///  · radio-browser —— 公开电台目录，条目的 url_resolved 是能直接播的音频流
     /// 证据在 config/source-probes.json，判据 scripts/test_source_liveness.py 会拒绝没有证据的源。
-    static let live: Set<String> = ["douyin", "hackernews", "gutendex", "radio-browser", "bilibili"]
+    static let live: Set<String> = ["douyin", "bilibili"]
 
     /// 知道、但还没接通的源（界面上要**说清原因**，而不是让它看起来"点了没反应"）
     static let unwired: [String: String] = [
@@ -144,7 +144,7 @@ enum DYSourcePolicy {
 /// 推荐流收哪几家：用户口径是「抖音 / B 站 / 小红书」，且**只推能加载的**。
 /// 名单之外的内容（公版书 / 电台 / 资讯）不再进推荐流 —— 它们留在数据源里按需浏览。
 enum DYRecommendSources {
-    static let allowed: Set<String> = ["douyin", "bilibili", "xiaohongshu"]
+    static let allowed: Set<String> = ["douyin", "bilibili"]
 
     /// 能不能真的播/打开。视频音频必须有直链；图/文必须有原站地址。
     /// 抖音条目例外：它的播放地址是运行时由 bridge 拿的，这里没有 mediaURL 不代表不能播。

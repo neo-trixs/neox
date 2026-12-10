@@ -16,10 +16,10 @@
         "title"
       ],
       "minItems": 5,
-      "ok": true,
+      "ok": false,
       "verifiedAt": "2026-12-09T07:37:48Z",
       "sample": "https://hacker-news.firebaseio.com/v0/item/50818064.json",
-      "failure": null
+      "failure": "2026-12-10 用户口径：数据源只保留抖音 + B 站，其余下架"
     },
     "gutendex": {
       "kind": "http",
@@ -29,9 +29,9 @@
         "\"results\""
       ],
       "why": "古登堡计划的公开 JSON（书目录，公有领域）。发现页按通用 JSON 契约解析。",
-      "ok": true,
+      "ok": false,
       "verifiedAt": "2026-12-09T07:37:50Z",
-      "failure": null,
+      "failure": "2026-12-10 用户口径：数据源只保留抖音 + B 站，其余下架",
       "sample": "https://gutendex.com/books/?page=1"
     },
     "radio-browser": {
@@ -42,9 +42,9 @@
         "\"name\""
       ],
       "why": "公开电台目录（CBAA/公开接口，无需 key）；条目里的 url_resolved 是可直接播放的音频流。",
-      "ok": true,
+      "ok": false,
       "verifiedAt": "2026-12-09T07:37:54Z",
-      "failure": null,
+      "failure": "2026-12-10 用户口径：数据源只保留抖音 + B 站，其余下架",
       "sample": "https://de1.api.radio-browser.info/json/stations/topclick/8"
     },
     "bilibili": {
